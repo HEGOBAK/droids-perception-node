@@ -4,15 +4,12 @@
  * SPDX-License-Identifier: CC0-1.0
  */
 
+// Saved M1 exercise; excluded from the current M2 build.
 #include <stdio.h>
+#include <stdint.h>
 #include <inttypes.h>
-#include "sdkconfig.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "esp_chip_info.h"
-#include "esp_flash.h"
-#include "esp_system.h"
-#include <stdint.h>
 #include "freertos/queue.h"
 #include "esp_timer.h"
 
@@ -35,7 +32,7 @@ typedef struct {
 
 // Shared: latest observation + control task ID for the timer
 static QueueHandle_t observation_queue;
-static TaskHandle_t control_task_handle = NULL; 
+static TaskHandle_t control_task_handle = NULL;
 
 // Timing log: control -> logger
 static QueueHandle_t timing_queue;
@@ -58,7 +55,7 @@ static void perception_task(void *argument)
 
         // Intentionally pause
         if (obs.sequence % 50 == 0) { // Every 50 obs.
-            vTaskDelay(pdMS_TO_TICKS(500)); 
+            vTaskDelay(pdMS_TO_TICKS(500));
         }
 
         // Delay for 100 milliseconds
@@ -75,7 +72,7 @@ static void control_task(void *argument)
     observation_t obs = {0};
     uint32_t stale_count = 0;
     uint32_t cycle = 0;             // Control cycle number
-     
+
     while (1) {
         uint32_t ticks = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);   // sleep until timer's notification
         int64_t now_us = esp_timer_get_time();                      // Get current time when control woke
@@ -99,7 +96,7 @@ static void control_task(void *argument)
             ticks,
             stale
         };
-        
+
         if (xQueueSend(timing_queue, &s, 0) != pdTRUE) {   // 0 = never wait
             timing_drops++;                                // Queue full, drop not block
         }
@@ -130,37 +127,8 @@ static void control_timer_callback(void *argument)
     xTaskNotifyGive(control_task_handle); // Notify control_task by its ID
 }
 
-void app_main(void)
+void m1_start_tasks(void)
 {
-    printf("Hello from my Droids project!\n");
-
-    /* Print chip information */
-    esp_chip_info_t chip_info;
-    uint32_t flash_size;
-    esp_chip_info(&chip_info);
-    printf("This is %s chip with %d CPU core(s), %s%s%s%s, ",
-           CONFIG_IDF_TARGET,
-           chip_info.cores,
-           (chip_info.features & CHIP_FEATURE_WIFI_BGN) ? "WiFi/" : "",
-           (chip_info.features & CHIP_FEATURE_BT) ? "BT" : "",
-           (chip_info.features & CHIP_FEATURE_BLE) ? "BLE" : "",
-           (chip_info.features & CHIP_FEATURE_IEEE802154) ? ", 802.15.4 (Zigbee/Thread)" : "");
-
-    unsigned major_rev = chip_info.revision / 100;
-    unsigned minor_rev = chip_info.revision % 100;
-    printf("silicon revision v%d.%d, ", major_rev, minor_rev);
-    if(esp_flash_get_size(NULL, &flash_size) != ESP_OK) {
-        printf("Get flash size failed");
-        return;
-    }
-
-    printf("%" PRIu32 "MB %s flash\n", flash_size / (uint32_t)(1024 * 1024),
-           (chip_info.features & CHIP_FEATURE_EMB_FLASH) ? "embedded" : "external");
-
-    printf("Minimum free heap size: %" PRIu32 " bytes\n", esp_get_minimum_free_heap_size());
-
-
-
     // Creating the "mailbox"
     observation_queue = xQueueCreate(1, sizeof(observation_t));  // Create a queue that can hold 1 observation_t message
     if (observation_queue == NULL) {
@@ -229,11 +197,4 @@ void app_main(void)
     }
 
 
-    unsigned int count = 0;
-
-    while (1) {
-        printf("Droids is running: %u seconds\n", count);
-        count++;
-        vTaskDelay(pdMS_TO_TICKS(1000)); // Delay for 1 second
-    }
 }
