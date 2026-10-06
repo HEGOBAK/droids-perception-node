@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: CC0-1.0
  */
 
-// Saved M1 exercise; excluded from the current M2 build.
+// Saved M1 exercise; not built. See firmware/main/README.md to run it again.
+#include "m1_tasks.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
