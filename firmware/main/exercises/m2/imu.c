@@ -81,9 +81,9 @@ esp_err_t imu_init(i2c_master_bus_handle_t imu_bus, i2c_master_dev_handle_t *imu
         goto fail;
     }
 
-    // Gyro range ±250 degrees/s; sensitivity: 131 counts per degree/s.
+    // Gyro range ±500 degrees/s; sensitivity: 65.5 counts per degree/s.
     // Zero also leaves this sensor's self-test bits disabled.
-    if (write_and_verify(*imu_device, "GYRO_CONFIG", 0x1B, 0x00) != ESP_OK) {
+    if (write_and_verify(*imu_device, "GYRO_CONFIG", 0x1B, 0x08) != ESP_OK) {
         imu_result = ESP_ERR_INVALID_RESPONSE;
         goto fail;
     }

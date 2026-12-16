@@ -1,0 +1,23 @@
+{
+  "name": "M11 hardware comparison (pre-registered)",
+  "master_seed": 20261217,
+  "controllers": ["PID", "PRED", "RL"],
+  "hypotheses": [
+    {"name": "H1", "better": "RL", "than": "PRED", "paths": ["sine20", "rand1", "rand2"]},
+    {"name": "H2", "better": "PRED", "than": "PID"}
+  ],
+  "metric": "rms",
+  "alpha": 0.05,
+  "duration_s": 30,
+  "discard_s": 3,
+  "rehome_s": 2,
+  "countdown_s": 1,
+  "pilot_blocks": 1,
+  "blocks": 6,
+  "paths": [
+    {"name": "still8", "path": "still", "bearing": 8},
+    {"name": "sine20", "path": "sine", "amp": 20, "freq": 0.25},
+    {"name": "rand1", "path": "random", "amp": 20, "max_rate": 40, "seed": 101},
+    {"name": "rand2", "path": "random", "amp": 20, "max_rate": 40, "seed": 102}
+  ]
+}

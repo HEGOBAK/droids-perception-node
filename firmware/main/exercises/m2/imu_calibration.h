@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include "driver/i2c_master.h"
 
 // Stationary gyro bias in degrees/s.
@@ -18,6 +19,7 @@ typedef struct {
     float gx;
     float gy;
     float gz;
+    bool gz_sat;    // true when |raw gz| > 32000 counts (gyro near clipping)
 } imu_reading_t;
 
 // Average stationary samples using the verified ±2 g / ±250 degrees/s ranges.

@@ -1,6 +1,7 @@
 #include "imu_calibration.h"
 
 #include <math.h>
+#include <stdlib.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -34,7 +35,7 @@ static const char *CHANNEL_NAMES[CHANNEL_COUNT] = {"ax", "ay", "az", "temp", "gx
 static const char *CHANNEL_UNITS[CHANNEL_COUNT] = {"g", "g", "g", "C", "dps", "dps", "dps"};
 
 // value = raw / scale + offset. Temperature: raw / 340 + 36.53 (datasheet).
-static const float CHANNEL_SCALE[CHANNEL_COUNT] = {16384.0f, 16384.0f, 16384.0f, 340.0f, 131.0f, 131.0f, 131.0f};
+static const float CHANNEL_SCALE[CHANNEL_COUNT] = {16384.0f, 16384.0f, 16384.0f, 340.0f, 65.5f, 65.5f, 65.5f};
 static const float CHANNEL_OFFSET[CHANNEL_COUNT] = {0.0f, 0.0f, 0.0f, 36.53f, 0.0f, 0.0f, 0.0f};
 
 // We don't keep 1000 readings in memory. Each new reading just updates four numbers,
@@ -225,5 +226,6 @@ esp_err_t imu_read_corrected(i2c_master_dev_handle_t device, const gyro_bias_t *
     reading->gx = to_units(GX, raw[GX]) - bias->gx;
     reading->gy = to_units(GY, raw[GY]) - bias->gy;
     reading->gz = to_units(GZ, raw[GZ]) - bias->gz;
+    reading->gz_sat = (abs((int)raw[GZ]) > 32000);
     return ESP_OK;
 }
