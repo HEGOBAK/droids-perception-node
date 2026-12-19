@@ -1,7 +1,32 @@
 # Only the current milestone is built. Saved exercises in exercises/ are excluded.
 # Current: M7 = M6 control (copied into exercises/m7/) + binary telemetry link. M2/M3/M4 files reused by path.
+# Servo bench test: idf.py -B build_servo -DSERVO_TEST=1 build
 # M8 test build (does not change the default M7 build): idf.py -B build_m8 -DM8_BUILD=1 build
-if(M8_BUILD)
+if(I2C_DIAG)
+idf_component_register(SRCS "exercises/servo_test/i2c_diag_main.c" "exercises/m2/i2c_bus.c"
+                       PRIV_REQUIRES esp_driver_gpio esp_driver_i2c vfs
+                       INCLUDE_DIRS "")
+elseif(SERVO_HOLD)
+idf_component_register(SRCS "exercises/servo_test/servo_hold_main.c"
+                              "exercises/m3/servo.c"
+                              "exercises/m2/i2c_bus.c" "exercises/m2/imu.c" "exercises/m2/imu_calibration.c"
+                              "exercises/m2/imu_filter.c" "exercises/m2/imu_tilt.c"
+                       PRIV_REQUIRES esp_driver_gpio esp_driver_mcpwm esp_timer esp_driver_i2c esp_driver_uart vfs
+                       INCLUDE_DIRS "")
+elseif(IMU_SMOKE)
+idf_component_register(SRCS "exercises/servo_test/imu_smoke_main.c" "exercises/m6/imu_smoke.c"
+                              "exercises/m2/i2c_bus.c" "exercises/m2/imu.c" "exercises/m2/imu_calibration.c"
+                              "exercises/m2/imu_filter.c" "exercises/m2/imu_tilt.c"
+                       PRIV_REQUIRES esp_driver_gpio esp_timer esp_driver_i2c esp_driver_uart vfs
+                       INCLUDE_DIRS "")
+elseif(SERVO_TEST)
+idf_component_register(SRCS "exercises/servo_test/servo_test_main.c"
+                              "exercises/m3/servo.c"
+                              "exercises/m2/i2c_bus.c" "exercises/m2/imu.c" "exercises/m2/imu_calibration.c"
+                              "exercises/m2/imu_filter.c" "exercises/m2/imu_tilt.c"
+                       PRIV_REQUIRES esp_driver_gpio esp_driver_mcpwm esp_timer esp_driver_i2c esp_driver_uart vfs
+                       INCLUDE_DIRS "")
+elseif(M8_BUILD)
 idf_component_register(SRCS "exercises/m8/m8_main.c" "exercises/m8/control.c" "exercises/m8/commands.c"
                               "exercises/m8/test_seq.c" "exercises/m8/vision.c"
                               "exercises/m7/pan_imu.c" "exercises/m7/telemetry.c" "exercises/m7/link.c"

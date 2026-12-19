@@ -18,7 +18,7 @@ static const uint32_t FRAME_US = 20000;           // one pulse every 20 ms (50 H
 // 1000 µs = R50, 1500 µs = 0, 2000 µs = L50, no buzz → 10 µs per degree, bigger pulse = L.
 // Angle sign: + = L = counter-clockwise seen from above (shaft up).
 static const uint32_t NEUTRAL_US = 1500;
-static const float US_PER_DEG = 10.0f;
+static const float US_PER_DEG = 12.5f;           // measured on the rig (M7 bring-up): 60 us = 4.8 deg, +-20 cmd = +-16 deg at 10 us/deg
 static const float DIRECTION = +1.0f;             // +1: bigger pulse turns L (+)
 // Safe limits: measured ±50° minus a 5° margin = ±45°.
 static const uint32_t MIN_US = 1050;              // R45

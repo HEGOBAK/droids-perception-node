@@ -43,7 +43,10 @@ static void perception_task(void *arg)  // priority 4
 // Control task ------------------------------------------------------------------------------------------------------------------------------- //
 static const float KP = 20;
 static const float KI = 40;
-static const float LIMIT_DEG = 45;
+static const float LIMIT_DEG = 20;          // rig limit (was 45): turntable stalls/sticks outside +-20 on this servo
+static const float BASE_EST_MAX_DEG = 10;   // base-twist estimate is bounded
+static const float BASE_EST_DECAY = 0.97f;  // per tick, when it is not being updated (about 0.6 s time constant)
+static const int STALL_TICKS = 50;          // 1 s at the limit with no pan motion = stalled
 static const float MAX_STEP_DEG = 3.0;
 static const int64_t OBSERVATION_STALE_LIMIT_US = 200000;
 static const int64_t SENSOR_STALE_LIMIT_US = 30000;
@@ -67,7 +70,9 @@ static void control_timer_callback(void *argument)
 
 void control_task(void *argument)   // priority 6
 {
-    float last_theta = 0, theta_track = 0, base_est = 0, pan = 0;
+    float last_theta = 0, theta_track = 0, base_est = 0, pan = 0, pan_rate = 0;
+    int stall_count = 0;
+    bool stalled = false;
     float pan_ref = -100000000;
     float I = 0;
     int64_t now_us;
@@ -89,12 +94,11 @@ void control_task(void *argument)   // priority 6
 
         command_t cmd;
         while (commands_receive(&cmd)) {
-            if (cmd.type == CMD_MODE) mode = (uint8_t)cmd.value;
+            if (cmd.type == CMD_MODE) { mode = (uint8_t)cmd.value; stalled = false; stall_count = 0; }
             else if (cmd.type == CMD_TRIM) trim_us = cmd.value;
-            else if (cmd.type == CMD_ZERO) zero_requested = true;
+            else if (cmd.type == CMD_ZERO) { zero_requested = true; stalled = false; stall_count = 0; base_est = 0; }
         }
 
-        base_est = 0;
         float theta = 0, e = 0;
         bool clamped = false;
 
@@ -107,7 +111,15 @@ void control_task(void *argument)   // priority 6
                 zero_requested = false;
             }
             if (pan_fresh) pan = imu_packet.pan_deg - pan_ref;
-            if (STABILIZE && pan_fresh) base_est = pan - last_theta;
+            // Base-twist estimate: only while the target is (recently) valid, bounded, otherwise it decays to 0.
+            // Unbounded, pan - last_theta integrates any pan offset into theta and ran to the limit with no target.
+            if (STABILIZE && pan_fresh && (now_us - last_target_us) < LOST_TARGET_LIMIT_US) {
+                float be = pan - last_theta;
+                base_est = be < -BASE_EST_MAX_DEG ? -BASE_EST_MAX_DEG : (be > BASE_EST_MAX_DEG ? BASE_EST_MAX_DEG : be);
+            } else {
+                base_est *= BASE_EST_DECAY;
+            }
+            pan_rate = imu_packet.rate_dps;
         }
 
         vision_result_t latest = {0};
@@ -128,6 +140,10 @@ void control_task(void *argument)   // priority 6
         }
 
         theta = clamp(theta_track - base_est, -LIMIT_DEG, +LIMIT_DEG, &clamped);
+        // Stall guard: at the limit for 1 s while the pan is not moving -> stop driving (theta 0) until ZERO / MODE.
+        if (fabsf(theta) >= LIMIT_DEG - 0.5f && fabsf(pan_rate) < 3.0f) stall_count++; else stall_count = 0;
+        if (stall_count >= STALL_TICKS && !stalled) { stalled = true; ESP_LOGW(TAG, "STALL at %.1f deg: holding 0 until ZERO/MODE", theta); }
+        if (stalled) { theta = 0; theta_track = 0; I = 0; base_est = 0; }
         theta = clamp(theta, last_theta - MAX_STEP_DEG, last_theta + MAX_STEP_DEG, &clamped);
         int pulse_us = (int)servo_angle_to_us(theta) + trim_us;
         pulse_us = (int)clamp((float)pulse_us, (float)MIN_PULSE_US, (float)MAX_PULSE_US, &clamped);

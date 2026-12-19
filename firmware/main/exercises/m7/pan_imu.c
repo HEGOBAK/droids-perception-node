@@ -19,6 +19,7 @@ static gyro_bias_t gyro_bias = {0};
 
 // Shared
 static QueueHandle_t sensor_queue;
+static bool sat_latch = false;
 
 
 // Sensor task ------------------------------------------------------------------------------------------------------------------------------- //
@@ -26,42 +27,47 @@ static const unsigned SENSOR_PERIOD_MS = 10; // 100hz = 10 ms
 
 static void sensor_task(void *argument) // priority 5
 {
-	float rate = 0;
+	// Integrate gz at the full read rate (~500 Hz: each I2C read blocks ~1.7 ms) and publish a packet every
+	// SENSOR_PERIOD_MS. Integrating only at the 100 Hz publish rate point-samples the stick-slip rate spikes
+	// of the turntable (30-66 deg/s lasting a few ms) and under-counted a 16 deg move as 12 deg (rig test).
 	float pan = 0;
-	int64_t now_us = 0;
+	float rate = 0;
+	bool have = false;
 	int64_t last_us = esp_timer_get_time();
-	float dt = 0;
-
-	TickType_t last_wake = xTaskGetTickCount();   
+	int64_t last_pub_us = last_us;
 
 	while (1) {
 		imu_reading_t reading;
-		sensor_packet_t packet;
-
 		esp_err_t result = imu_read_corrected(imu_device, &gyro_bias, &reading);
-		now_us = esp_timer_get_time();
-		dt = (now_us - last_us) / 1e6f;
+		int64_t now_us = esp_timer_get_time();
+		float dt = (now_us - last_us) / 1e6f;
 		last_us = now_us;
 
-		if (result != ESP_OK) {
-			packet = (sensor_packet_t){
-				.valid = false,
-			};
-		}
-		else {
+		if (result == ESP_OK) {
 			rate = PAN_SIGN * reading.PAN_AXIS;
 			pan += rate * dt;
-			packet = (sensor_packet_t){
-				.rate_dps = rate, 
-				.pan_deg = pan,
-				.pan_sat = reading.gz_sat,
-				.valid = true,
-				.time_us = now_us,
-			};
+			have = true;
+			if (reading.gz_sat) sat_latch = true;
 		}
 
-		xQueueOverwrite(sensor_queue, &packet);
-		xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(SENSOR_PERIOD_MS));
+		if (now_us - last_pub_us >= SENSOR_PERIOD_MS * 1000LL) {
+			last_pub_us = now_us;
+			sensor_packet_t packet = {0};
+			if (have) {
+				packet = (sensor_packet_t){
+					.rate_dps = rate,
+					.pan_deg = pan,
+					.pan_sat = sat_latch,
+					.valid = (result == ESP_OK),
+					.time_us = now_us,
+				};
+			}
+			sat_latch = false;
+			xQueueOverwrite(sensor_queue, &packet);
+		}
+		// the I2C read blocks, so this task yields on its own; a 1-tick delay every 100 reads keeps the idle task fed
+		static int n = 0;
+		if (++n % 100 == 0) vTaskDelay(1);
 	}
 }
 // -------------------------------------------------------------------------------------------------------------------------------------------- //
@@ -80,15 +86,21 @@ BaseType_t get_sensor_packet(sensor_packet_t *packet)
 
 void run_imu(void)
 {
+    // The IMU can fail to answer on the first boot after a reset that hit mid-transfer: retry with a bus clear.
     i2c_master_bus_handle_t bus = NULL;
-	esp_err_t result = board_i2c_create(&bus);
-	if (result != ESP_OK) {
-		printf("I2C setup failed: %s\n", esp_err_to_name(result));
-		return;
+	esp_err_t result = ESP_FAIL;
+	for (int attempt = 1; attempt <= 5; attempt++) {
+		result = board_i2c_create(&bus);
+		if (result == ESP_OK) {
+			printf("Keep the rig still (~10 s bias measurement)\n");
+			result = imu_init(bus, &imu_device, &gyro_bias);
+			if (result == ESP_OK) break;
+			i2c_del_master_bus(bus);
+			bus = NULL;
+		}
+		printf("IMU attempt %d failed: %s\n", attempt, esp_err_to_name(result));
+		vTaskDelay(pdMS_TO_TICKS(300));
 	}
-
-	printf("Keep the rig still (~10 s bias measurement)\n");
-	result = imu_init(bus, &imu_device, &gyro_bias);
 	if (result != ESP_OK) {
 		printf("IMU init failed: %s\n", esp_err_to_name(result));
 		return;
