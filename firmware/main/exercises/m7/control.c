@@ -41,8 +41,10 @@ static void perception_task(void *arg)  // priority 4
 }
 
 // Control task ------------------------------------------------------------------------------------------------------------------------------- //
-static const float KP = 10;
-static const float KI = 10;
+// Re-tuned (M7 re-tune, host/m7_retune_sim.py): loop = camera L0 65 ms + frame hold 135 ms + servo dead time 66 ms,
+// step gain ~0.93, deadband ~1 deg, half-FOV 22.3 deg. KP/KI are deg of command per unit e (e = 1 is 22.3 deg).
+static const float KP = 15;
+static const float KI = 120;
 static const float LIMIT_DEG = 20;          // rig limit (was 45): turntable stalls/sticks outside +-20 on this servo
 static const float BASE_EST_MAX_DEG = 10;   // base-twist estimate is bounded
 static const float BASE_EST_DECAY = 0.97f;  // per tick, when it is not being updated (about 0.6 s time constant)
@@ -52,7 +54,11 @@ static const int64_t OBSERVATION_STALE_LIMIT_US = 200000;
 static const int64_t SENSOR_STALE_LIMIT_US = 30000;
 static const int64_t LOST_TARGET_LIMIT_US = 2000000;
 static const signed SIGN = -1;
-static const bool STABILIZE = true;
+// Off on this rig: the IMU sits on the turntable the servo itself drives, so pan - last_theta is the servo's own error,
+// not a base twist. With the correct pan sign it is an integrator (gain 1 per tick) behind 66 ms dead time and limit-cycles
+// (M8 saw pan wander 0..22 deg; the model shows span 36 deg). Turn on only when the base can move independently.
+static const bool STABILIZE = false;
+static const int CENTRE_HOLD_TICKS = 75;   // 1.5 s at centre pulse before pan is zeroed and tracking starts
 // The horn sits ~15 deg off on this rig: 1500 us points -15 on the base scale (camera sees the screen 16 deg off).
 // Fixed correction, in us, found with the camera (dot centred at cx 79); the TRIM command adds a fine adjustment on top.
 static const int HORN_OFFSET_US = 153;
@@ -88,12 +94,17 @@ void control_task(void *argument)   // priority 6
     uint8_t mode = MODE_PID;     // PRED / RL are accepted but behave as PI until M9 / M11
     int trim_us = 0;
     bool zero_requested = false;
+    int centre_ticks = 0;
 
     while (1) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         now_us = esp_timer_get_time();
         dt = (now_us - last_us) / 1e6f;
         last_us = now_us;
+
+        // ZERO after the servo has centred: hold the centre pulse first, then take pan_ref.
+        if (centre_ticks < CENTRE_HOLD_TICKS && ++centre_ticks == CENTRE_HOLD_TICKS) zero_requested = true;
+        bool centring = centre_ticks < CENTRE_HOLD_TICKS;
 
         command_t cmd;
         while (commands_receive(&cmd)) {
@@ -109,11 +120,11 @@ void control_task(void *argument)   // priority 6
         bool pan_fresh = false;
         if (get_sensor_packet(&imu_packet) == pdTRUE) {
             pan_fresh = imu_packet.valid && (now_us - imu_packet.time_us) < SENSOR_STALE_LIMIT_US;
-            if (pan_fresh && (zero_requested || pan_ref == -100000000)) {
+            if (pan_fresh && zero_requested && !centring) {
                 pan_ref = imu_packet.pan_deg;           // ZERO: pan = 0 now
                 zero_requested = false;
             }
-            if (pan_fresh) pan = imu_packet.pan_deg - pan_ref;
+            if (pan_fresh && pan_ref != -100000000) pan = imu_packet.pan_deg - pan_ref;
             // Base-twist estimate: only while the target is (recently) valid, bounded, otherwise it decays to 0.
             // Unbounded, pan - last_theta integrates any pan offset into theta and ran to the limit with no target.
             if (STABILIZE && pan_fresh && (now_us - last_target_us) < LOST_TARGET_LIMIT_US) {
@@ -142,6 +153,7 @@ void control_task(void *argument)   // priority 6
             }
         }
 
+        if (centring) { theta_track = 0; I = 0; base_est = 0; }
         theta = clamp(theta_track - base_est, -LIMIT_DEG, +LIMIT_DEG, &clamped);
         // Stall guard: at the limit for 1 s while the pan is not moving -> stop driving (theta 0) until ZERO / MODE.
         if (fabsf(theta) >= LIMIT_DEG - 0.5f && fabsf(pan_rate) < 3.0f) stall_count++; else stall_count = 0;

@@ -12,10 +12,10 @@
 
 #define PAN_AXIS gz						// the column that moved
 #ifndef PAN_SIGN_VALUE
-#define PAN_SIGN_VALUE 1.0f      // M7 default, unchanged (B2: verify on the rig)
+#define PAN_SIGN_VALUE -1.0f     // verified on the rig in M8: +15 deg left command read pan -27 with +1
 #endif
 // M8 rig check: +15 deg cmd (left; camera confirms it turned left) read pan -27 with +1, so the true sign is -1.
-// The M8 build sets PAN_SIGN_VALUE=-1 in CMakeLists.txt. +1 if pan went + on a LEFT turn, -1 if + on a RIGHT turn.
+// +1 if pan went + on a LEFT turn, -1 if + on a RIGHT turn. The M8 build also passes -1 from CMakeLists.txt.
 static const float PAN_SIGN = PAN_SIGN_VALUE;
 
 // Set once by run_imu(), then read by the sensor task (locals would vanish when run_imu returns).
