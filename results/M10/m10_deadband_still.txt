@@ -1,0 +1,10 @@
+still +10 deg, 25 s trials, skip first 8 s of tracking. theta changes/s = ticks with |d theta_cmd| > 0.05 deg (servo pulse updates)
+mode  DB      changes/s   pan p-p   pan std   mean err    rms err
+PID   0            30.2       3.3      0.95      -0.30       1.00
+PID   0.5           0.0       0.5      0.16      -0.17       0.23
+PID   1.0           1.4       4.3      0.62       1.78       1.89
+PID   1.5           0.8       5.0      0.59       2.06       2.14
+PRED  0            19.0       3.4      0.61      -0.33       0.69
+PRED  0.5           0.0       0.5      0.13      -0.34       0.37
+PRED  1.0           0.0       0.3      0.08       0.70       0.71
+PRED  1.5           0.0       0.0      0.01      -1.84       1.84

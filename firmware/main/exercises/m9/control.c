@@ -62,7 +62,7 @@ static const float LIMP_PAN_DEG = 22.0f;            // hard cutoff: |pan| beyond
 static const float PRED_DT = 0.02f;                  // fixed PI step in PRED, like rl/baselines.py DT
 static const bool STABILIZE = false;     // see exercises/m7/control.c: the IMU rides on the turntable the servo drives
 static const int CENTRE_HOLD_TICKS = 75;   // 1.5 s at the centre pulse before pan is zeroed and tracking starts
-static const float DB_DEFAULT_DEG = 0.0f;               // M10: DB <deg> at run time; 0 = off (M9 behaviour)
+static const float DB_DEFAULT_DEG = 0.5f;               // M10: DB <deg> at run time; 0 = off (M9 behaviour). 0.5: still +10 pulse updates 30/s -> 0, error 1.0 -> 0.23 deg (PI)
 static const float BORESIGHT_DEFAULT_DEG = -1.39f;   // M8; re-measured at M9 start, BORE <deg> overrides at run time
 static const int64_t PRED_LOST_US = 500000;          // no valid frame for this long: estimate dropped, plain PI
 static const int PRED_DEBUG_EVERY = 10;              // PRED text frame every 10 ticks

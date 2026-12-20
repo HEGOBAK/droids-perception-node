@@ -1,0 +1,6 @@
+random-PID-dbdef-random-r1-20261220-234907.csv     RMS 1.92 bias -0.59  no-bias 1.83  theta changes/s 26.5
+random-PRED-dbdef-random-r1-20261220-234808.csv    RMS 1.13 bias 0.08  no-bias 1.13  theta changes/s 21.9
+sine-PID-dbdef-sine-r1-20261220-234721.csv         RMS 5.12 bias 0.51  no-bias 5.09  theta changes/s 35.6
+sine-PRED-dbdef-sine-r1-20261220-234633.csv        RMS 2.31 bias -0.26  no-bias 2.29  theta changes/s 41.7
+still-PID-dbdef-still-r1-20261220-234506.csv       RMS 0.86 bias -0.85  no-bias 0.05  theta changes/s 0.0
+still-PRED-dbdef-still-r1-20261220-234550.csv      RMS 0.04 bias -0.02  no-bias 0.03  theta changes/s 0.0
