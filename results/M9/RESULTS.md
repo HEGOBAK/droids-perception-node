@@ -1,4 +1,4 @@
-# M9 results (in progress)
+# M9 results
 
 Rig: D = 250 mm, board on the M9 build (`idf.py -B build_m9 -DM9_BUILD=1`), `host/m9_report.py` for metrics. Error = bearing - pan.
 
@@ -18,7 +18,7 @@ Rig: D = 250 mm, board on the M9 build (`idf.py -B build_m9 -DM9_BUILD=1`), `hos
 
 One bearing only. Not yet confirmed at +-10 (see the blocker).
 
-## 2. Blocker: target visibility (19:17 - 19:30 local)
+## 2. Target visibility (resolved) (19:17 - 19:30 local)
 Camera held at 0 (`TEST HOLD 0`), dot on a 0.1 Hz sine of +-20 deg (`sine-nomode-vis-sweep-*`): share of valid frames per true bearing:
 
 | bearing | -20..-15 | -15..-10 | -10..-5 | -5..0 | 0..5 | 5..10 | 10..15 | 15..20 |
@@ -27,3 +27,29 @@ Camera held at 0 (`TEST HOLD 0`), dot on a 0.1 Hz sine of +-20 deg (`sine-nomode
 
 Earlier today (M8 scale test, M7 re-tune random run) the same sweep was 100 % valid. At a still +10 deg the first frame was valid (207 red px), the PI swung to 12.8 deg, then `too small (noise)` with 1-14 red pixels for the whole run (`still-PID-p2-b10-*`, `still-PID-dbg-b10-*`). `still-PID-p2-b-10-*` ends at the +-20 limit with the dot lost. Hold runs at 0/6/12/18 deg with the dot at +10 (`still-nomode-hold*`): valid 9 / 0 / 0 / 12 %.
 Not touched: screen, lid, brightness (display reads 168 nits, 50 %). Vision thresholds are identical to M7 (`diff m4/vision.c m8/vision.c` only changes timestamps). Suspect: lighting / auto-exposure or a shifted rig. Needs a physical check; P1-P5 wait for it.
+
+After Chu turned the room light on the same sweep was 100 % valid in every 5 deg bin (`sine-nomode-vis-sweep2-*`). Cause: room light (dusk), not the firmware or the rig.
+
+## 3. P1-P4
+| check | result |
+|---|---|
+| P1 pan_at vs pan | pan_at lags pan by about 190 ms (5 Hz rows, 10 ms grid; expected 200) |
+| P2 still +10, PID | w mean 11.05, std 0.71 (pan mean 11.07, pan std 1.07); error bias -1.08 |
+| P3 sine 20 deg 0.25 Hz | v peaks +40 / -39 deg/s (expected 31): the filter overshoots, PID pan lags ~355 ms and w is noisy |
+| P4 | PRED on a still dot is NOT like PID: see P5 |
+
+## 4. P5: PID vs PRED (RMS bearing - pan, deg, skip 8 s)
+Only repeat 1 is usable (see 5). Repeats 2 and 3 of all 6 configs have pan frozen at 0 (servo/IMU not following, see 5).
+
+| path | PID r1 | PRED r1 |
+|---|---|---|
+| still +10 | 1.13 | 20.45 |
+| sine 0.25 Hz, 20 deg | 6.75 | 13.66 |
+| random seed 1 | 2.48 | 24.27 |
+
+PRED with the sim-tuned `rl/pred_params.json` (kp 40, ki 20, ff 0.5, bl 2) is unstable on the rig: pan swings through the +-20 limit with a ~5 s period, the filter speed estimate reaches +-80..140 deg/s on a still dot. L0 (65 ms) and HFOV (22.28) match M8, so per the guide the next step is M10 T1-T3 (sim fitted to M8, `baselines.py tune`), not hand tuning.
+Likely cause (not tested): `e_p` is recomputed every 20 ms from the fresh IMU pan, so the PI sees no camera delay but the plant still has 66 ms dead time and the sim gains were tuned for a different plant (PID rig gains 15/120 vs the sim's 20/40).
+
+## 5. Problems on the rig
+- Repeats 2/3 (and one earlier b10 run): the PI drives theta to +-19.5 right after the centring hold, pan stays at 0 (-0.01..-0.04), the dot stays on the same side in the image (e = +-0.5) and the stall guard latches (`STALL at -19.5`). Open-loop `TEST HOLD 8/15/19` and `TEST STEP 10` in between moved the turntable normally (pan 10 / 17.7 / 22.6). Intermittent (b10r repeated cleanly: RMS 1.52, bias -1.08). Unexplained: servo/turntable sticking at the first big move, or the IMU yaw not registering. Needs a physical look (cable on the mast, servo power).
+- The remaining bias is not a constant: IMU zero is taken wherever the centre pulse points, so mean(bearing - pan) varies per boot (-0.33, -1.08, +3.0, -5.0 seen). BORE fixes only the camera part. For comparisons use RMS without bias.
