@@ -45,3 +45,25 @@ M7mov m7mov-random-r3: limp=False pan -7.0..10.5 err sd 1.97 rms 2.06 random-PID
 PARK: flashing servo-off build
 Done
 M7MOV DONE
+flash m8: Done
+m8re latency r1 rc=0
+m8re scale r1 rc=0
+m8re still r1 rc=0
+m8re step15 r1 rc=0
+m8re step5 r1 rc=0
+m8re rev r1 rc=0
+m8re latency r2 rc=0
+m8re scale r2 rc=0
+m8re still r2 rc=0
+m8re step15 r2 rc=0
+m8re step5 r2 rc=0
+m8re rev r2 rc=0
+m8re latency r3 rc=0
+m8re scale r3 rc=0
+m8re still r3 rc=0
+m8re step15 r3 rc=0
+m8re step5 r3 rc=0
+m8re rev r3 rc=0
+PARK: flashing servo-off build
+Done
+M8RE DONE
