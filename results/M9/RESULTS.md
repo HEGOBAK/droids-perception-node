@@ -66,3 +66,16 @@ Repeats 2 and 3 are void; they need a rig check before redoing.
 - Gentle open-loop holds on the M9 build, dot still at 0, camera as ground truth (`still-nomode-g*`): `TEST HOLD` +-5, +-10, +-15 all give pan 0.0 and the dot at e = +0.58..+0.64 in the image, the same for every command. No dead zone, no position dependence: no motion at all, and the camera sits about 13 deg left of where the IMU zero is.
 - Known-good M8 build (`idf.py -B build_m8 -DM8_BUILD=1`, unchanged code from the earlier working tests), `TEST HOLD 10` (`still-nomode-m8build-h10-*`): pan -0.03, e 0.55. Still no motion. Every run reboots the board (fresh servo init), so a stopped timer left by PRED / stall guard is ruled out. The M9 code is not the cause.
 - Parked: the board now runs a servo-off build (`idf.py -B build_m9_off -DM9_BUILD=1 -DM9_SERVO_OFF=1`): servo_release() after init, never drives the pin. Reflash a normal build to use the rig again. Remaining suspects (need hands): slipped horn / stripped gear / servo or its 5 V supply.
+
+## 9. After the servo wires were reseated (orange/red jumpers had come off)
+`TEST HOLD 10` moved again (pan 11.3). Servo was never damaged.
+**PID repeats (normal M9 build, LIMP cutoff on), RMS deg, three repeats:**
+| path | r1 | r2 | r3 | mean |
+|---|---|---|---|---|
+| still +10 | 1.13 | 2.37 (0.94 without bias) | 1.29 (0.97) | 1.6 (1.0 without bias) |
+| sine 0.25 Hz, 20 deg | 6.75 | 6.84 | 6.74 | 6.78 |
+| random seed 1 | 2.48 | 2.39 | 2.62 | 2.50 |
+PID is repeatable to about 0.1 deg on the moving paths; the still run varies only through the per-boot IMU-zero bias.
+
+**PRED with the M10 T3 constants** (`m9/pipred_params.h`: kp 10, ki 20, L0 0.065, alpha 0.5, beta 0.7, gamma 0.1, lead 0, ff 0.75, bl 1): one still +10 trial (`still-PRED-pred2-still-trial-*`): pan swung -15.3 .. +22.6, the LIMP cutoff tripped at 22.6 and parked the servo (RMS 12.6 from there on). Still unstable on the rig, so no further PRED runs were made: the sim's win (3.8 vs 6.3 deg) does not transfer, as the coordinator suspected. The cutoff did its job: no overshoot to +35.
+Open: why the predictor loop is unstable here. Untested ideas: `e_p` is computed from the 100 Hz IMU pan every tick while the servo has 66 ms dead time and a 1 deg deadband; ff 0.75 on an absolute w_pred with a zero offset between IMU and screen frames; the filter speed estimate overshoot (+-40 vs 31 deg/s).
