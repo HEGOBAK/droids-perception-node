@@ -23,8 +23,12 @@
    "note": "NOT identified (rev hysteresis 1.0 = deadband+backlash; poke upper bound 4.5): assumed"
   },
   "dead": {
-   "value": 0.066,
-   "note": "step test t_dead 64/68 ms"
+   "value": 0.015,
+   "note": "servo-only dead time: the 64/68 ms step-test number is measured through the IMU, so it is dead + imu_lag (66 ms); split from the L0 fit: dead ~ 0"
+  },
+  "imu_lag": {
+   "value": 0.07,
+   "note": "FITTED on the rig (rl/l0_fit.py): w = pan(t_cap-L0) - atan(e tan h) is constant on a still dot only for L0_eff = -10 ms (-5..-20, 8 windows, 2 runs); L0_eff = 65 ms stamp delay - imu_lag => 70-75 ms"
   },
   "hidden_jitter": {
    "value": 0.02,
@@ -64,6 +68,6 @@
   }
  },
  "extra": {
-  "L0_recommended": 0.06465678617413174
+  "L0_recommended": -0.005343213825868262
  }
 }

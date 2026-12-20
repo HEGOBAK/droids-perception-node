@@ -38,6 +38,7 @@ DEFAULTS = {
     "deadband": (0.5, 1.5),       # deg   servo deadband, full width
     "backlash": (1.0, 3.0),       # deg   play between servo shaft and turntable, full width
     "gain": (1.0, 1.0),           # -     turntable degrees per commanded degree
+    "imu_lag": (0.0, 0.0),        # s     the IMU pan the firmware reads is this old (M10: still-dot fit, effective L0 about -10 ms)
     "dead": (0.0, 0.0),           # s     pure dead time between a command and the servo reacting (M8 step test: 64-68 ms)
     "period": (0.128, 0.145),     # s     time between camera frames (M5: 135 ms)
     "proc": (0.045, 0.070),       # s     detection time = frame age when the result arrives (M5: 49-69 ms)
@@ -50,8 +51,8 @@ DEFAULTS = {
     "gyro_bias": (-0.1, 0.1),     # deg/s gyro bias left after the boot calibration
 }
 SPREAD = 0.30                     # measured value +-30 %
-SPREAD_OF = {"hfov": 0.03, "period": 0.05, "dead": 0.15}   # parameters M8 pinned down (hfov rms 0.005 e, frame 135.0 ms, dead 64/68 ms): narrower
-FLOOR = {"boresight": 0.5, "gyro_bias": 0.05, "drop": 0.01, "noise_e": 0.0005, "gain": 0.0, "dead": 0.0, "hidden_jitter": 0.01}  # smallest +- for these
+SPREAD_OF = {"hfov": 0.03, "period": 0.05, "dead": 1.0, "imu_lag": 0.25}   # parameters M8 pinned down (hfov rms 0.005 e, frame 135.0 ms, dead 64/68 ms): narrower
+FLOOR = {"boresight": 0.5, "gyro_bias": 0.05, "drop": 0.01, "noise_e": 0.0005, "gain": 0.0, "dead": 0.0, "imu_lag": 0.0, "hidden_jitter": 0.01}  # smallest +- for these
 
 
 def load_ranges(path=MEASURED):
@@ -115,6 +116,7 @@ class Rig:
         self.x = 0.0                                  # servo output shaft angle
         self.pan = 0.0                                # TRUE turntable angle (what the IMU measures)
         self.pan_prev = 0.0
+        self.pan_hist = [0.0] * int(round(params.get("imu_lag", 0.0) / DT))   # true pan, one per tick, for the lagged IMU
         self.cmd_fifo = [0.0] * int(round(params.get("dead", 0.0) / (DT / SUB)))   # commands in flight (dead time), one per sub-step
         self.next_exposure = self.rng.uniform(0, params["period"])
         self.pending = []                             # frames still being processed: (ready_time, frame)
@@ -132,7 +134,9 @@ class Rig:
         while self.pending and self.pending[0][0] <= self.t:
             self.frame = self.pending.pop(0)[1]       # a frame finished processing
         p = self.p
-        pan_meas = self.pan + p["gyro_bias"] * self.t + self.rng.normal(0, 0.05)
+        self.pan_hist.append(self.pan)
+        pan_old = self.pan_hist.pop(0)                    # IMU lag (whole ticks): what the IMU says is the pan of imu_lag ago
+        pan_meas = pan_old + p["gyro_bias"] * self.t + self.rng.normal(0, 0.05)
         pan_rate = (self.pan - self.pan_prev) / DT + self.rng.normal(0, 0.5)
         return {"now": self.t, "frame": self.frame, "pan_meas": pan_meas, "pan_rate": pan_rate}
 

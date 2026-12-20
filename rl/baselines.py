@@ -157,13 +157,15 @@ def rms(x):
 
 def score(cfg, seeds=range(100000, 100030)):
     """Tuning objective: average over the 5 path types of the mean RMS error."""
-    return float(np.mean([np.mean([rms(run_episode(PIPred(**cfg), k, s)) for s in seeds]) for k in PATHS]))
+    r = np.array([[rms(run_episode(PIPred(**cfg), k, s)) for s in seeds] for k in PATHS])     # (path, seed)
+    worst = np.sort(r.ravel())[-max(1, r.size // 10):]                    # M10: also punish the worst 10 % of rigs (stability margin)
+    return float(r.mean() + 0.5 * worst.mean())
 
 
 def tune():
     """Random search, then coordinate descent from the 4 best. About 10-20 min on 4 cores."""
     from multiprocessing import Pool
-    grid = dict(kp=[2, 3.5, 5, 10, 20, 30, 40, 60], ki=[0, 5, 10, 20, 40, 80, 120], L0=[0.0, 0.03, 0.05, 0.075, 0.1, 0.13],
+    grid = dict(kp=[2, 3.5, 5, 10, 20, 30, 40, 60], ki=[10, 20, 40, 80, 120], L0=[-0.03, 0.0, 0.03, 0.05, 0.075, 0.1, 0.13],
                 alpha=[0.3, 0.5, 0.7, 0.85, 1.0], beta=[0.1, 0.2, 0.35, 0.5, 0.7, 0.9, 1.1, 1.4],
                 gamma=[0.0, 0.02, 0.05, 0.1, 0.2, 0.3], lead=[0, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2],
                 ff=[0.0, 0.25, 0.5, 0.75, 1.0], bl=[0, 0.5, 1, 2, 3])
@@ -171,7 +173,7 @@ def tune():
     if os.path.exists(MEASURED):                     # centre the L0 grid on the measured mean hidden delay
         L0 = json.load(open(MEASURED)).get("extra", {}).get("L0_recommended")
         if L0:
-            grid["L0"] = [round(L0 + d, 3) for d in (-0.04, -0.02, -0.01, 0.0, 0.01, 0.02, 0.04) if L0 + d >= 0]
+            grid["L0"] = [round(L0 + d, 3) for d in (-0.03, -0.02, -0.01, 0.0, 0.01, 0.02, 0.04) if L0 + d >= -0.05]
     rng, t0 = np.random.default_rng(0), time.time()
     with Pool() as pool:
         candidates = [{k: v[rng.integers(len(v))] for k, v in grid.items()} for _ in range(800)]

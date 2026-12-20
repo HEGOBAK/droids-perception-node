@@ -1,0 +1,9 @@
+still PRED trial, window 15.2-20.4 s:
+frames 38 age at arrival mean 103 ms (min 94 max 113) | pan range -4.2..22.4
+L0   0 ms  std(w) 1.32 deg
+L0  20 ms  std(w) 2.06 deg
+L0  40 ms  std(w) 3.38 deg
+L0  60 ms  std(w) 4.66 deg
+L0  80 ms  std(w) 5.92 deg
+L0 100 ms  std(w) 7.01 deg
+L0 120 ms  std(w) 7.90 deg
