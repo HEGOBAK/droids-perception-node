@@ -11,7 +11,12 @@
 #include "../m2/i2c_bus.h"
 
 #define PAN_AXIS gz						// the column that moved
-static const float PAN_SIGN = +1.0f;	// +1 if pan went + on a LEFT turn, -1 if it went + on a RIGHT turn (B2: verify on the rig)
+#ifndef PAN_SIGN_VALUE
+#define PAN_SIGN_VALUE 1.0f      // M7 default, unchanged (B2: verify on the rig)
+#endif
+// M8 rig check: +15 deg cmd (left; camera confirms it turned left) read pan -27 with +1, so the true sign is -1.
+// The M8 build sets PAN_SIGN_VALUE=-1 in CMakeLists.txt. +1 if pan went + on a LEFT turn, -1 if + on a RIGHT turn.
+static const float PAN_SIGN = PAN_SIGN_VALUE;
 
 // Set once by run_imu(), then read by the sensor task (locals would vanish when run_imu returns).
 static i2c_master_dev_handle_t imu_device = NULL;

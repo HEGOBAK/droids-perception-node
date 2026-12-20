@@ -50,6 +50,7 @@ idf_component_register(SRCS "exercises/m8/m8_main.c" "exercises/m8/control.c" "e
                               "exercises/m2/imu_filter.c" "exercises/m2/imu_tilt.c"
                        PRIV_REQUIRES esp_driver_gpio esp_driver_mcpwm esp_timer esp_driver_i2c esp_driver_uart vfs
                        INCLUDE_DIRS "")
+target_compile_definitions(${COMPONENT_LIB} PRIVATE PAN_SIGN_VALUE=-1.0f)
 else()
 idf_component_register(SRCS "app_main.c" "exercises/m7/m7_main.c" "exercises/m7/control.c" "exercises/m7/pan_imu.c"
                               "exercises/m7/telemetry.c" "exercises/m7/link.c" "exercises/m7/commands.c"

@@ -10,8 +10,10 @@ static const int SERVO_PIN = 14;
 
 // MCPWM timer: 1 tick = 1 µs, so pulse widths are written directly in µs.
 // This is a hardware counter, not the FreeRTOS 10 ms tick.
-static const uint32_t TIMER_HZ = 1000000;
-static const uint32_t FRAME_US = 20000;           // one pulse every 20 ms (50 Hz)
+// M8: 2 ticks per us (0.5 us resolution) so a 0.25 deg stair (3.125 us) is 6 or 7 ticks, not 3 or 4 us.
+static const uint32_t TICKS_PER_US = 2;
+static const uint32_t TIMER_HZ = 1000000 * 2;
+static const uint32_t FRAME_US = 20000 * 2;       // one pulse every 20 ms (50 Hz), in ticks
 
 // Servo settings, all in one place (M5 will use them).
 // Step 4 calibration (2026-10-05, unloaded, USB 5V):
@@ -115,11 +117,22 @@ esp_err_t servo_set_pulse_us(uint32_t pulse_us)
         pulse_us = MAX_US;
     }
 
-    esp_err_t result = mcpwm_comparator_set_compare_value(comparator, pulse_us); // 1 tick = 1 µs
+    esp_err_t result = mcpwm_comparator_set_compare_value(comparator, pulse_us * TICKS_PER_US);
     if (result == ESP_OK) {
         current_us = pulse_us;
     }
     return result;
+}
+
+float servo_set_pulse_us_f(float pulse_us)
+{
+    // Half-microsecond pulse width. Returns the width really set (quantized, clamped), negative on error.
+    if (pulse_us < (float)MIN_US) pulse_us = (float)MIN_US;
+    if (pulse_us > (float)MAX_US) pulse_us = (float)MAX_US;
+    uint32_t ticks = (uint32_t)(pulse_us * (float)TICKS_PER_US + 0.5f);
+    if (mcpwm_comparator_set_compare_value(comparator, ticks) != ESP_OK) return -1.0f;
+    current_us = (ticks + TICKS_PER_US / 2) / TICKS_PER_US;
+    return (float)ticks / (float)TICKS_PER_US;
 }
 
 uint32_t servo_angle_to_us(float angle_deg)
