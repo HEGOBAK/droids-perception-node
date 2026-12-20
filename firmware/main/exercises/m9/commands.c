@@ -53,6 +53,18 @@ bool commands_parse(const char *line, command_t *out)
         out->type = CMD_DB;
         return true;
     }
+    if (strncmp(line, "KP ", 3) == 0) {                              // KP <1..60>: plain-PI proportional gain
+        char *end = NULL;
+        if (!parse_float(line + 3, 1.0f, 60.0f, &out->arg, &end) || *end != 0) return false;
+        out->type = CMD_KP;
+        return true;
+    }
+    if (strncmp(line, "KI ", 3) == 0) {                              // KI <10..200>: plain-PI integral gain (>= 10: bumpless start divides by it)
+        char *end = NULL;
+        if (!parse_float(line + 3, 10.0f, 200.0f, &out->arg, &end) || *end != 0) return false;
+        out->type = CMD_KI;
+        return true;
+    }
     if (strcmp(line, "TEST OFF") == 0)  { out->type = CMD_TEST_OFF; return true; }
     if (strncmp(line, "TEST HOLD ", 10) == 0) {                      // TEST HOLD <deg>, |deg| <= 40
         char *end = NULL;

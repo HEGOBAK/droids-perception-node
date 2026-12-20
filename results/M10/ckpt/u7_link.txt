@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/master/Desktop/Projects/Droids/.venv/lib/python3.10/site-packages/serial/serialposix.py", line 575, in read
+    buf = os.read(self.fd, size - len(read))
+OSError: [Errno 6] Device not configured
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/master/Desktop/Projects/Droids/host/link_test.py", line 59, in <module>
+    sys.exit(main())
+  File "/Users/master/Desktop/Projects/Droids/host/link_test.py", line 38, in main
+    for item in p.feed(ser.read(4096)):
+  File "/Users/master/Desktop/Projects/Droids/.venv/lib/python3.10/site-packages/serial/serialposix.py", line 581, in read
+    raise SerialException('read failed: {}'.format(e))
+serial.serialutil.SerialException: read failed: [Errno 6] Device not configured

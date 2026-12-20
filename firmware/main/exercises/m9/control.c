@@ -46,8 +46,8 @@ static void perception_task(void *arg)  // priority 4
 }
 
 // Control task ------------------------------------------------------------------------------------------------------------------------------- //
-static const float KP = 15;
-static const float KI = 120;
+static const float KP_DEFAULT = 8;       // M10: 8 (was 15): 15/120 limit-cycled to 22 deg on a still dot
+static const float KI_DEFAULT = 120;
 static const float LIMIT_DEG = 20;          // rig limit: turntable stalls/sticks outside +-20 on this servo
 static const float BASE_EST_MAX_DEG = 10;
 static const float BASE_EST_DECAY = 0.97f;
@@ -116,6 +116,7 @@ void control_task(void *argument)   // priority 6
     float boresight = BORESIGHT_DEFAULT_DEG;
     float e_ref = tanf(boresight * DEG2RAD_F) / tanf(HFOV_DEG * DEG2RAD_F);   // e where the dot is at bearing = pan
     float Ip = 0, prev_cmd = 0, dir = 0;
+    float KP = KP_DEFAULT, KI = KI_DEFAULT;   // M10: plain-PI gains, KP <v> / KI <v> at run time
     float db_deg = DB_DEFAULT_DEG;         // M10: error deadband with hysteresis (resume at 1.5x); command + integrator frozen inside
     bool db_hold = false, db_hold_p = false;
     bool pred_was_active = false;
@@ -135,6 +136,8 @@ void control_task(void *argument)   // priority 6
             if (cmd.type == CMD_MODE) { mode = (uint8_t)cmd.value; leave_test = true; stalled = false; stall_count = 0; }
             else if (cmd.type == CMD_TRIM) trim_us = cmd.value;
             else if (cmd.type == CMD_ZERO) { zero_requested = true; stalled = false; stall_count = 0; base_est = 0; }
+            else if (cmd.type == CMD_KP) { KP = cmd.arg; }
+            else if (cmd.type == CMD_KI) { KI = cmd.arg; I = 0; }
             else if (cmd.type == CMD_DB) { db_deg = cmd.arg; db_hold = db_hold_p = false; }
             else if (cmd.type == CMD_BORE) { boresight = cmd.arg; e_ref = tanf(boresight * DEG2RAD_F) / tanf(HFOV_DEG * DEG2RAD_F); }
             else if (cmd.type == CMD_TEST_OFF) { mode = MODE_PID; leave_test = true; }

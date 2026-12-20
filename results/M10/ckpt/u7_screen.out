@@ -1,0 +1,2 @@
+log → results/M10/ckpt/random-nomode-20261221-014216.csv  rows {'frame': 8058, 'serial': 0, 'sent': 0, 'event': 2}
+frame timing: 7158 frames, 59.65 fps, dt mean 16.76 ms p95 18.64 max 318.89, missed 28, draw work mean 0.577 ms max 7.250 ms

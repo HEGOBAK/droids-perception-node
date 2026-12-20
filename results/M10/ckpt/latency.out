@@ -1,0 +1,2 @@
+log → results/M10/ckpt/step-nomode-latency-20261221-013902.csv  rows {'frame': 3884, 'serial': 6615, 'sent': 82, 'event': 2}
+frame timing: 3586 frames, 59.77 fps, dt mean 16.73 ms p95 17.20 max 56.22, missed 22, draw work mean 0.798 ms max 13.409 ms

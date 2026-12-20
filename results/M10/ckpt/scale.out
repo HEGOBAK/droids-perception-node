@@ -1,0 +1,2 @@
+log → results/M10/ckpt/sine-nomode-scale-20261221-014027.csv  rows {'frame': 3842, 'serial': 6610, 'sent': 82, 'event': 2}
+frame timing: 3579 frames, 59.65 fps, dt mean 16.76 ms p95 18.65 max 179.49, missed 19, draw work mean 0.548 ms max 6.804 ms

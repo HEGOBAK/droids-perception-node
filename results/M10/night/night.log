@@ -1,0 +1,47 @@
+PID g-still-r1-8_120: limp=False {'n': 1250, 'changes': np.float64(0.0), 'pp': np.float64(0.32), 'panmax': np.float64(12.14), 'panmin': np.float64(9.47), 'rms_nb': 0.1, 'rms': 0.34, 'limp': False} still-PID-g-still-r1-8_120-20261221-020400.csv
+chosen PI gains: (8, 120)
+PID c-still-r1-8_120: limp=False {'n': 1250, 'changes': np.float64(0.0), 'pp': np.float64(0.47), 'panmax': np.float64(11.0), 'panmin': np.float64(10.18), 'rms_nb': 0.14, 'rms': 0.77, 'limp': False} still-PID-c-still-r1-8_120-20261221-020446.csv
+PRED c-still-r1: limp=False {'n': 1250, 'changes': np.float64(0.0), 'pp': np.float64(0.99), 'panmax': np.float64(13.08), 'panmin': np.float64(10.13), 'rms_nb': 0.14, 'rms': 1.54, 'limp': False} still-PRED-c-still-r1-20261221-020530.csv
+PID c-sine-r1-8_120: limp=False {'n': 1500, 'changes': np.float64(34.78), 'pp': np.float64(30.36), 'panmax': np.float64(16.68), 'panmin': np.float64(-14.01), 'rms_nb': 4.66, 'rms': 4.7, 'limp': False} sine-PID-c-sine-r1-8_120-20261221-020615.csv
+PRED c-sine-r1: limp=False {'n': 1500, 'changes': np.float64(41.12), 'pp': np.float64(29.7), 'panmax': np.float64(19.41), 'panmin': np.float64(-13.59), 'rms_nb': 2.14, 'rms': 2.48, 'limp': False} sine-PRED-c-sine-r1-20261221-020705.csv
+PID c-random-r1-8_120: limp=False {'n': 2000, 'changes': np.float64(25.73), 'pp': np.float64(11.68), 'panmax': np.float64(11.5), 'panmin': np.float64(-5.2), 'rms_nb': 1.74, 'rms': 1.98, 'limp': False} random-PID-c-random-r1-8_120-20261221-020755.csv
+PRED c-random-r1: limp=False {'n': 2000, 'changes': np.float64(19.23), 'pp': np.float64(13.65), 'panmax': np.float64(9.2), 'panmin': np.float64(-13.48), 'rms_nb': 1.03, 'rms': 1.62, 'limp': False} random-PRED-c-random-r1-20261221-020854.csv
+PID c-still-r2-8_120: limp=False {'n': 1251, 'changes': np.float64(20.47), 'pp': np.float64(3.01), 'panmax': np.float64(12.36), 'panmin': np.float64(9.02), 'rms_nb': 0.83, 'rms': 1.16, 'limp': False} still-PID-c-still-r2-8_120-20261221-020953.csv
+PRED c-still-r2: limp=False {'n': 1250, 'changes': np.float64(0.0), 'pp': np.float64(0.31), 'panmax': np.float64(12.27), 'panmin': np.float64(9.92), 'rms_nb': 0.09, 'rms': 0.31, 'limp': False} still-PRED-c-still-r2-20261221-021036.csv
+PID c-sine-r2-8_120: limp=False {'n': 1500, 'changes': np.float64(34.38), 'pp': np.float64(30.25), 'panmax': np.float64(17.01), 'panmin': np.float64(-13.79), 'rms_nb': 4.83, 'rms': 4.89, 'limp': False} sine-PID-c-sine-r2-8_120-20261221-021120.csv
+PRED c-sine-r2: limp=False {'n': 1500, 'changes': np.float64(41.12), 'pp': np.float64(29.89), 'panmax': np.float64(17.77), 'panmin': np.float64(-15.45), 'rms_nb': 2.24, 'rms': 2.28, 'limp': False} sine-PRED-c-sine-r2-20261221-021208.csv
+PID c-random-r2-8_120: limp=False {'n': 2000, 'changes': np.float64(26.13), 'pp': np.float64(11.81), 'panmax': np.float64(9.66), 'panmin': np.float64(-7.73), 'rms_nb': 1.79, 'rms': 1.88, 'limp': False} random-PID-c-random-r2-8_120-20261221-021257.csv
+PRED c-random-r2: limp=False {'n': 2000, 'changes': np.float64(18.53), 'pp': np.float64(13.21), 'panmax': np.float64(12.74), 'panmin': np.float64(-5.95), 'rms_nb': 1.04, 'rms': 1.92, 'limp': False} random-PRED-c-random-r2-20261221-021355.csv
+PID c-still-r3-8_120: limp=False {'n': 1250, 'changes': np.float64(0.0), 'pp': np.float64(0.17), 'panmax': np.float64(11.89), 'panmin': np.float64(8.09), 'rms_nb': 0.05, 'rms': 0.93, 'limp': False} still-PID-c-still-r3-8_120-20261221-021454.csv
+PRED c-still-r3: limp=False {'n': 1250, 'changes': np.float64(0.0), 'pp': np.float64(0.25), 'panmax': np.float64(11.88), 'panmin': np.float64(8.15), 'rms_nb': 0.07, 'rms': 0.45, 'limp': False} still-PRED-c-still-r3-20261221-021538.csv
+PID c-sine-r3-8_120: limp=False {'n': 1500, 'changes': np.float64(34.98), 'pp': np.float64(31.37), 'panmax': np.float64(16.09), 'panmin': np.float64(-15.28), 'rms_nb': 4.88, 'rms': 4.88, 'limp': False} sine-PID-c-sine-r3-8_120-20261221-021621.csv
+PRED c-sine-r3: limp=False {'n': 1500, 'changes': np.float64(41.39), 'pp': np.float64(31.14), 'panmax': np.float64(19.25), 'panmin': np.float64(-15.18), 'rms_nb': 2.11, 'rms': 2.13, 'limp': False} sine-PRED-c-sine-r3-20261221-021710.csv
+PID c-random-r3-8_120: limp=False {'n': 2000, 'changes': np.float64(26.53), 'pp': np.float64(12.21), 'panmax': np.float64(10.14), 'panmin': np.float64(-6.35), 'rms_nb': 1.86, 'rms': 1.96, 'limp': False} random-PID-c-random-r3-8_120-20261221-021758.csv
+PRED c-random-r3: limp=False {'n': 2000, 'changes': np.float64(20.6), 'pp': np.float64(14.59), 'panmax': np.float64(12.72), 'panmin': np.float64(-6.25), 'rms_nb': 1.05, 'rms': 1.76, 'limp': False} random-PRED-c-random-r3-20261221-021856.csv
+U7: 6156 samples over 123.1 s = 50.0/s, dropped 0 (0.00%), gap median 20.0 p99 20.1 max 20.5 ms, limp=False random-PID-u7-20261221-021955.csv
+PARK: flashing servo-off build
+Done
+NIGHT DONE
+Done
+M7gate m7-still-r1-8_120_db1.0: limp=False last10s changes/s 0.0 pan p-p 0.25 err sd 0.07 still-PID-m7-still-r1-8_120_db1.0-20261221-022359.csv
+M7gate m7-still-r2-8_120_db1.0: limp=False last10s changes/s 0.0 pan p-p 0.23 err sd 0.06 still-PID-m7-still-r2-8_120_db1.0-20261221-022442.csv
+M7gate m7-still-r3-8_120_db1.0: limp=False last10s changes/s 0.0 pan p-p 0.07 err sd 0.02 still-PID-m7-still-r3-8_120_db1.0-20261221-022526.csv
+M7gate m7-still-r1-5_80_db0.5: limp=False last10s changes/s 0.0 pan p-p 0.03 err sd 0.01 still-PID-m7-still-r1-5_80_db0.5-20261221-022610.csv
+M7gate m7-still-r2-5_80_db0.5: limp=False last10s changes/s 0.0 pan p-p 0.15 err sd 0.04 still-PID-m7-still-r2-5_80_db0.5-20261221-022653.csv
+M7gate m7-still-r3-5_80_db0.5: limp=False last10s changes/s 0.0 pan p-p 0.15 err sd 0.04 still-PID-m7-still-r3-5_80_db0.5-20261221-022736.csv
+M7gate m7-still-r1-5_80_db1.0: limp=False last10s changes/s 0.0 pan p-p 0.20 err sd 0.06 still-PID-m7-still-r1-5_80_db1.0-20261221-022820.csv
+M7gate m7-still-r2-5_80_db1.0: limp=False last10s changes/s 0.0 pan p-p 0.19 err sd 0.05 still-PID-m7-still-r2-5_80_db1.0-20261221-022903.csv
+M7gate m7-still-r3-5_80_db1.0: limp=False last10s changes/s 0.0 pan p-p 0.16 err sd 0.05 still-PID-m7-still-r3-5_80_db1.0-20261221-022947.csv
+PARK: flashing servo-off build
+Done
+M7GATE DONE
+1 Done
+M7mov m7mov-sine-r1: limp=False pan -15.6..16.2 err sd 4.94 rms 4.97 sine-PID-m7mov-sine-r1-20261221-023353.csv
+M7mov m7mov-random-r1: limp=False pan -6.7..10.2 err sd 2.06 rms 2.06 random-PID-m7mov-random-r1-20261221-023441.csv
+M7mov m7mov-sine-r2: limp=False pan -17.3..15.9 err sd 4.93 rms 5.39 sine-PID-m7mov-sine-r2-20261221-023540.csv
+M7mov m7mov-random-r2: limp=False pan -7.4..9.5 err sd 1.98 rms 2.07 random-PID-m7mov-random-r2-20261221-023628.csv
+M7mov m7mov-sine-r3: limp=False pan -15.7..16.1 err sd 4.92 rms 4.93 sine-PID-m7mov-sine-r3-20261221-023726.csv
+M7mov m7mov-random-r3: limp=False pan -7.0..10.5 err sd 1.97 rms 2.06 random-PID-m7mov-random-r3-20261221-023815.csv
+PARK: flashing servo-off build
+Done
+M7MOV DONE
