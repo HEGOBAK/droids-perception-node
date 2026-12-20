@@ -15,6 +15,7 @@
     "v_max_dps": 473.4921280401784,
     "servo_gain": 0.9341666666666667,
     "W_rev_deg": 1.01229443529077,
+    "W_poke_deg": 4.4725,
     "reset_count": 0
   },
   "detail": {
@@ -45,6 +46,10 @@
       "clock_rtt_ms": 4.0529999969294295,
       "clock_spread_ms": 0.038735769788127164,
       "clock_drift_ppm": 0.5855317213627593
+    },
+    "poke": {
+      "W_poke_deg": 4.4725,
+      "n_rests": 20
     },
     "rev": {
       "W_rev_deg": 1.01229443529077,
