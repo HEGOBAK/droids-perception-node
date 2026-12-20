@@ -1,0 +1,38 @@
+{
+  "name": "M11 hardware comparison (pre-registered, written before any trial)",
+  "master_seed": 20261221,
+  "controllers": ["PID", "PRED", "RL"],
+  "hypotheses": [
+    {"name": "H1", "better": "RL", "than": "PRED", "paths": ["sine15", "rand1", "rand2"]},
+    {"name": "H2", "better": "PRED", "than": "PID", "paths": ["sine15", "rand1", "rand2"]}
+  ],
+  "metric": "rms",
+  "alpha": 0.05,
+  "duration_s": 30,
+  "discard_s": 3,
+  "rehome_s": 2,
+  "countdown_s": 1,
+  "pilot_blocks": 1,
+  "blocks": 6,
+  "paths": [
+    {"name": "still8", "path": "still", "bearing": 8},
+    {"name": "sine15", "path": "sine", "amp": 15, "freq": 0.25},
+    {"name": "rand1", "path": "random", "amp": 15, "max_rate": 40, "seed": 101},
+    {"name": "rand2", "path": "random", "amp": 15, "max_rate": 40, "seed": 102}
+  ],
+  "send": {
+    "PID":  ["KP 8", "KI 120", "DB 1.0", "ZERO"],
+    "PRED": ["KP 8", "KI 120", "DB 0.5", "ZERO"],
+    "RL":   ["KP 8", "KI 120", "DB 1.0", "ZERO"]
+  },
+  "rules": {
+    "controllers": "PID = plain PI 8/120, deadband 1.0 deg. PRED = M9 predictor with the M10 T5 constants (rl/pred_params.json), deadband 0.5 deg. RL = the PI 8/120 (deadband 1.0 deg) plus the residual of rl/runs/main/policy.npz (id 0x75211416, 11 inputs, res_max 20 deg), residual added to the PI command before the +-20 deg and 3 deg/tick limits. Firmware: firmware build_m11 (-DM11_BUILD=1). Same board boot for the whole session.",
+    "rig": "D = 250 mm, dot level 0.5, MacBook panel, room light on, brightness unchanged. ZERO is sent after MODE at the start of every trial (the dot sits at 0 deg for rehome_s first).",
+    "metric": "per-trial RMS of bearing - pan over the last 27 s of the 30 s run, drift-corrected from the two still windows (analyze_trials.py --drift-correct), bias NOT removed. Unit of analysis = one (block, path) pair; difference RMS(first) - RMS(second); one-sided Wilcoxon signed-rank, Holm-corrected over H1 and H2 together, alpha 0.05, bootstrap 95 % CI of the median difference. 6 main blocks x 3 moving paths = 18 pairs per hypothesis. The pilot block is excluded.",
+    "secondary_not_hypotheses": "Reported with the same pairing, no p-value claims: (a) bias-removed RMS (SD of the error inside a trial); (b) command travel, mean |d theta_cmd| per second from the SAMPLE frames (deg/s), because the RL policy dithers; (c) the still path for all three controllers; (d) LIMP / void counts. Expected before seeing data (from the M10 sim): H1 about zero (pooled sim C-B -0.01 deg on these paths), H2 clearly negative on sine, small on random; RL worse than PRED on still.",
+    "failed_trial": "A trial with fewer than 90 % valid target frames is rerun once with the same seed. A trial in which the board prints LIMP (|pan| > 22 deg, stall, or jitter) is void, the session stops, the board is rebooted and the same trial is rerun once. A second LIMP of the same cell = the cell is recorded as FAILED for that controller and is dropped from every pair that uses it (counted and reported). Three FAILED cells in total, or any LIMP of PID or PRED, ends the session and is reported as the result.",
+    "safety_cutoffs": "Firmware, every run: LIMP (servo off until reboot) when |pan| > 22 deg, when the servo is stalled at the +-20 deg limit for 1 s, or when the command travel sum |d theta| over 1 s is pinned at the 150 deg/s slew limit (> 149) for 4 windows in a row. The servo is parked limp (servo-off build) at the end.",
+    "stopping": "No trial is added, dropped or re-ordered after the first main-block trial is run, whatever the interim numbers look like. The order is fixed by master_seed (run_trials.py --plan prints it and the protocol hash).",
+    "claim_rules": "H1 passes only if the Holm-adjusted p < 0.05 AND the CI of the median RL - PRED excludes 0 on the negative side. If H1 fails and H2 passes the claim is: the predictor captured the gain, the policy added none. Anything else is stated as it comes out."
+  }
+}

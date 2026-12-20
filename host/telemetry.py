@@ -8,6 +8,8 @@ TEXT_MAX = 64
 LOOSE_MAX = 256
 TYPE_SAMPLE = 0x11
 TYPE_TEXT = 0x12
+TYPE_OBS = 0x13
+OBS_MAX_N = 32
 MODES = {0: "PID", 1: "RL", 2: "PRED", 3: "TEST"}
 _BODY = struct.Struct("<2sBHIhHhhhhBB")      # 23 bytes, CRC follows
 _FULL = struct.Struct("<2sBHIhHhhhhBBH")     # 25 bytes
@@ -160,6 +162,31 @@ class Parser:
                     continue
                 self.stats["text_frames"] += 1
                 out.append(f[4:4 + n].decode("utf-8", errors="replace"))
+                del buf[:total]
+            elif vt == TYPE_OBS:                # M11 debug frame: 17 + 4n bytes (docs/PROTOCOL.md)
+                if len(buf) < 10:
+                    break
+                n = buf[9]
+                if n == 0 or n > OBS_MAX_N:
+                    self._to_loose(bytes(buf[:1]), out)
+                    del buf[:1]
+                    continue
+                total = 17 + 4 * n
+                if len(buf) < total:
+                    break
+                f = bytes(buf[:total])
+                if crc16_ccitt_false(f[2:total - 2]) != struct.unpack_from("<H", f, total - 2)[0]:
+                    self.stats["crc_errors"] += 1
+                    self._to_loose(bytes(buf[:1]), out)
+                    del buf[:1]
+                    continue
+                seq, t_us = struct.unpack_from("<HI", f, 3)
+                obs = list(struct.unpack_from(f"<{n}f", f, 10))
+                residual, flags = struct.unpack_from("<fB", f, 10 + 4 * n)
+                self.stats["obs_frames"] = self.stats.get("obs_frames", 0) + 1
+                out.append({"kind": "obs", "seq": seq, "t_us": t_us, "time_s": (self._epoch + t_us) / 1e6,
+                            "obs": obs, "residual": residual, "ok": bool(flags & 1),
+                            "base_pred": bool(flags & 2), "applied": bool(flags & 4), "flags": flags})
                 del buf[:total]
             else:                       # unknown type (or a corrupted type byte): skip one byte
                 self._to_loose(bytes(buf[:1]), out)

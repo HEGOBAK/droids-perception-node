@@ -59,6 +59,24 @@ bool link_send_text(const char *text)
     return enqueue(frame, 6 + n);
 }
 
+bool link_send_obs(uint16_t seq, uint32_t t_us, const float *obs, int n, float residual, uint8_t flags)
+{
+    uint8_t frame[MSG_MAX];
+    if (n < 1 || 17 + 4 * n > (int)sizeof(frame)) return false;
+    size_t o = 0;
+    frame[o++] = 0xA5; frame[o++] = 0x5A; frame[o++] = 0x13;
+    memcpy(&frame[o], &seq, 2); o += 2;
+    memcpy(&frame[o], &t_us, 4); o += 4;
+    frame[o++] = (uint8_t)n;
+    memcpy(&frame[o], obs, 4 * (size_t)n); o += 4 * (size_t)n;
+    memcpy(&frame[o], &residual, 4); o += 4;
+    frame[o++] = flags;
+    uint16_t crc = crc16_ccitt_false(&frame[2], o - 2);
+    frame[o++] = crc & 0xFF;
+    frame[o++] = crc >> 8;
+    return enqueue(frame, o);
+}
+
 bool link_send_textf(const char *fmt, ...)
 {
     char buf[TEXT_MAX + 1];

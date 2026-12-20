@@ -143,6 +143,13 @@ def trial_argv(p, trial, s):
             "--hold", str(p["rehome_s"]), "--home-after", "--mode", trial["mode"],
             "--port", s.port, "--parser", s.parser, "--size", s.size, "--fps", str(s.fps), "--dot-mm", str(s.dot_mm),
             "--out", os.path.join(s.out, trial["file"] + ".partial")]
+    if getattr(s, "dot_level", None):
+        argv += ["--dot-level", str(s.dot_level)]
+    if getattr(s, "display", None) is not None:
+        argv += ["--display", str(s.display)]
+    # M11: protocol "send" = {"all": [...], "PID": [...], ...}: lines sent after MODE at the start of every trial (gains, deadband, ZERO)
+    for line in p.get("send", {}).get("all", []) + p.get("send", {}).get(trial["mode"], []):
+        argv += ["--send", line]
     for key, flag in PATH_KEYS.items():
         if key in q:
             argv += [flag, str(q[key])]
@@ -150,6 +157,12 @@ def trial_argv(p, trial, s):
         if getattr(s, flag):
             argv.append("--" + flag.replace("_", "-"))
     return argv
+
+
+def board_limped(path):
+    """True if the trial log holds a 'LIMP ...' text line from the board (servo off until reboot)."""
+    with open(path, errors="replace") as f:
+        return any(",serial," in line and "LIMP " in line for line in f)
 
 
 def run_one(session, trial):
@@ -168,6 +181,9 @@ def run_one(session, trial):
         app.reader.log = None                           # detach before closing the file
     app.log.close()
     session.pause = session.pause or app.pause_requested
+    if finished and board_limped(args.out):             # M11: the firmware cut the servo (LIMP): the trial is not a valid run
+        os.replace(args.out, args.out.replace(".partial", time.strftime(".limp-%Y%m%d-%H%M%S")))
+        return "limp", app
     if finished:
         os.replace(args.out, args.out[:-len(".partial")])
         return "done", app
@@ -196,6 +212,7 @@ class Session:
             ser = sl.open_serial(self.args.port, 115200)
             self.reader = sl.SerialReader(ser, None, sl.DisplayState(), sl.load_parser(self.args.parser))
             self.reader.start()
+            time.sleep(self.args.boot_wait)             # opening the port resets the board: IMU calibration takes ~10 s
 
     def record(self, trial, status, app):
         entry = self.manifest["trials"].setdefault(trial["file"], {"attempts": 0})
@@ -219,6 +236,9 @@ class Session:
             print(f"[{trial['index'] + 1}/{len(self.manifest['plan'])}] {trial['file']}")
             status, app = run_one(self, trial)
             self.record(trial, status, app)
+            if status == "limp":                         # runaway: stop the session, a person looks (the board needs a reboot anyway)
+                print(f"LIMP in {trial['file']}: session stopped, servo is off until the board is rebooted")
+                return len(self.todo())
             if status == "aborted":
                 self.pause = True
             else:
@@ -273,6 +293,9 @@ def parse_args(argv=None):
     p.add_argument("--fps", type=int, default=60)
     p.add_argument("--dot-mm", type=float, default=30.0)
     p.add_argument("--px-per-mm", type=float)
+    p.add_argument("--boot-wait", type=float, default=0.0, help="s to wait after opening the serial port (it resets the board; 22 on the rig)")
+    p.add_argument("--dot-level", type=float, help="dot brightness 0.2..1 (rig: 0.5)")
+    p.add_argument("--display", type=int, help="pygame display index of the MacBook panel the rig faces")
     p.add_argument("--stop-after", type=int, help="stop after N finished trials (testing)")
     return p.parse_args(argv)
 
