@@ -62,6 +62,7 @@ static const float LIMP_PAN_DEG = 22.0f;            // hard cutoff: |pan| beyond
 static const float PRED_DT = 0.02f;                  // fixed PI step in PRED, like rl/baselines.py DT
 static const bool STABILIZE = false;     // see exercises/m7/control.c: the IMU rides on the turntable the servo drives
 static const int CENTRE_HOLD_TICKS = 75;   // 1.5 s at the centre pulse before pan is zeroed and tracking starts
+static const float DB_DEFAULT_DEG = 0.0f;               // M10: DB <deg> at run time; 0 = off (M9 behaviour)
 static const float BORESIGHT_DEFAULT_DEG = -1.39f;   // M8; re-measured at M9 start, BORE <deg> overrides at run time
 static const int64_t PRED_LOST_US = 500000;          // no valid frame for this long: estimate dropped, plain PI
 static const int PRED_DEBUG_EVERY = 10;              // PRED text frame every 10 ticks
@@ -115,6 +116,8 @@ void control_task(void *argument)   // priority 6
     float boresight = BORESIGHT_DEFAULT_DEG;
     float e_ref = tanf(boresight * DEG2RAD_F) / tanf(HFOV_DEG * DEG2RAD_F);   // e where the dot is at bearing = pan
     float Ip = 0, prev_cmd = 0, dir = 0;
+    float db_deg = DB_DEFAULT_DEG;         // M10: error deadband with hysteresis (resume at 1.5x); command + integrator frozen inside
+    bool db_hold = false, db_hold_p = false;
     bool pred_was_active = false;
     int64_t last_pan_t = 0, last_valid_us = 0;
     float dbg_w = 0;
@@ -132,6 +135,7 @@ void control_task(void *argument)   // priority 6
             if (cmd.type == CMD_MODE) { mode = (uint8_t)cmd.value; leave_test = true; stalled = false; stall_count = 0; }
             else if (cmd.type == CMD_TRIM) trim_us = cmd.value;
             else if (cmd.type == CMD_ZERO) { zero_requested = true; stalled = false; stall_count = 0; base_est = 0; }
+            else if (cmd.type == CMD_DB) { db_deg = cmd.arg; db_hold = db_hold_p = false; }
             else if (cmd.type == CMD_BORE) { boresight = cmd.arg; e_ref = tanf(boresight * DEG2RAD_F) / tanf(HFOV_DEG * DEG2RAD_F); }
             else if (cmd.type == CMD_TEST_OFF) { mode = MODE_PID; leave_test = true; }
             else if (cmd.type == CMD_TEST) {
@@ -215,21 +219,31 @@ void control_task(void *argument)   // priority 6
             // P4: PI on the predicted error (its own gains) + feed-forward + backlash inverse
             float e_p = -(w_pred - pan) / HFOV_DEG;
             dbg_e_p = e_p;
-            if (!pred_was_active) Ip = (-(theta_track - PRED_PARAMS.ff * w_pred) - PRED_PARAMS.kp * e_p) / PRED_PARAMS.ki;   // bumpless
-            float I_try = Ip + e_p * PRED_DT;
-            if (fabsf(PRED_PARAMS.kp * e_p + PRED_PARAMS.ki * I_try) < LIMIT_DEG) Ip = I_try;
-            float cmd = PRED_PARAMS.ff * w_pred + SIGN * (PRED_PARAMS.kp * e_p + PRED_PARAMS.ki * Ip);
-            if (fabsf(cmd - prev_cmd) > 0.05f) dir = cmd > prev_cmd ? 1.0f : -1.0f;
-            prev_cmd = cmd;
-            theta_track = cmd + dir * PRED_PARAMS.bl / 2.0f;
+            if (!pred_was_active) { Ip = (-(theta_track - PRED_PARAMS.ff * w_pred) - PRED_PARAMS.kp * e_p) / PRED_PARAMS.ki; db_hold_p = false; }   // bumpless
+            float e_p_deg = fabsf(w_pred - pan);
+            if (db_deg > 0.0f) { if (!db_hold_p && e_p_deg < db_deg) db_hold_p = true; else if (db_hold_p && e_p_deg > 1.5f * db_deg) db_hold_p = false; }
+            else db_hold_p = false;
+            if (!db_hold_p) {                                                    // inside the deadband: command and integrator stay as they are
+                float I_try = Ip + e_p * PRED_DT;
+                if (fabsf(PRED_PARAMS.kp * e_p + PRED_PARAMS.ki * I_try) < LIMIT_DEG) Ip = I_try;
+                float cmd = PRED_PARAMS.ff * w_pred + SIGN * (PRED_PARAMS.kp * e_p + PRED_PARAMS.ki * Ip);
+                if (fabsf(cmd - prev_cmd) > 0.05f) dir = cmd > prev_cmd ? 1.0f : -1.0f;
+                prev_cmd = cmd;
+                theta_track = cmd + dir * PRED_PARAMS.bl / 2.0f;
+            }
             last_target_us = now_us;
         } else if (observation_fresh) {
-            if (pred_was_active) I = (-theta_track - KP * e) / KI;                // bumpless back to the plain PI
+            if (pred_was_active) { I = (-theta_track - KP * e) / KI; db_hold = false; }   // bumpless back to the plain PI
             last_target_us = now_us;
-            float I_try = I + e * dt;
-            float u = KP * e + KI * I_try;
-            if (fabsf(u) < LIMIT_DEG) I = I_try;
-            theta_track = SIGN * (KP * e + KI * I);
+            float e_deg = fabsf(e) * HFOV_DEG;                                    // M10 deadband: freeze command + integrator inside it
+            if (db_deg > 0.0f) { if (!db_hold && e_deg < db_deg) db_hold = true; else if (db_hold && e_deg > 1.5f * db_deg) db_hold = false; }
+            else db_hold = false;
+            if (!db_hold) {
+                float I_try = I + e * dt;
+                float u = KP * e + KI * I_try;
+                if (fabsf(u) < LIMIT_DEG) I = I_try;
+                theta_track = SIGN * (KP * e + KI * I);
+            }
         } else if (have_obs && now_us - last_target_us > LOST_TARGET_LIMIT_US) {
             I = 0;
         }

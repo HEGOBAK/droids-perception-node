@@ -1,0 +1,8 @@
+sine   PID  RMS [5.03, 4.94, 4.95] | bias [0.76, -0.3, -0.22] | no-bias RMS [np.float64(4.97), np.float64(4.93), np.float64(4.94)]
+sine   PRED RMS [2.8, 2.57, 2.41] | bias [1.45, 1.05, 0.02] | no-bias RMS [np.float64(2.39), np.float64(2.34), np.float64(2.41)]
+random PID  RMS [1.91, 2.02, 2.1] | bias [-0.53, -0.82, -1.06] | no-bias RMS [np.float64(1.83), np.float64(1.84), np.float64(1.82)]
+random PRED RMS [1.07, 1.33, 1.2] | bias [-0.01, -0.35, -0.19] | no-bias RMS [np.float64(1.07), np.float64(1.28), np.float64(1.18)]
+
+PRED - PID (paired by repeat), RMS with bias removed, 15 deg amplitude; 95% CI (t, n=3)
+ sine   PID 4.95  PRED 2.38  diff -2.57  CI [-2.63, -2.50]  (Welch-free unpaired spread: PID sd 0.02 PRED sd 0.03)
+ random PID 1.83  PRED 1.18  diff -0.66  CI [-0.91, -0.40]  (Welch-free unpaired spread: PID sd 0.01 PRED sd 0.11)

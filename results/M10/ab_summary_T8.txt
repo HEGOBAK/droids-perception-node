@@ -1,0 +1,33 @@
+NEW {'kp': 3.5, 'ki': 20, 'L0': -0.005, 'alpha': 0.5, 'beta': 1.1, 'gamma': 0.05, 'lead': 0.2, 'ff': 0.5, 'bl': 2} 
+OLD(T5) {'kp': 3.5, 'ki': 10, 'L0': 0.0, 'alpha': 0.7, 'beta': 0.7, 'gamma': 0.1, 'lead': 0.025, 'ff': 0.75, 'bl': 2}
+T5 onset peak 40 rigs: mean 19.0 p90 22.3 max 23.7; >20.5: 35%  >22: 20%
+new onset peak 40 rigs: mean 19.0 p90 22.8 max 26.6; >20.5: 40%  >22: 18%
+PI    onset peak: mean 20.6 max 26.0 >22: 18%
+Randomised rigs mean RMS / worst-4: PI | T5 | new
+ still      1.19/ 8.19 |  0.67/ 2.29 |  0.89/ 3.69
+ sine0.1    4.58/14.60 |  3.08/ 4.95 |  3.52/ 5.34
+ sine0.25   8.42/19.19 |  3.37/ 5.04 |  3.48/ 5.38
+ sine0.5   13.37/25.02 |  5.87/ 8.47 |  3.81/ 6.46
+ random     4.71/10.15 |  2.05/ 3.47 |  2.33/ 5.17
+
+Firmware L0 sweep (nominal rig): L0 -> sine0.25 rms / random rms / still10 rms / onset peak
+  -60 16.60 14.25 14.05  36.6
+  -40  4.63  3.38  2.04  21.9
+  -20  3.46  1.64  0.15  17.9
+   -5  3.30  1.54  0.17  18.4
+  +10  3.27  1.54  0.18  19.1
+  +30 39.93  1.75  0.19  20.5
+  +50 47.30 14.31 12.69  39.9
+  +65 18.01 26.10 14.11  41.1
+
+Rig-like variations, new constants: sine0.25 rms / onset peak
+ nominal        3.30  peak new  18.4 (T5  19.0)
+ gain 1.06      2.78  peak new  19.5 (T5  19.9)
+ gain 1.15      2.05  peak new  21.2 (T5  21.4)
+ dead 0.07      3.38  peak new  18.5 (T5  18.1)
+ dead 0         3.43  peak new  22.0 (T5  20.0)
+ imu_lag 0.04   3.42  peak new  18.5 (T5  18.7)
+ backlash 2.5   3.38  peak new  17.9 (T5  18.4)
+ tau 0.033      3.29  peak new  18.1 (T5  17.8)
+ proc 0.075     3.09  peak new  19.5 (T5  19.5)
+ proc 0.13      3.71  peak new  17.8 (T5  18.3)

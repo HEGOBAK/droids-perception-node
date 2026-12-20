@@ -97,6 +97,9 @@ def make_path(kind, rng):
     if kind == "still":
         c = rng.uniform(-10, 10)
         return lambda t: c
+    if kind.startswith("sinez"):                              # "sinez0.25": dot still for 2 s (filter warm), then +-20 deg sine from phase 0 = full speed at once (the rig sine trial)
+        f = float(kind[5:])
+        return lambda t: 0.0 if t < 2.0 else 20 * math.sin(2 * math.pi * f * (t - 2.0))
     if kind.startswith("sine"):                               # "sine0.25" = +-20 deg at 0.25 Hz
         f, phase = float(kind[4:]), rng.uniform(0, 2 * math.pi)
         return lambda t: 20 * math.sin(2 * math.pi * f * t + phase)

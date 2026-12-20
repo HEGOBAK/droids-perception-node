@@ -47,6 +47,12 @@ bool commands_parse(const char *line, command_t *out)
         out->type = CMD_BORE;
         return true;
     }
+    if (strncmp(line, "DB ", 3) == 0) {                              // DB <deg>: error deadband, deg; inside it the command is frozen (0 = off)
+        char *end = NULL;
+        if (!parse_float(line + 3, 0.0f, 3.0f, &out->arg, &end) || *end != 0) return false;
+        out->type = CMD_DB;
+        return true;
+    }
     if (strcmp(line, "TEST OFF") == 0)  { out->type = CMD_TEST_OFF; return true; }
     if (strncmp(line, "TEST HOLD ", 10) == 0) {                      // TEST HOLD <deg>, |deg| <= 40
         char *end = NULL;

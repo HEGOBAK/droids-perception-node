@@ -1,0 +1,5 @@
+start -> {'kp': 3.5, 'ki': 20, 'L0': -0.005, 'alpha': 0.5, 'beta': 1.1, 'gamma': 0.05, 'lead': 0.2, 'ff': 0.5, 'bl': 2}  score 5.726
+start -> {'kp': 10, 'ki': 120, 'L0': -0.015, 'alpha': 1.0, 'beta': 0.5, 'gamma': 0.2, 'lead': 0.025, 'ff': 0.25, 'bl': 1}  score 6.104
+start -> {'kp': 2, 'ki': 10, 'L0': -0.005, 'alpha': 0.7, 'beta': 0.7, 'gamma': 0.2, 'lead': 0.025, 'ff': 0.75, 'bl': 3}  score 5.739
+start -> {'kp': 10, 'ki': 10, 'L0': -0.005, 'alpha': 0.3, 'beta': 1.4, 'gamma': 0.02, 'lead': 0, 'ff': 0.75, 'bl': 1}  score 6.646
+saved /Users/master/Desktop/Projects/Droids/rl/pred_params.json {'kp': 3.5, 'ki': 20, 'L0': -0.005, 'alpha': 0.5, 'beta': 1.1, 'gamma': 0.05, 'lead': 0.2, 'ff': 0.5, 'bl': 2} 5.726

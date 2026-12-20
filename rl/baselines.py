@@ -155,6 +155,15 @@ def rms(x):
     return float(np.sqrt(np.mean(np.square(x))))
 
 
+def onset_peak(cfg, seeds, kind="sinez0.25", ticks=300):
+    """Highest turntable angle (deg) in the first 4 s of the +-20 deg sine that starts at full speed (M10 T7: the rig tripped LIMP at 22 deg)."""
+    out = []
+    for s in seeds:
+        _, rows = run_episode(PIPred(**cfg), kind, s, ticks=ticks, trace=True)
+        out.append(rows[:, 2].max())
+    return np.array(out)
+
+
 def score(cfg, seeds=range(100000, 100030)):
     """Tuning objective: average over the 5 path types of the mean RMS error."""
     r = np.array([[rms(run_episode(PIPred(**cfg), k, s)) for s in seeds] for k in PATHS])     # (path, seed)
