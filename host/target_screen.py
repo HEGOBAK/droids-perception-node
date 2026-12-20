@@ -13,6 +13,7 @@ During the trial:       ESC abort (the log is kept)
 Files: geometry + paths in target_paths.py, serial reader + CSV log in serial_link.py.
 """
 import argparse
+import json
 import os
 import sys
 import time
@@ -68,6 +69,7 @@ def parse_args(argv=None):
     p.add_argument("--px-per-mm", type=float, help="override the calibration file for this run")
     p.add_argument("--dry-run", action="store_true", help="headless test: dummy video, window, autostart")
     p.add_argument("--size", default="1470x956", help="window size for --dry-run / --windowed")
+    p.add_argument("--display", type=int, help="pygame display index; default: the display whose size matches screen_cal.json (the MacBook panel the rig faces), else 0")
     p.add_argument("--windowed", action="store_true", help="window instead of full screen (debugging)")
     p.add_argument("--fps", type=int, default=60, help="frame cap when vsync is not available")
     return p.parse_args(argv)
@@ -83,19 +85,29 @@ def open_display(args):
     import pygame
     pygame.display.init()                               # only what we need (no sound → no audio warnings)
     pygame.font.init()
+    display_idx = 0
     if args.dry_run or args.windowed:
         size, flags = tuple(int(v) for v in args.size.split("x")), 0
     else:
         # desktop size is in macOS "points" (not Retina pixels): ALL drawing below uses these units,
         # so px_per_mm must be measured in them too (calibration mode does exactly that).
-        size, flags = pygame.display.get_desktop_sizes()[0], pygame.FULLSCREEN
+        sizes = pygame.display.get_desktop_sizes()
+        idx = args.display
+        if idx is None:                                  # several monitors: pick the one the calibration was made on
+            try:
+                cal = tuple(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "screen_cal.json")))["screen_size"])
+            except Exception:
+                cal = None
+            idx = next((i for i, sz in enumerate(sizes) if tuple(sz) == cal), 0)
+        size, flags = sizes[idx], pygame.FULLSCREEN
+        display_idx = idx
     try:
         if args.dry_run:
             raise pygame.error("dummy video driver has no vsync")
-        screen = pygame.display.set_mode(size, flags | pygame.SCALED, vsync=1)
+        screen = pygame.display.set_mode(size, flags | pygame.SCALED, vsync=1, display=display_idx)
         vsync_ok = True
     except pygame.error:
-        screen = pygame.display.set_mode(size, flags)
+        screen = pygame.display.set_mode(size, flags, display=display_idx)
         vsync_ok = False
     pygame.display.set_caption("target_screen")
     pygame.mouse.set_visible(False)
