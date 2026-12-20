@@ -1,0 +1,1785 @@
+{
+ "protocol_file": "docs/protocol.json",
+ "protocol_hash": "1d936a98edc1ac37",
+ "protocol": {
+  "name": "M11 hardware comparison (pre-registered, written before any trial)",
+  "master_seed": 20261221,
+  "controllers": [
+   "PID",
+   "PRED",
+   "RL"
+  ],
+  "hypotheses": [
+   {
+    "name": "H1",
+    "better": "RL",
+    "than": "PRED",
+    "paths": [
+     "sine15",
+     "rand1",
+     "rand2"
+    ]
+   },
+   {
+    "name": "H2",
+    "better": "PRED",
+    "than": "PID",
+    "paths": [
+     "sine15",
+     "rand1",
+     "rand2"
+    ]
+   }
+  ],
+  "metric": "rms",
+  "alpha": 0.05,
+  "duration_s": 30,
+  "discard_s": 3,
+  "rehome_s": 2,
+  "countdown_s": 1,
+  "pilot_blocks": 1,
+  "blocks": 6,
+  "paths": [
+   {
+    "name": "still8",
+    "path": "still",
+    "bearing": 8
+   },
+   {
+    "name": "sine15",
+    "path": "sine",
+    "amp": 15,
+    "freq": 0.25
+   },
+   {
+    "name": "rand1",
+    "path": "random",
+    "amp": 15,
+    "max_rate": 40,
+    "seed": 101
+   },
+   {
+    "name": "rand2",
+    "path": "random",
+    "amp": 15,
+    "max_rate": 40,
+    "seed": 102
+   }
+  ],
+  "send": {
+   "PID": [
+    "KP 8",
+    "KI 120",
+    "DB 1.0",
+    "ZERO"
+   ],
+   "PRED": [
+    "KP 8",
+    "KI 120",
+    "DB 0.5",
+    "ZERO"
+   ],
+   "RL": [
+    "KP 8",
+    "KI 120",
+    "DB 1.0",
+    "ZERO"
+   ]
+  },
+  "rules": {
+   "controllers": "PID = plain PI 8/120, deadband 1.0 deg. PRED = M9 predictor with the M10 T5 constants (rl/pred_params.json), deadband 0.5 deg. RL = the PI 8/120 (deadband 1.0 deg) plus the residual of rl/runs/main/policy.npz (id 0x75211416, 11 inputs, res_max 20 deg), residual added to the PI command before the +-20 deg and 3 deg/tick limits. Firmware: firmware build_m11 (-DM11_BUILD=1). Same board boot for the whole session.",
+   "rig": "D = 250 mm, dot level 0.5, MacBook panel, room light on, brightness unchanged. ZERO is sent after MODE at the start of every trial (the dot sits at 0 deg for rehome_s first).",
+   "metric": "per-trial RMS of bearing - pan over the last 27 s of the 30 s run, drift-corrected from the two still windows (analyze_trials.py --drift-correct), bias NOT removed. Unit of analysis = one (block, path) pair; difference RMS(first) - RMS(second); one-sided Wilcoxon signed-rank, Holm-corrected over H1 and H2 together, alpha 0.05, bootstrap 95 % CI of the median difference. 6 main blocks x 3 moving paths = 18 pairs per hypothesis. The pilot block is excluded.",
+   "secondary_not_hypotheses": "Reported with the same pairing, no p-value claims: (a) bias-removed RMS (SD of the error inside a trial); (b) command travel, mean |d theta_cmd| per second from the SAMPLE frames (deg/s), because the RL policy dithers; (c) the still path for all three controllers; (d) LIMP / void counts. Expected before seeing data (from the M10 sim): H1 about zero (pooled sim C-B -0.01 deg on these paths), H2 clearly negative on sine, small on random; RL worse than PRED on still.",
+   "failed_trial": "A trial with fewer than 90 % valid target frames is rerun once with the same seed. A trial in which the board prints LIMP (|pan| > 22 deg, stall, or jitter) is void, the session stops, the board is rebooted and the same trial is rerun once. A second LIMP of the same cell = the cell is recorded as FAILED for that controller and is dropped from every pair that uses it (counted and reported). Three FAILED cells in total, or any LIMP of PID or PRED, ends the session and is reported as the result.",
+   "safety_cutoffs": "Firmware, every run: LIMP (servo off until reboot) when |pan| > 22 deg, when the servo is stalled at the +-20 deg limit for 1 s, or when the command travel sum |d theta| over 1 s is pinned at the 150 deg/s slew limit (> 149) for 4 windows in a row. The servo is parked limp (servo-off build) at the end.",
+   "stopping": "No trial is added, dropped or re-ordered after the first main-block trial is run, whatever the interim numbers look like. The order is fixed by master_seed (run_trials.py --plan prints it and the protocol hash).",
+   "claim_rules": "H1 passes only if the Holm-adjusted p < 0.05 AND the CI of the median RL - PRED excludes 0 on the negative side. If H1 fails and H2 passes the claim is: the predictor captured the gain, the policy added none. Anything else is stated as it comes out."
+  }
+ },
+ "created": "2026-12-21 04:04:39",
+ "plan": [
+  {
+   "index": 0,
+   "block": "P1",
+   "pilot": true,
+   "path": "rand1",
+   "mode": "PRED",
+   "file": "P1-rand1-PRED.csv"
+  },
+  {
+   "index": 1,
+   "block": "P1",
+   "pilot": true,
+   "path": "sine15",
+   "mode": "PRED",
+   "file": "P1-sine15-PRED.csv"
+  },
+  {
+   "index": 2,
+   "block": "P1",
+   "pilot": true,
+   "path": "rand2",
+   "mode": "PRED",
+   "file": "P1-rand2-PRED.csv"
+  },
+  {
+   "index": 3,
+   "block": "P1",
+   "pilot": true,
+   "path": "rand1",
+   "mode": "PID",
+   "file": "P1-rand1-PID.csv"
+  },
+  {
+   "index": 4,
+   "block": "P1",
+   "pilot": true,
+   "path": "sine15",
+   "mode": "RL",
+   "file": "P1-sine15-RL.csv"
+  },
+  {
+   "index": 5,
+   "block": "P1",
+   "pilot": true,
+   "path": "rand2",
+   "mode": "PID",
+   "file": "P1-rand2-PID.csv"
+  },
+  {
+   "index": 6,
+   "block": "P1",
+   "pilot": true,
+   "path": "rand1",
+   "mode": "RL",
+   "file": "P1-rand1-RL.csv"
+  },
+  {
+   "index": 7,
+   "block": "P1",
+   "pilot": true,
+   "path": "still8",
+   "mode": "RL",
+   "file": "P1-still8-RL.csv"
+  },
+  {
+   "index": 8,
+   "block": "P1",
+   "pilot": true,
+   "path": "still8",
+   "mode": "PID",
+   "file": "P1-still8-PID.csv"
+  },
+  {
+   "index": 9,
+   "block": "P1",
+   "pilot": true,
+   "path": "rand2",
+   "mode": "RL",
+   "file": "P1-rand2-RL.csv"
+  },
+  {
+   "index": 10,
+   "block": "P1",
+   "pilot": true,
+   "path": "still8",
+   "mode": "PRED",
+   "file": "P1-still8-PRED.csv"
+  },
+  {
+   "index": 11,
+   "block": "P1",
+   "pilot": true,
+   "path": "sine15",
+   "mode": "PID",
+   "file": "P1-sine15-PID.csv"
+  },
+  {
+   "index": 12,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "RL",
+   "file": "B01-rand1-RL.csv"
+  },
+  {
+   "index": 13,
+   "block": "B01",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PID",
+   "file": "B01-sine15-PID.csv"
+  },
+  {
+   "index": 14,
+   "block": "B01",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PRED",
+   "file": "B01-still8-PRED.csv"
+  },
+  {
+   "index": 15,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PRED",
+   "file": "B01-rand1-PRED.csv"
+  },
+  {
+   "index": 16,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PID",
+   "file": "B01-rand1-PID.csv"
+  },
+  {
+   "index": 17,
+   "block": "B01",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "RL",
+   "file": "B01-sine15-RL.csv"
+  },
+  {
+   "index": 18,
+   "block": "B01",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PRED",
+   "file": "B01-sine15-PRED.csv"
+  },
+  {
+   "index": 19,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PRED",
+   "file": "B01-rand2-PRED.csv"
+  },
+  {
+   "index": 20,
+   "block": "B01",
+   "pilot": false,
+   "path": "still8",
+   "mode": "RL",
+   "file": "B01-still8-RL.csv"
+  },
+  {
+   "index": 21,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PID",
+   "file": "B01-rand2-PID.csv"
+  },
+  {
+   "index": 22,
+   "block": "B01",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PID",
+   "file": "B01-still8-PID.csv"
+  },
+  {
+   "index": 23,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "RL",
+   "file": "B01-rand2-RL.csv"
+  },
+  {
+   "index": 24,
+   "block": "B02",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PRED",
+   "file": "B02-rand2-PRED.csv"
+  },
+  {
+   "index": 25,
+   "block": "B02",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PRED",
+   "file": "B02-still8-PRED.csv"
+  },
+  {
+   "index": 26,
+   "block": "B02",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "RL",
+   "file": "B02-rand2-RL.csv"
+  },
+  {
+   "index": 27,
+   "block": "B02",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PRED",
+   "file": "B02-rand1-PRED.csv"
+  },
+  {
+   "index": 28,
+   "block": "B02",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PID",
+   "file": "B02-rand2-PID.csv"
+  },
+  {
+   "index": 29,
+   "block": "B02",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "RL",
+   "file": "B02-sine15-RL.csv"
+  },
+  {
+   "index": 30,
+   "block": "B02",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PID",
+   "file": "B02-still8-PID.csv"
+  },
+  {
+   "index": 31,
+   "block": "B02",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PRED",
+   "file": "B02-sine15-PRED.csv"
+  },
+  {
+   "index": 32,
+   "block": "B02",
+   "pilot": false,
+   "path": "still8",
+   "mode": "RL",
+   "file": "B02-still8-RL.csv"
+  },
+  {
+   "index": 33,
+   "block": "B02",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PID",
+   "file": "B02-rand1-PID.csv"
+  },
+  {
+   "index": 34,
+   "block": "B02",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "RL",
+   "file": "B02-rand1-RL.csv"
+  },
+  {
+   "index": 35,
+   "block": "B02",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PID",
+   "file": "B02-sine15-PID.csv"
+  },
+  {
+   "index": 36,
+   "block": "B03",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PID",
+   "file": "B03-still8-PID.csv"
+  },
+  {
+   "index": 37,
+   "block": "B03",
+   "pilot": false,
+   "path": "still8",
+   "mode": "RL",
+   "file": "B03-still8-RL.csv"
+  },
+  {
+   "index": 38,
+   "block": "B03",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "RL",
+   "file": "B03-sine15-RL.csv"
+  },
+  {
+   "index": 39,
+   "block": "B03",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PID",
+   "file": "B03-rand2-PID.csv"
+  },
+  {
+   "index": 40,
+   "block": "B03",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PRED",
+   "file": "B03-rand1-PRED.csv"
+  },
+  {
+   "index": 41,
+   "block": "B03",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "RL",
+   "file": "B03-rand1-RL.csv"
+  },
+  {
+   "index": 42,
+   "block": "B03",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PRED",
+   "file": "B03-rand2-PRED.csv"
+  },
+  {
+   "index": 43,
+   "block": "B03",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "RL",
+   "file": "B03-rand2-RL.csv"
+  },
+  {
+   "index": 44,
+   "block": "B03",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PRED",
+   "file": "B03-still8-PRED.csv"
+  },
+  {
+   "index": 45,
+   "block": "B03",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PRED",
+   "file": "B03-sine15-PRED.csv"
+  },
+  {
+   "index": 46,
+   "block": "B03",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PID",
+   "file": "B03-rand1-PID.csv"
+  },
+  {
+   "index": 47,
+   "block": "B03",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PID",
+   "file": "B03-sine15-PID.csv"
+  },
+  {
+   "index": 48,
+   "block": "B04",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "RL",
+   "file": "B04-rand1-RL.csv"
+  },
+  {
+   "index": 49,
+   "block": "B04",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PID",
+   "file": "B04-sine15-PID.csv"
+  },
+  {
+   "index": 50,
+   "block": "B04",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PID",
+   "file": "B04-rand2-PID.csv"
+  },
+  {
+   "index": 51,
+   "block": "B04",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PRED",
+   "file": "B04-still8-PRED.csv"
+  },
+  {
+   "index": 52,
+   "block": "B04",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PID",
+   "file": "B04-still8-PID.csv"
+  },
+  {
+   "index": 53,
+   "block": "B04",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "RL",
+   "file": "B04-sine15-RL.csv"
+  },
+  {
+   "index": 54,
+   "block": "B04",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PRED",
+   "file": "B04-rand2-PRED.csv"
+  },
+  {
+   "index": 55,
+   "block": "B04",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PRED",
+   "file": "B04-rand1-PRED.csv"
+  },
+  {
+   "index": 56,
+   "block": "B04",
+   "pilot": false,
+   "path": "still8",
+   "mode": "RL",
+   "file": "B04-still8-RL.csv"
+  },
+  {
+   "index": 57,
+   "block": "B04",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PRED",
+   "file": "B04-sine15-PRED.csv"
+  },
+  {
+   "index": 58,
+   "block": "B04",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PID",
+   "file": "B04-rand1-PID.csv"
+  },
+  {
+   "index": 59,
+   "block": "B04",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "RL",
+   "file": "B04-rand2-RL.csv"
+  },
+  {
+   "index": 60,
+   "block": "B05",
+   "pilot": false,
+   "path": "still8",
+   "mode": "RL",
+   "file": "B05-still8-RL.csv"
+  },
+  {
+   "index": 61,
+   "block": "B05",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "RL",
+   "file": "B05-sine15-RL.csv"
+  },
+  {
+   "index": 62,
+   "block": "B05",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PID",
+   "file": "B05-still8-PID.csv"
+  },
+  {
+   "index": 63,
+   "block": "B05",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PID",
+   "file": "B05-sine15-PID.csv"
+  },
+  {
+   "index": 64,
+   "block": "B05",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "RL",
+   "file": "B05-rand1-RL.csv"
+  },
+  {
+   "index": 65,
+   "block": "B05",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PRED",
+   "file": "B05-rand1-PRED.csv"
+  },
+  {
+   "index": 66,
+   "block": "B05",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PRED",
+   "file": "B05-still8-PRED.csv"
+  },
+  {
+   "index": 67,
+   "block": "B05",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PID",
+   "file": "B05-rand1-PID.csv"
+  },
+  {
+   "index": 68,
+   "block": "B05",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "RL",
+   "file": "B05-rand2-RL.csv"
+  },
+  {
+   "index": 69,
+   "block": "B05",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PID",
+   "file": "B05-rand2-PID.csv"
+  },
+  {
+   "index": 70,
+   "block": "B05",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PRED",
+   "file": "B05-rand2-PRED.csv"
+  },
+  {
+   "index": 71,
+   "block": "B05",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PRED",
+   "file": "B05-sine15-PRED.csv"
+  },
+  {
+   "index": 72,
+   "block": "B06",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PID",
+   "file": "B06-sine15-PID.csv"
+  },
+  {
+   "index": 73,
+   "block": "B06",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PRED",
+   "file": "B06-rand1-PRED.csv"
+  },
+  {
+   "index": 74,
+   "block": "B06",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PID",
+   "file": "B06-rand1-PID.csv"
+  },
+  {
+   "index": 75,
+   "block": "B06",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PID",
+   "file": "B06-rand2-PID.csv"
+  },
+  {
+   "index": 76,
+   "block": "B06",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "RL",
+   "file": "B06-rand1-RL.csv"
+  },
+  {
+   "index": 77,
+   "block": "B06",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PID",
+   "file": "B06-still8-PID.csv"
+  },
+  {
+   "index": 78,
+   "block": "B06",
+   "pilot": false,
+   "path": "still8",
+   "mode": "RL",
+   "file": "B06-still8-RL.csv"
+  },
+  {
+   "index": 79,
+   "block": "B06",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "RL",
+   "file": "B06-rand2-RL.csv"
+  },
+  {
+   "index": 80,
+   "block": "B06",
+   "pilot": false,
+   "path": "still8",
+   "mode": "PRED",
+   "file": "B06-still8-PRED.csv"
+  },
+  {
+   "index": 81,
+   "block": "B06",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "RL",
+   "file": "B06-sine15-RL.csv"
+  },
+  {
+   "index": 82,
+   "block": "B06",
+   "pilot": false,
+   "path": "sine15",
+   "mode": "PRED",
+   "file": "B06-sine15-PRED.csv"
+  },
+  {
+   "index": 83,
+   "block": "B06",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PRED",
+   "file": "B06-rand2-PRED.csv"
+  }
+ ],
+ "trials": {
+  "P1-rand1-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:05:38",
+   "rows": {
+    "frame": 2100,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-sine15-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:06:13",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-rand2-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:06:48",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-rand1-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:07:23",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-sine15-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:07:58",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-rand2-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:08:33",
+   "rows": {
+    "frame": 2102,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-rand1-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:09:08",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-still8-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:09:43",
+   "rows": {
+    "frame": 2102,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-still8-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:10:18",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-rand2-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:10:53",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-still8-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:11:28",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "P1-sine15-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:12:03",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-rand1-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:13:16",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-sine15-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:13:51",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-still8-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:14:26",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-rand1-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:15:02",
+   "rows": {
+    "frame": 2102,
+    "serial": 1951,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-rand1-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:15:37",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-sine15-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:16:12",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-sine15-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:16:47",
+   "rows": {
+    "frame": 2102,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-rand2-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:17:22",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-still8-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:17:57",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-rand2-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:18:32",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-still8-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:19:07",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-rand2-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:19:42",
+   "rows": {
+    "frame": 2102,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-rand2-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:20:17",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-still8-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:20:52",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-rand2-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:21:27",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-rand1-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:22:02",
+   "rows": {
+    "frame": 2103,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-rand2-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:22:37",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-sine15-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:23:12",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-still8-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:23:47",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-sine15-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:24:22",
+   "rows": {
+    "frame": 2103,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-still8-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:24:57",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-rand1-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:25:32",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-rand1-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:26:07",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B02-sine15-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:26:42",
+   "rows": {
+    "frame": 2103,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-still8-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:27:17",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-still8-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:27:52",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-sine15-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:28:28",
+   "rows": {
+    "frame": 2084,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 59.97
+  },
+  "B03-rand2-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:29:03",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-rand1-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:29:38",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-rand1-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:30:13",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-rand2-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:30:48",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-rand2-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:31:23",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-still8-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:31:58",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-sine15-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:32:33",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-rand1-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:33:08",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B03-sine15-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:33:43",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-rand1-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:34:18",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-sine15-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:34:53",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-rand2-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:35:28",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-still8-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:36:03",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-still8-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:36:38",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-sine15-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:37:13",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-rand2-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:37:48",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-rand1-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:38:23",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-still8-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:38:58",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-sine15-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:39:33",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-rand1-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:40:09",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B04-rand2-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:40:44",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-still8-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:41:19",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-sine15-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:41:54",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-still8-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:42:29",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-sine15-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:43:04",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-rand1-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:43:39",
+   "rows": {
+    "frame": 2103,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-rand1-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:44:14",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-still8-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:44:49",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-rand1-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:45:24",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-rand2-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:45:59",
+   "rows": {
+    "frame": 2103,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-rand2-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:46:34",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-rand2-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:47:09",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B05-sine15-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:47:44",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-sine15-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:48:19",
+   "rows": {
+    "frame": 2103,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-rand1-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:48:54",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-rand1-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:49:29",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-rand2-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:50:04",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-rand1-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:50:39",
+   "rows": {
+    "frame": 2103,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-still8-PID.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:51:14",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-still8-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:51:50",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-rand2-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:52:25",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-still8-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:53:00",
+   "rows": {
+    "frame": 2103,
+    "serial": 1954,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-sine15-RL.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:53:35",
+   "rows": {
+    "frame": 2103,
+    "serial": 1953,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-sine15-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:54:10",
+   "rows": {
+    "frame": 2103,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B06-rand2-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-21 04:54:45",
+   "rows": {
+    "frame": 2102,
+    "serial": 1952,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  }
+ }
+}
