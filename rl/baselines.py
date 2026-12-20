@@ -27,7 +27,7 @@ import time
 import numpy as np
 from sim import DT, LIMIT, E_TO_DEG, PATHS, build_rig, limit, is_fresh
 
-KP, KI, SIGN = 15.0, 120.0, -1.0       # the rig's gains (M7 re-tune, firmware m9/control.c); M5 was 20/40
+KP, KI, SIGN = 8.0, 120.0, -1.0       # M10: the rig PI (firmware m9/control.c KP_DEFAULT 8, KI 120); 15/120 limit-cycled on a still dot
 LOST_S = 2.0                       # reset the integral after this long without a target
 HERE = os.path.dirname(os.path.abspath(__file__))
 TUNED_FILE = os.path.join(HERE, "pred_params.json")

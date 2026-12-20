@@ -11,15 +11,15 @@
    "note": "M8"
   },
   "gain": {
-   "value": 1.0,
+   "value": 1.26,
    "note": "15 deg step (1.003); 5 deg step 0.87, rev test 1.28: ambiguous"
   },
   "deadband": {
-   "value": 1.0,
+   "value": 2.0,
    "note": "coordinator/M8: 1.0"
   },
   "backlash": {
-   "value": 1.0,
+   "value": 2.0,
    "note": "NOT identified (rev hysteresis 1.0 = deadband+backlash; poke upper bound 4.5): assumed"
   },
   "dead": {
