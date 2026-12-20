@@ -1,0 +1,69 @@
+{
+ "schema": "droids-measured/1",
+ "source": "rl/measured_m8.json via rl/make_measured.py",
+ "params": {
+  "tau": {
+   "value": 0.008,
+   "note": "M8 flat value (5 deg step); 15 deg step gave 33 ms"
+  },
+  "vmax": {
+   "value": 473.4921280401784,
+   "note": "M8"
+  },
+  "gain": {
+   "value": 1.0,
+   "note": "15 deg step (1.003); 5 deg step 0.87, rev test 1.28: ambiguous"
+  },
+  "deadband": {
+   "value": 1.0,
+   "note": "coordinator/M8: 1.0"
+  },
+  "backlash": {
+   "value": 1.0,
+   "note": "NOT identified (rev hysteresis 1.0 = deadband+backlash; poke upper bound 4.5): assumed"
+  },
+  "dead": {
+   "value": 0.066,
+   "note": "step test t_dead 64/68 ms"
+  },
+  "hidden_jitter": {
+   "value": 0.02,
+   "note": "NOT in measured_m8.json: assumed 20 ms (L0 p5..median 59..72)"
+  },
+  "hidden": {
+   "value": 0.05465678617413174,
+   "note": "M8"
+  },
+  "proc": {
+   "value": 0.12,
+   "note": "NOT measured in M8: FITTED so the sim PI matches the M9 rig PI (sine 6.70, random 2.40); M5 had 49-69 ms"
+  },
+  "period": {
+   "value": 0.13500000000000512,
+   "note": "M8"
+  },
+  "hfov": {
+   "value": 22.282108018434744,
+   "note": "M8"
+  },
+  "boresight": {
+   "value": 0.0,
+   "note": "0: M9 firmware subtracts the measured -1.39 (BORE), sim controllers cannot"
+  },
+  "noise_e": {
+   "value": 0.0005729563168875835,
+   "note": "M8"
+  },
+  "drop": {
+   "value": 0.0,
+   "note": "M8"
+  },
+  "gyro_bias": {
+   "value": 0.015076732253074107,
+   "note": "M8"
+  }
+ },
+ "extra": {
+  "L0_recommended": 0.06465678617413174
+ }
+}

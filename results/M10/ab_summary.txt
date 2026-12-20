@@ -1,0 +1,20 @@
+Randomized TRAIN ranges, 40 seeds, mean RMS deg  (A=PI 15/120, B_old=M9 params, B=tuned M10)
+path           A  B_old      B
+still       0.60   6.70   0.85
+sine0.1     4.17   7.19   3.53
+sine0.25    7.33   7.84   3.29
+sine0.5    14.57   9.90   8.49
+random      4.81   7.84   2.77
+mean        6.30   7.89   3.79
+B-A pooled -2.51  95% CI [-3.17, -1.85]
+
+Sensitivity of the uncertain params (mid rig, sine0.25 / random / still): A  |  B
+nominal       sine0.  6.70| 2.10 random  4.85| 1.51 still  0.03| 0.05
+backlash 0.2  sine0.  6.58| 1.96 random  4.64| 1.45 still  0.02| 0.12
+backlash 2.5  sine0.  6.94| 2.45 random  5.24| 1.71 still  0.00| 0.13
+tau 0.033     sine0.  6.73| 2.24 random  4.94| 1.52 still  0.03| 0.05
+proc 0.08     sine0.  5.08| 1.94 random  3.88| 1.20 still  0.07| 0.07
+proc 0.16     sine0.  9.02| 2.24 random  5.70| 1.55 still  0.01| 0.09
+gain 0.93     sine0.  7.13| 2.61 random  5.10| 1.59 still  0.02| 0.09
+dead 0.05     sine0.  6.76| 1.86 random  4.81| 1.32 still  0.02| 0.05
+dead 0.09     sine0.  6.51| 2.24 random  4.80| 1.55 still  0.03| 0.05

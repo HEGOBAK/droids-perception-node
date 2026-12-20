@@ -27,7 +27,7 @@ DT = 0.02                   # control period (s) = 50 Hz
 SUB = 4                     # physics sub-steps per tick (4 x 5 ms)
 LIMIT = 45.0                # servo position limit (deg)
 MAX_STEP = 3.0              # servo speed limit (deg per tick) = 150 deg/s
-E_TO_DEG = 22.4             # e = 1 is about 22.4 deg: half FOV measured on the rig (camera sweep, M7). Used by the controllers.
+E_TO_DEG = 22.28            # e = 1 is 22.28 deg: half FOV measured on the rig (M8 scale test; M9 firmware HFOV). Used by the controllers.
 HERE = os.path.dirname(os.path.abspath(__file__))
 MEASURED = os.path.join(HERE, "measured.json")
 
@@ -38,6 +38,7 @@ DEFAULTS = {
     "deadband": (0.5, 1.5),       # deg   servo deadband, full width
     "backlash": (1.0, 3.0),       # deg   play between servo shaft and turntable, full width
     "gain": (1.0, 1.0),           # -     turntable degrees per commanded degree
+    "dead": (0.0, 0.0),           # s     pure dead time between a command and the servo reacting (M8 step test: 64-68 ms)
     "period": (0.128, 0.145),     # s     time between camera frames (M5: 135 ms)
     "proc": (0.045, 0.070),       # s     detection time = frame age when the result arrives (M5: 49-69 ms)
     "hidden": (0.04, 0.11),       # s     exposure -> capture_us: delay the firmware can not see (shortest)
@@ -49,7 +50,8 @@ DEFAULTS = {
     "gyro_bias": (-0.1, 0.1),     # deg/s gyro bias left after the boot calibration
 }
 SPREAD = 0.30                     # measured value +-30 %
-FLOOR = {"boresight": 0.5, "gyro_bias": 0.05, "drop": 0.01, "noise_e": 0.0005, "gain": 0.0, "hidden_jitter": 0.01}  # smallest +- for these
+SPREAD_OF = {"hfov": 0.03, "period": 0.05, "dead": 0.15}   # parameters M8 pinned down (hfov rms 0.005 e, frame 135.0 ms, dead 64/68 ms): narrower
+FLOOR = {"boresight": 0.5, "gyro_bias": 0.05, "drop": 0.01, "noise_e": 0.0005, "gain": 0.0, "dead": 0.0, "hidden_jitter": 0.01}  # smallest +- for these
 
 
 def load_ranges(path=MEASURED):
@@ -62,7 +64,7 @@ def load_ranges(path=MEASURED):
         value = params.get(name, {}).get("value")
         if value is None:
             continue
-        half = max(SPREAD * abs(value), FLOOR.get(name, 0.0))
+        half = max(SPREAD_OF.get(name, SPREAD) * abs(value), FLOOR.get(name, 0.0))
         low = value - half
         if name not in ("boresight", "gyro_bias"):
             low = max(low, 0.0)                       # these can not be negative
@@ -113,6 +115,7 @@ class Rig:
         self.x = 0.0                                  # servo output shaft angle
         self.pan = 0.0                                # TRUE turntable angle (what the IMU measures)
         self.pan_prev = 0.0
+        self.cmd_fifo = [0.0] * int(round(params.get("dead", 0.0) / (DT / SUB)))   # commands in flight (dead time), one per sub-step
         self.next_exposure = self.rng.uniform(0, params["period"])
         self.pending = []                             # frames still being processed: (ready_time, frame)
         self.frame = (-1.0, False, 0.0)               # latest result: (capture_s, valid, e); -1 = none yet
@@ -138,8 +141,10 @@ class Rig:
         p, h = self.p, DT / SUB
         self.pan_prev = self.pan
         for _ in range(SUB):
+            self.cmd_fifo.append(theta_cmd)                                   # dead time: the servo acts on an old command
+            cmd = self.cmd_fifo.pop(0)
             # 1. SG90: drives towards the command, but only if the error is bigger than half the deadband
-            error = p["gain"] * theta_cmd - self.x
+            error = p["gain"] * cmd - self.x
             drive = math.copysign(max(abs(error) - p["deadband"] / 2, 0.0), error)
             move = drive * (1 - math.exp(-h / p["tau"]))                    # first-order lag
             self.x += max(-p["vmax"] * h, min(p["vmax"] * h, move))         # top speed

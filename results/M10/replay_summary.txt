@@ -1,0 +1,4 @@
+Replay of the M9 rig paths (r1), nominal sim rig, RMS deg:  rig PID | sim PI | rig PRED(M9 params) | sim PRED(M9 params) | sim PRED(M10 tuned)
+sine     6.70 |  6.72 | 13.49 |  6.35 |  2.37
+random   2.40 |  2.61 | 22.40 |  6.19 |  1.03
+still    1.13 |  0.09 | 19.55 |  6.13 |  0.17
