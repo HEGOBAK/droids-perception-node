@@ -41,8 +41,8 @@ static void perception_task(void *arg)  // priority 4
 }
 
 // Control task ------------------------------------------------------------------------------------------------------------------------------- //
-static const float KP = 20;
-static const float KI = 40;
+static const float KP = 10;
+static const float KI = 10;
 static const float LIMIT_DEG = 20;          // rig limit (was 45): turntable stalls/sticks outside +-20 on this servo
 static const float BASE_EST_MAX_DEG = 10;   // base-twist estimate is bounded
 static const float BASE_EST_DECAY = 0.97f;  // per tick, when it is not being updated (about 0.6 s time constant)
@@ -53,6 +53,9 @@ static const int64_t SENSOR_STALE_LIMIT_US = 30000;
 static const int64_t LOST_TARGET_LIMIT_US = 2000000;
 static const signed SIGN = -1;
 static const bool STABILIZE = true;
+// The horn sits ~15 deg off on this rig: 1500 us points -15 on the base scale (camera sees the screen 16 deg off).
+// Fixed correction, in us, found with the camera (dot centred at cx 79); the TRIM command adds a fine adjustment on top.
+static const int HORN_OFFSET_US = 153;
 static const int MIN_PULSE_US = 1050;
 static const int MAX_PULSE_US = 1950;
 
@@ -145,7 +148,7 @@ void control_task(void *argument)   // priority 6
         if (stall_count >= STALL_TICKS && !stalled) { stalled = true; ESP_LOGW(TAG, "STALL at %.1f deg: holding 0 until ZERO/MODE", theta); }
         if (stalled) { theta = 0; theta_track = 0; I = 0; base_est = 0; }
         theta = clamp(theta, last_theta - MAX_STEP_DEG, last_theta + MAX_STEP_DEG, &clamped);
-        int pulse_us = (int)servo_angle_to_us(theta) + trim_us;
+        int pulse_us = (int)servo_angle_to_us(theta) + HORN_OFFSET_US + trim_us;
         pulse_us = (int)clamp((float)pulse_us, (float)MIN_PULSE_US, (float)MAX_PULSE_US, &clamped);
         if (s_with_servo) servo_set_pulse_us((uint32_t)pulse_us);
 

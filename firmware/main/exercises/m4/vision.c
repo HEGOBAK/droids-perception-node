@@ -357,7 +357,11 @@ esp_err_t vision_process(vision_result_t *result, bool print_preview, bool dump_
         printf("+--------------------------------+  +--------------------------------+\n");
         printf(" brightness                          red mask (X = centroid)\n");
     }
+#ifdef CAM_DUMP_ALL
+    if (dump_if_valid) {   // screen-setup build: dump every frame, valid or not
+#else
     if (dump_if_valid && valid) {
+#endif
         dump_frame(fb, result);
     }
 
