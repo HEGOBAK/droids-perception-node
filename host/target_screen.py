@@ -70,6 +70,7 @@ def parse_args(argv=None):
     p.add_argument("--dry-run", action="store_true", help="headless test: dummy video, window, autostart")
     p.add_argument("--size", default="1470x956", help="window size for --dry-run / --windowed")
     p.add_argument("--display", type=int, help="pygame display index; default: the display whose size matches screen_cal.json (the MacBook panel the rig faces), else 0")
+    p.add_argument("--dot-level", type=float, default=1.0, help="dot brightness 0.2..1 (red channel / 255). Lower it when the camera washes the dot out to pink (saturation < 0.5 = not red)")
     p.add_argument("--windowed", action="store_true", help="window instead of full screen (debugging)")
     p.add_argument("--fps", type=int, default=60, help="frame cap when vsync is not available")
     return p.parse_args(argv)
@@ -360,7 +361,7 @@ class TargetApp:
 
     def draw(self, bearing, x):
         self.screen.fill(BACKGROUND)
-        self.pg.draw.circle(self.screen, DOT_COLOR, (x, self.cal["dot_y"]), self.geom.radius_px)
+        self.pg.draw.circle(self.screen, (int(255 * max(0.2, min(1.0, self.args.dot_level))), 0, 0), (x, self.cal["dot_y"]), self.geom.radius_px)
         if self.phase == "setup":
             draw_text(self.pg, self.screen, self.setup_text())
         elif self.phase == "rehome":
