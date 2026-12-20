@@ -1,0 +1,16 @@
+{
+ "pipred": {
+  "kp": 3.5,
+  "ki": 10,
+  "L0": -0.03,
+  "alpha": 0.7,
+  "beta": 0.7,
+  "gamma": 0.1,
+  "lead": 0.025,
+  "ff": 0.75,
+  "bl": 2
+ },
+ "score": 6.161056352575189,
+ "minutes": 4.2028683503468836,
+ "note": "tune4 result with L0 moved from -0.015 to -0.030 for margin (cliff at firmware L0 about +5 ms; measured effective L0 -10 ms)"
+}

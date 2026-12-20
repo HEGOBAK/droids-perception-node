@@ -38,6 +38,7 @@ DEFAULTS = {
     "deadband": (0.5, 1.5),       # deg   servo deadband, full width
     "backlash": (1.0, 3.0),       # deg   play between servo shaft and turntable, full width
     "gain": (1.0, 1.0),           # -     turntable degrees per commanded degree
+    "disp": (0.0, 0.0),           # s     screen/compositor latency: the camera sees the target path of disp ago (M10: ~60 ms on the rig laptop)
     "imu_lag": (0.0, 0.0),        # s     the IMU pan the firmware reads is this old (M10: still-dot fit, effective L0 about -10 ms)
     "dead": (0.0, 0.0),           # s     pure dead time between a command and the servo reacting (M8 step test: 64-68 ms)
     "period": (0.128, 0.145),     # s     time between camera frames (M5: 135 ms)
@@ -51,8 +52,8 @@ DEFAULTS = {
     "gyro_bias": (-0.1, 0.1),     # deg/s gyro bias left after the boot calibration
 }
 SPREAD = 0.30                     # measured value +-30 %
-SPREAD_OF = {"hfov": 0.03, "period": 0.05, "dead": 1.0, "imu_lag": 0.25}   # parameters M8 pinned down (hfov rms 0.005 e, frame 135.0 ms, dead 64/68 ms): narrower
-FLOOR = {"boresight": 0.5, "gyro_bias": 0.05, "drop": 0.01, "noise_e": 0.0005, "gain": 0.0, "dead": 0.0, "imu_lag": 0.0, "hidden_jitter": 0.01}  # smallest +- for these
+SPREAD_OF = {"hfov": 0.03, "period": 0.05, "dead": 1.0, "imu_lag": 0.5, "disp": 0.25}   # parameters M8 pinned down (hfov rms 0.005 e, frame 135.0 ms, dead 64/68 ms): narrower
+FLOOR = {"boresight": 0.5, "gyro_bias": 0.05, "drop": 0.01, "noise_e": 0.0005, "gain": 0.0, "dead": 0.0, "imu_lag": 0.0, "disp": 0.0, "hidden_jitter": 0.01}  # smallest +- for these
 
 
 def load_ranges(path=MEASURED):
@@ -163,7 +164,7 @@ class Rig:
 
     def expose(self):
         p = self.p
-        rel = self.bearing() - self.pan - p["boresight"]                    # target angle seen by the camera
+        rel = self.path(max(self.t - p.get("disp", 0.0), 0.0)) - self.pan - p["boresight"]                    # target angle seen by the camera
         u, n, j = self.rng.random(), self.rng.normal(0, p["noise_e"]), self.rng.random()   # always draw all (paired runs)
         valid = abs(rel) < 0.97 * p["hfov"] and u > p["drop"]
         e = -math.tan(math.radians(rel)) / math.tan(math.radians(p["hfov"])) + n if valid else 0.0

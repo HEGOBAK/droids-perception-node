@@ -23,24 +23,28 @@
    "note": "NOT identified (rev hysteresis 1.0 = deadband+backlash; poke upper bound 4.5): assumed"
   },
   "dead": {
-   "value": 0.015,
-   "note": "servo-only dead time: the 64/68 ms step-test number is measured through the IMU, so it is dead + imu_lag (66 ms); split from the L0 fit: dead ~ 0"
+   "value": 0.046,
+   "note": "servo dead time = step-test 66 ms (measured through the IMU) - imu_lag 20 ms"
   },
   "imu_lag": {
-   "value": 0.07,
-   "note": "FITTED on the rig (rl/l0_fit.py): w = pan(t_cap-L0) - atan(e tan h) is constant on a still dot only for L0_eff = -10 ms (-5..-20, 8 windows, 2 runs); L0_eff = 65 ms stamp delay - imu_lag => 70-75 ms"
+   "value": 0.02,
+   "note": "IMU pan is old: DLPF 4 (8.5 ms) + 10 ms sampling hold + integration, one 20 ms tick in the sim; rig fit L0_eff = hidden+J/2-imu_lag = -10 ms (-5..-20) matches"
+  },
+  "disp": {
+   "value": 0.06,
+   "note": "screen/compositor latency: M8 hidden 65 ms (stamp vs host flip log) = camera ~5 + screen ~60; proc 95 ms = measured frame age at arrival; PI fit sine 6.55 / random 2.44"
   },
   "hidden_jitter": {
-   "value": 0.02,
-   "note": "NOT in measured_m8.json: assumed 20 ms (L0 p5..median 59..72)"
+   "value": 0.01,
+   "note": "assumed 10 ms"
   },
   "hidden": {
-   "value": 0.05465678617413174,
+   "value": 0.0,
    "note": "M8"
   },
   "proc": {
-   "value": 0.12,
-   "note": "NOT measured in M8: FITTED so the sim PI matches the M9 rig PI (sine 6.70, random 2.40); M5 had 49-69 ms"
+   "value": 0.095,
+   "note": "frame age at arrival 94-113 ms on the rig (l0_fit.py)"
   },
   "period": {
    "value": 0.13500000000000512,
@@ -68,6 +72,6 @@
   }
  },
  "extra": {
-  "L0_recommended": -0.005343213825868262
+  "L0_recommended": -0.015
  }
 }
