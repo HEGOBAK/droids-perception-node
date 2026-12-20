@@ -58,6 +58,7 @@ static const int64_t OBSERVATION_STALE_LIMIT_US = 200000;
 static const int64_t SENSOR_STALE_LIMIT_US = 30000;
 static const int64_t LOST_TARGET_LIMIT_US = 2000000;
 static const signed SIGN = -1;
+static const float LIMP_PAN_DEG = 22.0f;            // hard cutoff: |pan| beyond this (or a latched stall) -> servo off until reboot
 static const float PRED_DT = 0.02f;                  // fixed PI step in PRED, like rl/baselines.py DT
 static const bool STABILIZE = false;     // see exercises/m7/control.c: the IMU rides on the turntable the servo drives
 static const int CENTRE_HOLD_TICKS = 75;   // 1.5 s at the centre pulse before pan is zeroed and tracking starts
@@ -87,6 +88,7 @@ void control_task(void *argument)   // priority 6
     float last_theta = 0, theta_track = 0, base_est = 0, pan = 0, pan_rate = 0;
     int stall_count = 0;
     bool stalled = false;
+    bool limp = false;
     float pan_ref = -100000000;
     float I = 0;
     int64_t now_us;
@@ -267,7 +269,12 @@ void control_task(void *argument)   // priority 6
         const float neutral_us = (float)servo_angle_to_us(0.0f);
         float pulse_f = neutral_us + theta * us_per_deg + (float)(HORN_OFFSET_US + trim_us);
         pulse_f = clamp(pulse_f, (float)MIN_PULSE_US, (float)MAX_PULSE_US, &clamped);
-        if (s_with_servo) { float got = servo_set_pulse_us_f(pulse_f); if (got > 0) pulse_f = got; }
+        if (!limp && ((pan_ok && pan_fresh && fabsf(pan) > LIMP_PAN_DEG) || stalled)) {
+            limp = true;
+            link_send_textf("LIMP pan=%.1f stalled=%d: servo off until reboot", (double)pan, (int)stalled);
+        }
+        if (limp) { if (s_with_servo) servo_release(); pulse_f = 0; theta = 0; }
+        else if (s_with_servo) { float got = servo_set_pulse_us_f(pulse_f); if (got > 0) pulse_f = got; }
         else pulse_f = floorf(pulse_f * 2.0f + 0.5f) / 2.0f;
         // What the servo really got (quantized), not the ideal angle.
         theta_log = test_active ? (pulse_f - (float)(trim_us + HORN_OFFSET_US) - neutral_us) / us_per_deg : theta;

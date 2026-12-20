@@ -135,6 +135,11 @@ float servo_set_pulse_us_f(float pulse_us)
     return (float)ticks / (float)TICKS_PER_US;
 }
 
+void servo_release(void)
+{
+    mcpwm_comparator_set_compare_value(comparator, 0);
+}
+
 uint32_t servo_angle_to_us(float angle_deg)
 {
     // Angle → pulse with the calibration. Round to the nearest µs.

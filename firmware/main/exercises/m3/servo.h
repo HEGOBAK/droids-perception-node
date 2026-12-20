@@ -11,6 +11,9 @@ esp_err_t servo_set_pulse_us(uint32_t pulse_us);
 // Same with 0.5 us resolution; returns the width really set (us), or <0 on error.
 float servo_set_pulse_us_f(float pulse_us);
 
+// Stop driving the servo (no pulses: it goes limp). Any later servo_set_* drives it again.
+void servo_release(void);
+
 // Angle (degrees, + = L = counter-clockwise from above, 0 = straight ahead) → pulse width in µs.
 uint32_t servo_angle_to_us(float angle_deg);
 
