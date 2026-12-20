@@ -52,6 +52,9 @@ idf_component_register(SRCS "exercises/m9/m9_main.c" "exercises/m9/control.c" "e
                        PRIV_REQUIRES esp_driver_gpio esp_driver_mcpwm esp_timer esp_driver_i2c esp_driver_uart vfs
                        INCLUDE_DIRS "")
 target_compile_definitions(${COMPONENT_LIB} PRIVATE PAN_SIGN_VALUE=-1.0f)
+if(M9_SERVO_OFF)
+target_compile_definitions(${COMPONENT_LIB} PRIVATE M9_SERVO_OFF=1)
+endif()
 elseif(M8_BUILD)
 idf_component_register(SRCS "exercises/m8/m8_main.c" "exercises/m8/control.c" "exercises/m8/commands.c"
                               "exercises/m8/test_seq.c" "exercises/m8/vision.c"

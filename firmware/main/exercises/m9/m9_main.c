@@ -46,7 +46,12 @@ void m9_run(void)
     bool cam_ok = vision_init() == ESP_OK;
     if (!cam_ok) ESP_LOGW(TAG, "camera init failed");
     link_send_textf("HW servo=%d camera=%d", servo_ok, cam_ok);
+#ifdef M9_SERVO_OFF
+    if (servo_ok) servo_release();                       // rig parked: no pulses at all
+    run_control(cam_ok, false);
+#else
     run_control(cam_ok, servo_ok);
+#endif
 }
 
 void app_main(void)

@@ -61,3 +61,8 @@ Repeats 2 and 3 are void; they need a rig check before redoing.
 
 ## 7. Hard cutoff (firmware, after the servo failure)
 `m9/control.c`: latched `limp` when |pan| > 22 deg (fresh IMU) or the stall guard latches, in every mode: `servo_release()` (new in `m3/servo.c`, compare = 0, no pulses) every tick, text frame `LIMP pan=.. stalled=..`; cleared only by reboot. Built and flashed, NOT run on the rig (servo under repair). Note `TEST HOLD 19` reads pan about 23 and would now trip it: use holds up to 15.
+
+## 8. Remote diagnosis (nobody at the rig)
+- Gentle open-loop holds on the M9 build, dot still at 0, camera as ground truth (`still-nomode-g*`): `TEST HOLD` +-5, +-10, +-15 all give pan 0.0 and the dot at e = +0.58..+0.64 in the image, the same for every command. No dead zone, no position dependence: no motion at all, and the camera sits about 13 deg left of where the IMU zero is.
+- Known-good M8 build (`idf.py -B build_m8 -DM8_BUILD=1`, unchanged code from the earlier working tests), `TEST HOLD 10` (`still-nomode-m8build-h10-*`): pan -0.03, e 0.55. Still no motion. Every run reboots the board (fresh servo init), so a stopped timer left by PRED / stall guard is ruled out. The M9 code is not the cause.
+- Parked: the board now runs a servo-off build (`idf.py -B build_m9_off -DM9_BUILD=1 -DM9_SERVO_OFF=1`): servo_release() after init, never drives the pin. Reflash a normal build to use the rig again. Remaining suspects (need hands): slipped horn / stripped gear / servo or its 5 V supply.
