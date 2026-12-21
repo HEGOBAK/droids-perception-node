@@ -1,0 +1,2 @@
+G_nocal 1.4152 {'kp': 2, 'ki': 5, 'L0': -0.01, 'alpha': 0.7, 'beta': 0.5, 'gamma': 0.1, 'lead': 0.05, 'ff': 0.75, 'bl': 2, 'cal': 1.0}
+G_cal 1.3028 {'kp': 8, 'ki': 80, 'L0': -0.01, 'alpha': 0.7, 'beta': 0.5, 'gamma': 0.1, 'lead': 0.1, 'ff': np.float64(0.65), 'bl': 1, 'cal': 1.26}
