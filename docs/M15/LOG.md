@@ -15,3 +15,17 @@ Format per entry: time, hypothesis, pre-registration commit, code, data paths, r
 * O0 (shipped gains on perfect plant) is WORSE than A on sine0.25/still: shipped ff 0.75 and gains compensate gain 1.26. Predictions: Q1 miss (random -0.21 ok, sine0.25 -0.07 outside 0.3-1.5 for O0), Q2 miss (O1-O0 = 0.64 > 0.3), Q3 not testable (ablations not retuned; X_back -0.06 random), Q4 MISS (O1 hurts `still` +0.24 vs A1).
 * **BUG DISCLOSED:** the `dead` override has no effect (Rig builds its command FIFO in __init__ from params["dead"]; overriding rig.p afterwards does not resize it). X_dead = 0.000 exactly and O0/O1 still contain the 46 ms dead time (+ imu_lag untouched). The oracle in this run is therefore "perfect except dead time". This weakens the oracle (conservative for the PROCEED decision) and is arguably the more relevant ceiling, since no inner loop can remove dead time. Fix + corrected ablations come in gate 1b (below), on fresh seeds.
 * Side note: single-flaw ablations without retuning are uninformative (removing gain 1.26 un-tuned hurts) -> gate 1b retunes every ablation.
+
+## Gate 1b result (fresh test seeds 600000-600199; code rl/m15_gate1b.py [dead FIFO fixed]; raw results/M15/gate1b_test.txt, gate1b/test.npz; each variant retuned on train seeds, params rl/m15_gate1b_params.json; prereg Amendment 2, committed before the run)
+Paired diff in deg RMS vs retuned flawed baseline A1 (A1 random 1.734, sine0.25 2.112, still 0.844):
+| variant | random | sine0.25 |
+|---|---|---|
+| R_back (no backlash/deadband) | -0.121 [-0.161,-0.070] | -0.004 |
+| R_gain (gain 1.0) | -0.040 (ns) | -0.371 [-0.447,-0.295] |
+| R_lag (tau, vmax ideal) | +0.039 (ns) | +0.225 worse |
+| R_dead (no dead time) | -0.165 [-0.200,-0.132] | +0.048 (ns) |
+| P (everything perfect) | -0.269 [-0.365,-0.167] | -0.894 [-0.983,-0.806] |
+* Decision (rule from Amendment 2): qualifying flaws are R_back and R_dead (random) and R_gain (sine0.25); not only dead time -> candidate NOT killed. But the honest ceiling is small: perfect actuator = 16 % on random; effects are non-additive; ~0.12 deg of it needs dead time removal, which no feedback inner loop can give.
+* Predictions: R1 miss (backlash not the largest), R2 miss (static gain matters on sine0.25: the retune grid does not absorb it), R3 hit on random / miss on sine, R4 hit.
+* Devil's advocate: (a) sim plant values (backlash 2, deadband 2, gain 1.26) are assumed/ambiguous -> gate 2 must identify them on the rig; (b) the gain flaw is static, so a one-line calibration (command / gain) would capture it, no ML needed; (c) realisable inner loop gain <= oracle minus dead-time share, so a rig-visible gain is likely ~0.1 deg.
+* Next: gate 2 = does the IMU resolve backlash / deadband / gain / dead time (existing M8 data first, rig second).

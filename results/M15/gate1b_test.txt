@@ -1,0 +1,18 @@
+random    A1 1.734
+  R_back  1.614 diff vs A1 -0.121 [-0.161, -0.070] better 82%
+  R_gain  1.695 diff vs A1 -0.040 [-0.102, +0.023] better 53%
+  R_lag   1.774 diff vs A1 +0.039 [-0.012, +0.105] better 55%
+  R_dead  1.569 diff vs A1 -0.165 [-0.200, -0.132] better 77%
+  P       1.465 diff vs A1 -0.269 [-0.365, -0.167] better 76%
+sine0.25  A1 2.112
+  R_back  2.108 diff vs A1 -0.004 [-0.043, +0.037] better 47%
+  R_gain  1.741 diff vs A1 -0.371 [-0.447, -0.295] better 68%
+  R_lag   2.337 diff vs A1 +0.225 [+0.177, +0.274] better 24%
+  R_dead  2.160 diff vs A1 +0.048 [-0.001, +0.096] better 46%
+  P       1.218 diff vs A1 -0.894 [-0.983, -0.806] better 94%
+still     A1 0.844
+  R_back  0.930 diff vs A1 +0.085 [+0.039, +0.144] better 40%
+  R_gain  0.758 diff vs A1 -0.086 [-0.123, -0.051] better 57%
+  R_lag   0.812 diff vs A1 -0.032 [-0.077, +0.023] better 78%
+  R_dead  0.719 diff vs A1 -0.125 [-0.149, -0.102] better 82%
+  P       0.927 diff vs A1 +0.083 [+0.005, +0.167] better 60%

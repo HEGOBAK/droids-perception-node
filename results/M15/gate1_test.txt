@@ -1,0 +1,44 @@
+random    A 2.359
+  O0      2.148 diff vs A -0.212 [-0.325, -0.102] better 62%
+  O1      1.509 diff vs A -0.851 [-0.981, -0.726] better 90%
+  A1      1.760 diff vs A -0.599 [-0.699, -0.506] better 89%
+  X_back  2.304 diff vs A -0.056 [-0.162, +0.064] better 82%
+  X_dead  2.359 diff vs A +0.000 [+0.000, +0.000] better 0%
+  X_gain  2.454 diff vs A +0.095 [-0.024, +0.202] better 33%
+  X_lag   2.463 diff vs A +0.104 [+0.042, +0.172] better 64%
+  A4      2.737 diff vs A +0.377 [+0.293, +0.456] better 6%
+  O0      diff vs A1 +0.387 [+0.290, +0.486] better 25%   (A1 1.760)
+  O1      diff vs A1 -0.252 [-0.321, -0.183] better 72%   (A1 1.760)
+sine0.25  A 3.443
+  O0      3.376 diff vs A -0.067 [-0.185, +0.051] better 47%
+  O1      1.457 diff vs A -1.986 [-2.123, -1.849] better 100%
+  A1      2.168 diff vs A -1.275 [-1.366, -1.184] better 98%
+  X_back  3.282 diff vs A -0.161 [-0.259, -0.058] better 82%
+  X_dead  3.443 diff vs A +0.000 [+0.000, +0.000] better 0%
+  X_gain  3.875 diff vs A +0.432 [+0.312, +0.542] better 26%
+  X_lag   3.461 diff vs A +0.018 [-0.024, +0.064] better 61%
+  A4      3.934 diff vs A +0.492 [+0.422, +0.554] better 5%
+  O0      diff vs A1 +1.208 [+1.108, +1.309] better 4%   (A1 2.168)
+  O1      diff vs A1 -0.711 [-0.795, -0.627] better 93%   (A1 2.168)
+still     A 0.772
+  O0      0.961 diff vs A +0.189 [+0.060, +0.311] better 29%
+  O1      1.016 diff vs A +0.244 [+0.098, +0.366] better 10%
+  A1      0.784 diff vs A +0.012 [-0.121, +0.118] better 17%
+  X_back  1.229 diff vs A +0.457 [+0.319, +0.599] better 11%
+  X_dead  0.772 diff vs A +0.000 [+0.000, +0.000] better 0%
+  X_gain  0.523 diff vs A -0.249 [-0.380, -0.138] better 68%
+  X_lag   0.896 diff vs A +0.124 [+0.015, +0.241] better 50%
+  A4      0.584 diff vs A -0.188 [-0.303, -0.091] better 62%
+  O0      diff vs A1 +0.177 [+0.065, +0.298] better 55%   (A1 0.784)
+  O1      diff vs A1 +0.232 [+0.185, +0.286] better 18%   (A1 0.784)
+sine0.5   A 7.535
+  O0      5.207 diff vs A -2.328 [-2.559, -2.103] better 99%
+  O1      5.971 diff vs A -1.564 [-1.800, -1.332] better 80%
+  A1      6.781 diff vs A -0.754 [-0.964, -0.542] better 68%
+  X_back  7.477 diff vs A -0.059 [-0.123, +0.004] better 58%
+  X_dead  7.535 diff vs A +0.000 [+0.000, +0.000] better 0%
+  X_gain  5.746 diff vs A -1.789 [-2.022, -1.561] better 88%
+  X_lag   7.410 diff vs A -0.126 [-0.167, -0.084] better 66%
+  A4      7.705 diff vs A +0.170 [+0.135, +0.206] better 30%
+  O0      diff vs A1 -1.574 [-1.970, -1.173] better 64%   (A1 6.781)
+  O1      diff vs A1 -0.810 [-1.201, -0.413] better 57%   (A1 6.781)
