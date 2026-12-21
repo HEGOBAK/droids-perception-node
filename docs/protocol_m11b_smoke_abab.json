@@ -1,0 +1,59 @@
+{
+ "name": "M11b d-policy selection smoke: PRED and RL, 2 blocks x 4 paths (ABAB pairs). Selection data: excluded from the main session. Decision rule fixed beforehand: RL beats PRED (paired, drift-corrected RMS) on >=2 of 3 moving paths by pair-median, kick(RL entry) <= max PRED kick, rig travel RL/PRED <= 1.5, still6 RL-PRED <= +0.10 deg, no LIMP, peak pan <= 20.",
+ "master_seed": 20261227,
+ "controllers": [
+  "PRED",
+  "RL"
+ ],
+ "metric": "rms",
+ "alpha": 0.05,
+ "duration_s": 30,
+ "discard_s": 3,
+ "rehome_s": 2,
+ "countdown_s": 1,
+ "pilot_blocks": 0,
+ "blocks": 2,
+ "paths": [
+  {
+   "name": "still6",
+   "path": "still",
+   "bearing": 6,
+   "ramp": 2
+  },
+  {
+   "name": "sine12",
+   "path": "sine",
+   "amp": 12,
+   "freq": 0.25,
+   "ramp": 2
+  },
+  {
+   "name": "rand1",
+   "path": "random",
+   "amp": 15,
+   "max_rate": 40,
+   "seed": 101
+  },
+  {
+   "name": "rand2",
+   "path": "random",
+   "amp": 15,
+   "max_rate": 40,
+   "seed": 102
+  }
+ ],
+ "send": {
+  "PRED": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "ZERO"
+  ],
+  "RL": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "ZERO"
+  ]
+ }
+}
