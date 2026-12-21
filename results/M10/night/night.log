@@ -67,3 +67,19 @@ m8re rev r3 rc=0
 PARK: flashing servo-off build
 Done
 M8RE DONE
+Done
+M9gate PID m9g-sine-r1: limp=False err sd(nobias) 4.87 rms 4.88 pan -14.9..16.7 sine-PID-m9g-sine-r1-20261221-031613.csv
+M9gate PRED m9g-sine-r1: limp=False err sd(nobias) 1.81 rms 2.27 pan -13.9..19.0 sine-PRED-m9g-sine-r1-20261221-031701.csv
+M9gate PID m9g-random-r1: limp=False err sd(nobias) 2.08 rms 2.26 pan -7.6..9.9 random-PID-m9g-random-r1-20261221-031749.csv
+M9gate PRED m9g-random-r1: limp=False err sd(nobias) 1.06 rms 2.11 pan -6.8..11.8 random-PRED-m9g-random-r1-20261221-031847.csv
+M9gate PID m9g-sine-r2: limp=False err sd(nobias) 5.05 rms 5.05 pan -15.3..16.4 sine-PID-m9g-sine-r2-20261221-031946.csv
+M9gate PRED m9g-sine-r2: limp=False err sd(nobias) 1.61 rms 1.64 pan -15.2..18.2 sine-PRED-m9g-sine-r2-20261221-032034.csv
+M9gate PID m9g-random-r2: limp=False err sd(nobias) 2.04 rms 2.34 pan -8.5..9.4 random-PID-m9g-random-r2-20261221-032123.csv
+M9gate PRED m9g-random-r2: limp=False err sd(nobias) 1.30 rms 1.59 pan -6.3..12.4 random-PRED-m9g-random-r2-20261221-032221.csv
+M9gate PID m9g-sine-r3: limp=False err sd(nobias) 4.98 rms 4.99 pan -15.5..17.6 sine-PID-m9g-sine-r3-20261221-032319.csv
+M9gate PRED m9g-sine-r3: limp=False err sd(nobias) 1.89 rms 3.15 pan -18.4..18.1 sine-PRED-m9g-sine-r3-20261221-032408.csv
+M9gate PID m9g-random-r3: limp=False err sd(nobias) 2.03 rms 2.26 pan -7.7..10.2 random-PID-m9g-random-r3-20261221-032456.csv
+M9gate PRED m9g-random-r3: limp=False err sd(nobias) 1.21 rms 1.59 pan -8.0..12.2 random-PRED-m9g-random-r3-20261221-032555.csv
+PARK: flashing servo-off build
+Done
+M9GATE DONE

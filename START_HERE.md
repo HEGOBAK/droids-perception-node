@@ -2,6 +2,8 @@
 
 [README](README.md) · [Begin M0](Learning/M0.md)
 
+> **Dec 2026:** M0–M5 are done. From M6 on, follow the path in [README.md](README.md): printed rig, screen target, and the RL research core (M6–M11).
+
 Your aim is to finish with something you can run, check, and explain without borrowing someone else's words. This guide is comprehensive within the onboarding scope; mastery comes from implementing, measuring, debugging, and explaining each milestone.
 
 ## First session

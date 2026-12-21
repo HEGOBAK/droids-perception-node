@@ -771,7 +771,7 @@ B5 complete. Next: B6 (paired trials, STABILIZE on vs off).
 - Plots (e in °, theta, yaw; red = turn start, dotted = ±0.2): [off 1](figures/M5/b6-stab-off-1.png) · [off 2](figures/M5/b6-stab-off-2.png) · [off 3](figures/M5/b6-stab-off-3.png) · [on 1](figures/M5/b6-stab-on-1.png) · [on 2](figures/M5/b6-stab-on-2.png) · [on 3](figures/M5/b6-stab-on-3.png) · [static](figures/M5/b6-static.png)
 - Gain table (from B1–B2): Kp 5 → max ~5°, Kp 20 → ~13° stable (chosen). Ki 10 → ~12 s settle, Ki 20 → ~8 s, Ki 40 → ~5 s, one swing < 1° (chosen).
 
-B6 complete. Next: Finish M5.
+B6 complete. Next: Finish M6.
 
 B2: 
 This is my thinking:
@@ -811,7 +811,15 @@ Overall: Q1, Q2 and Q5 have the right idea but are incomplete. Q3 and Q4 miss th
 
 ---------------------------------------------------------------------------------
 
-## M6 — Binary UART and robust parsing
+## Hardware — printed rig (Dec 2026)
+
+Files: [mount/](mount/README.md). History in one line: the v2 cube, the v4/v5 boxes, the spine PCB and the LiPo plan were all dropped on 2026-12-03 (backup kept outside this folder). The rig is now the M5 setup on a printed base + turntable + cable mast, nothing new to buy.
+
+Fit test (A1):
+
+---------------------------------------------------------------------------------
+
+## M6 — Printed rig, screen target, PI baseline
 
 Questions:
 
@@ -819,7 +827,7 @@ Assistant comments (corrections):
 
 ---------------------------------------------------------------------------------
 
-## M7 — Geometry and a 3D viewer
+## M7 — Binary frames over the USB cable
 
 Questions:
 
@@ -827,8 +835,42 @@ Assistant comments (corrections):
 
 ---------------------------------------------------------------------------------
 
-## M8 — Integration, evaluation and mastery
+## M8 — Measure the flaws
 
 Questions:
 
 Assistant comments (corrections):
+
+---------------------------------------------------------------------------------
+
+## M9 — The classical predictor
+
+Questions:
+
+Assistant comments (corrections):
+
+---------------------------------------------------------------------------------
+
+## M10 — Simulator and RL training
+
+Questions:
+
+Assistant comments (corrections):
+
+---------------------------------------------------------------------------------
+
+## M11 — RL on the ESP32 and the real result
+
+Questions:
+
+Assistant comments (corrections):
+
+---------------------------------------------------------------------------------
+
+## P2 — Stretch: HC-SR04 next-best-view mapping
+
+Questions:
+
+Assistant comments (corrections):
+
+---------------------------------------------------------------------------------

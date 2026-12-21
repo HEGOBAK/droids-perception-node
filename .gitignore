@@ -23,3 +23,6 @@ results/raw/
 
 # Local learning explainers (never committed)
 explainers/
+
+# Local report (contact details; never committed)
+report/
