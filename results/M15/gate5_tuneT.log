@@ -1,0 +1,60 @@
+T_random start 1.3322
+T_random 0 kp 3.5 1.3249
+T_random 0 kp 5 1.318
+T_random 0 ki 40 1.3023
+T_random 0 ff 0.7 1.2475
+T_random 0 ff 0.75 1.2462
+T_random 1 kp 3.5 1.2379
+T_sine0.25 start 1.2748
+T_sine0.25 0 ff 0.7 1.2441
+T_sine0.25 0 bl 2 1.2207
+T_D start 4.3309
+T_D 0 alpha 0.5 3.7066
+T_D 0 beta 0.3 3.5437
+T_D 0 kp 12 3.53
+T_D 0 ki 40 3.523
+T_D 0 lead 0.05 3.3571
+T_D 0 ff 0.7 3.3471
+T_D 0 ff 0.75 3.3306
+T_D 0 bl 2 3.3082
+T_D 1 beta 0.5 3.2085
+T_D 1 ki 5 2.7584
+T_E start 5.0254
+T_E 0 alpha 0.85 4.6449
+T_E 0 alpha 1.0 4.5653
+T_E 0 beta 0.7 4.5493
+T_E 0 gamma 0.0 4.3124
+T_E 0 kp 2 4.167
+T_E 0 ki 5 4.162
+T_E 0 ki 10 4.0687
+T_E 0 ki 20 3.9989
+T_E 0 ki 40 3.9974
+T_E 0 lead 0.025 3.9801
+T_E 0 lead 0.05 3.9775
+T_E 0 ff 0.7 3.9752
+T_E 1 beta 0.9 3.9534
+T_E 1 lead 0.025 3.9445
+T_B start 1.0178
+T_B 0 gamma 0.0 0.8412
+T_B 0 kp 2 0.76
+T_B 0 ki 40 0.7319
+T_B 0 lead 0.025 0.731
+T_B 0 lead 0.05 0.7295
+T_B 0 ff 0.7 0.7281
+T_B 0 ff 0.75 0.7236
+T_B 0 bl 0 0.7111
+T_B 1 alpha 0.85 0.7079
+T_B 1 L0 0.0 0.7053
+T_B 1 kp 3.5 0.7042
+T_C start 2.0494
+T_C 0 alpha 0.85 1.9816
+T_C 0 gamma 0.0 1.798
+T_C 0 L0 -0.03 1.7873
+T_C 0 kp 3.5 1.7727
+T_C 0 kp 5 1.7686
+T_C 1 alpha 1.0 1.745
+T_C 1 beta 0.7 1.739
+T_C 1 kp 2 1.7273
+T_C 1 kp 3.5 1.7177
+T_C 1 ff 0.55 1.7164
+T_C 1 ff 0.6 1.716
