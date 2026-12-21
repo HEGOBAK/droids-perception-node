@@ -2,6 +2,10 @@
 # AUDIT gate 10 (docs/AUDIT/R7_PREREG.md). Firmware: flash firmware/build_g9 (frozen gate-9 binary, NOT rebuilt). Block-1 stop: G10_STOP_AFTER=3, then rig_g10_analyze.py --block1.
 # Arm order, 5 blocks (numpy default_rng(20261251) permutations of FILT 0,3,4): 3 0 4 | 0 3 4 | 0 3 4 | 0 4 3 | 0 4 3. G10_START=n resumes at session n.
 cd /Users/master/Desktop/Projects/Droids
+# PRE-FLIGHT (standing lesson: >= 2 deg margin to the command limit 20 and LIMP 22 for every arm x path). Needs a python with numpy+gymnasium+sklearn: SIM_PY=<that python>. Blocks the run on FAIL.
+[ -n "$SIM_PY" ] || { echo "set SIM_PY to the sim python (numpy, gymnasium, scikit-learn) for the pre-flight"; exit 2; }
+(cd rl && "$SIM_PY" audit_r7_preflight.py > ../results/AUDIT/r7_preflight.txt 2>&1) || { echo "PRE-FLIGHT FAILED, see results/AUDIT/r7_preflight.txt"; exit 3; }
+tail -1 results/AUDIT/r7_preflight.txt
 mkdir -p results/AUDIT/rig_g10
 i=0
 for f in 3 0 4 0 3 4 0 3 4 0 4 3 0 4 3; do

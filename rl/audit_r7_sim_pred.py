@@ -10,14 +10,16 @@ from audit_r1 import ramp
 from sim import limit
 from target_paths import RandomPath, HoldMovePath
 import audit_r6_sim_pred as r6
+PROTO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "protocol_audit_g10_filt0.json")))["paths"]
 def path_of(n):
-    if n == "still4": return lambda t: ramp(t / 2.0) * -5.0
-    if n == "sine30": return lambda t: ramp(t / 2.0) * 14 * math.sin(2 * math.pi * 0.3 * t)
-    if n == "sine07": return lambda t: ramp(t / 2.0) * 10 * math.sin(2 * math.pi * 0.07 * t)
-    if n == "tri20": return lambda t: ramp(t / 2.0) * 10 * (2 / math.pi) * math.asin(math.sin(2 * math.pi * 0.2 * t))
-    if n in ("hm1", "hm2"): hp = HoldMovePath(10.0, 501 if n == "hm1" else 502); return lambda t: float(hp.bearing(t))
-    rp = {"rand3": (15, 301, .5), "rand4": (15, 302, .5)}[n]
-    rp = RandomPath(rp[0], 40.0, rp[1], rp[2]); return lambda t: float(rp.bearing(t))
+    """Single source of truth: the protocol JSON's own path entry (so sim and rig cannot drift apart)."""
+    q = next(q for q in PROTO if q["name"] == n); k = q["path"]
+    if k == "still": return lambda t: ramp(t / 2.0) * q["bearing"]
+    if k == "sine": return lambda t: ramp(t / 2.0) * q["amp"] * math.sin(2 * math.pi * q["freq"] * t)
+    if k == "triangle": return lambda t: ramp(t / 2.0) * q["amp"] * (2 / math.pi) * math.asin(math.sin(2 * math.pi * q["freq"] * t))
+    if k == "holdmove": hp = HoldMovePath(q["amp"], q["seed"]); return lambda t: float(hp.bearing(t))
+    if k == "random": rp = RandomPath(q["amp"], q["max_rate"], q["seed"], q.get("fmax", 0.5)); return lambda t: float(rp.bearing(t))
+    raise ValueError(k)
 def ep(x):
     arm, name, seed = x; kind, cfg = r6.ARMS[arm]; cfg = dict(cfg); cal = cfg.pop("cal", 1.0)
     pr = m.ABG(**cfg) if kind == "abg" else m.Learned(os.path.join(r6.OUT, "mlp.npz"))

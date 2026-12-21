@@ -22,7 +22,7 @@
   {
    "name": "sine30",
    "path": "sine",
-   "amp": 14,
+   "amp": 9,
    "freq": 0.3,
    "ramp": 2
   },
@@ -36,7 +36,7 @@
   {
    "name": "rand4",
    "path": "random",
-   "amp": 15,
+   "amp": 12,
    "max_rate": 40,
    "seed": 302
   },
@@ -57,13 +57,13 @@
   {
    "name": "hm1",
    "path": "holdmove",
-   "amp": 10,
+   "amp": 8,
    "seed": 501
   },
   {
    "name": "hm2",
    "path": "holdmove",
-   "amp": 10,
+   "amp": 8,
    "seed": 502
   }
  ],
