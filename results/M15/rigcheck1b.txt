@@ -1,0 +1,4 @@
+exact rig path, plant G PRED RMS 1.771 (sd 1.01)  [rig: PRED 1.62/1.92/1.76 biased, 1.03-1.05 no-bias; PI 1.98/1.88/1.96]
+exact rig path, plant G PI   RMS 1.924 (sd 0.20)  [rig: PRED 1.62/1.92/1.76 biased, 1.03-1.05 no-bias; PI 1.98/1.88/1.96]
+exact rig path, plant old2/2 PRED RMS 1.521 (sd 0.71)  [rig: PRED 1.62/1.92/1.76 biased, 1.03-1.05 no-bias; PI 1.98/1.88/1.96]
+exact rig path, plant old2/2 PI   RMS 2.685 (sd 1.23)  [rig: PRED 1.62/1.92/1.76 biased, 1.03-1.05 no-bias; PI 1.98/1.88/1.96]
