@@ -1,0 +1,12 @@
+{
+ "base": "pipred",
+ "res_max": 3.0,
+ "extra": true,
+ "pred": "pred_params.json",
+ "hist": 4,
+ "supervised": true,
+ "delta_s": 0.12,
+ "scale": 0.6,
+ "train_trials": 68,
+ "heldout": "results/M11b PRED"
+}

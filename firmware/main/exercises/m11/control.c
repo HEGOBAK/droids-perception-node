@@ -76,7 +76,8 @@ static const float RL_STILL_GATE = 0.0f;         // speed gate: 0 = off (M11b ga
 static const float RL_PE_ALPHA = 0.064f;
 static const int ADAPT_WIN_TICKS = 200;            // M12 A/B window = 4 s
 static const float ADAPT_Z_REVERT = 2.0f, ADAPT_Z_UP = -1.0f;
-static const float RL_ERR_GATE_LO = 1.5f, RL_ERR_GATE_HI = 3.0f;   // residual x clip((|pred err| - 1.5) / 1.5, 0, 1): must equal rl/runs/g*/config.json err_gate
+static const float RL_ERR_GATE_LO = 0.0f, RL_ERR_GATE_HI = 0.0f;       // M12 supervised error model h1: no persistent-error gate (g1-g3 used 1.5 / 3.0)
+static const float RL_RES_DEADZONE = 0.15f;       // M12: the residual is soft-thresholded: sign(r) * max(|r| - 0.15, 0) deg, so rig noise below 0.15 deg never moves the servo   // residual x clip((|pred err| - 1.5) / 1.5, 0, 1): must equal rl/runs/g*/config.json err_gate
 static const float RL_GUARD_START_DEG = 17.0f, RL_GUARD_END_DEG = 19.0f;   // M11b: outward residual fade (rl/sim.py guard: clip((19-|pan|)/2, 0, 1))
 #define RL_HIST 4
 _Static_assert(POLICY_N_OBS == 11 + 4 * RL_HIST, "policy_weights.h does not match RL_HIST");
@@ -277,7 +278,8 @@ void control_task(void *argument)   // priority 6
                     float ge = (pe_f - RL_ERR_GATE_LO) / (RL_ERR_GATE_HI - RL_ERR_GATE_LO);
                     gate *= ge < 0.0f ? 0.0f : (ge > 1.0f ? 1.0f : ge);
                 }
-                want = residual_raw * gate;
+                float rr = fabsf(residual_raw) - RL_RES_DEADZONE; rr = rr < 0.0f ? 0.0f : rr;
+                want = (residual_raw < 0.0f ? -rr : rr) * gate;
                 if (adapt_on) {                                                  // M12 trust gain: alpha in ON windows, 0 in OFF windows
                     adapt_acc += fabsf(feat[0]);
                     if (++adapt_tick >= ADAPT_WIN_TICKS) {

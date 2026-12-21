@@ -140,7 +140,7 @@ def trial_argv(p, trial, s):
     q = next(q for q in p["paths"] if q["name"] == trial["path"])
     argv = ["-D", str(s.distance_mm), "--path", q["path"], "--duration", str(p["duration_s"]),
             "--countdown", str(p["countdown_s"]), "--rehome", str(p["rehome_s"]),
-            "--hold", str(p["rehome_s"]), "--home-after", "--mode", trial["mode"],
+            "--hold", str(p["rehome_s"]), "--home-after", "--mode", p.get("aliases", {}).get(trial["mode"], trial["mode"]),
             "--port", s.port, "--parser", s.parser, "--size", s.size, "--fps", str(s.fps), "--dot-mm", str(s.dot_mm),
             "--out", os.path.join(s.out, trial["file"] + ".partial")]
     if getattr(s, "dot_level", None):
