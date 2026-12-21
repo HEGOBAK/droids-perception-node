@@ -1,0 +1,50 @@
+random    A 1.255(pe 1.40, act 0.397, rev/s 4.77, pan-jerk 0.385, pan-rev/s 2.95) C 2.078(pe 2.15, act 0.320, rev/s 2.28, pan-jerk 0.388, pan-rev/s 1.45) L_ridge 2.074(pe 1.25, act 0.283, rev/s 4.45, pan-jerk 0.562, pan-rev/s 1.03) L_mlp 2.683(pe 2.36, act 0.300, rev/s 2.40, pan-jerk 0.501, pan-rev/s 1.39) L_ridge_imu 2.167(pe 1.35, act 0.281, rev/s 1.24, pan-jerk 0.492, pan-rev/s 1.19) L_mlp_imu 4.414(pe 2.26, act 0.462, rev/s 9.61, pan-jerk 0.613, pan-rev/s 2.89)
+   C        vs A: +0.824 [+0.763, +0.888] better 0%
+   L_ridge  vs A: +0.819 [+0.767, +0.871] better 0%
+   L_ridge  vs C: -0.005 [-0.037, +0.022] better 45%
+   L_mlp    vs A: +1.428 [+1.320, +1.545] better 0%
+   L_mlp    vs C: +0.604 [+0.519, +0.704] better 0%
+   L_ridge_imu vs A: +0.912 [+0.854, +0.973] better 0%
+   L_ridge_imu vs C: +0.088 [+0.057, +0.116] better 26%
+   L_mlp_imu vs A: +3.159 [+2.988, +3.346] better 0%
+   L_mlp_imu vs C: +2.335 [+2.172, +2.515] better 0%
+sine0.25  A 1.314(pe 1.49, act 0.544, rev/s 5.04, pan-jerk 0.429, pan-rev/s 3.04) C 3.654(pe 3.24, act 0.430, rev/s 1.63, pan-jerk 0.469, pan-rev/s 0.96) L_ridge 3.516(pe 1.72, act 0.433, rev/s 5.25, pan-jerk 0.761, pan-rev/s 0.62) L_mlp 4.371(pe 3.65, act 0.472, rev/s 2.92, pan-jerk 0.702, pan-rev/s 1.17) L_ridge_imu 3.872(pe 1.98, act 0.412, rev/s 0.73, pan-jerk 0.692, pan-rev/s 0.64) L_mlp_imu 7.858(pe 3.99, act 0.632, rev/s 10.47, pan-jerk 0.771, pan-rev/s 3.37)
+   C        vs A: +2.341 [+2.306, +2.375] better 0%
+   L_ridge  vs A: +2.202 [+2.157, +2.246] better 0%
+   L_ridge  vs C: -0.139 [-0.170, -0.107] better 69%
+   L_mlp    vs A: +3.057 [+2.890, +3.246] better 0%
+   L_mlp    vs C: +0.716 [+0.549, +0.902] better 12%
+   L_ridge_imu vs A: +2.559 [+2.505, +2.613] better 0%
+   L_ridge_imu vs C: +0.218 [+0.180, +0.257] better 25%
+   L_mlp_imu vs A: +6.544 [+6.372, +6.729] better 0%
+   L_mlp_imu vs C: +4.204 [+4.029, +4.388] better 0%
+D         A 4.456(pe 8.34, act 0.658, rev/s 3.14, pan-jerk 0.542, pan-rev/s 2.04) C 7.531(pe 7.66, act 0.588, rev/s 1.29, pan-jerk 0.568, pan-rev/s 0.91) L_ridge 6.438(pe 3.41, act 0.598, rev/s 4.10, pan-jerk 0.785, pan-rev/s 0.78) L_mlp 12.250(pe 10.83, act 0.587, rev/s 3.59, pan-jerk 0.728, pan-rev/s 1.73) L_ridge_imu 6.876(pe 3.47, act 0.582, rev/s 0.87, pan-jerk 0.725, pan-rev/s 0.80) L_mlp_imu 10.221(pe 7.02, act 0.850, rev/s 10.65, pan-jerk 0.885, pan-rev/s 4.54)
+   C        vs A: +3.074 [+3.022, +3.127] better 0%
+   L_ridge  vs A: +1.982 [+1.927, +2.036] better 0%
+   L_ridge  vs C: -1.093 [-1.130, -1.056] better 100%
+   L_mlp    vs A: +7.793 [+7.707, +7.880] better 0%
+   L_mlp    vs C: +4.719 [+4.621, +4.818] better 0%
+   L_ridge_imu vs A: +2.420 [+2.345, +2.497] better 0%
+   L_ridge_imu vs C: -0.655 [-0.701, -0.606] better 96%
+   L_mlp_imu vs A: +5.764 [+5.553, +5.987] better 0%
+   L_mlp_imu vs C: +2.690 [+2.459, +2.929] better 0%
+E         A 5.847(pe 6.90, act 0.559, rev/s 5.22, pan-jerk 0.629, pan-rev/s 3.65) C 5.047(pe 4.97, act 0.317, rev/s 2.50, pan-jerk 0.438, pan-rev/s 2.01) L_ridge 5.019(pe 4.09, act 0.341, rev/s 3.10, pan-jerk 0.486, pan-rev/s 1.93) L_mlp 4.703(pe 4.63, act 0.306, rev/s 2.37, pan-jerk 0.446, pan-rev/s 1.60) L_ridge_imu 5.066(pe 4.04, act 0.388, rev/s 2.51, pan-jerk 0.490, pan-rev/s 2.29) L_mlp_imu 5.360(pe 3.64, act 0.563, rev/s 7.90, pan-jerk 0.668, pan-rev/s 3.33)
+   C        vs A: -0.800 [-0.926, -0.692] better 96%
+   L_ridge  vs A: -0.828 [-0.951, -0.725] better 96%
+   L_ridge  vs C: -0.027 [-0.070, +0.007] better 50%
+   L_mlp    vs A: -1.144 [-1.360, -0.897] better 98%
+   L_mlp    vs C: -0.343 [-0.549, -0.109] better 86%
+   L_ridge_imu vs A: -0.781 [-0.922, -0.660] better 94%
+   L_ridge_imu vs C: +0.019 [-0.070, +0.076] better 35%
+   L_mlp_imu vs A: -0.487 [-0.801, -0.140] better 88%
+   L_mlp_imu vs C: +0.313 [-0.000, +0.657] better 43%
+still     A 0.842(pe 0.86, act 0.139, rev/s 2.18, pan-jerk 0.256, pan-rev/s 1.87) C 0.677(pe 0.81, act 0.120, rev/s 1.91, pan-jerk 0.193, pan-rev/s 1.86) L_ridge 0.661(pe 0.81, act 0.090, rev/s 1.82, pan-jerk 0.164, pan-rev/s 1.52) L_mlp 1.125(pe 0.74, act 0.083, rev/s 1.28, pan-jerk 0.194, pan-rev/s 1.14) L_ridge_imu 0.751(pe 0.80, act 0.128, rev/s 1.97, pan-jerk 0.208, pan-rev/s 1.95) L_mlp_imu 2.226(pe 0.68, act 0.124, rev/s 2.15, pan-jerk 0.290, pan-rev/s 1.20)
+   C        vs A: -0.166 [-0.194, -0.125] better 98%
+   L_ridge  vs A: -0.181 [-0.205, -0.158] better 88%
+   L_ridge  vs C: -0.015 [-0.055, +0.012] better 50%
+   L_mlp    vs A: +0.282 [+0.236, +0.328] better 22%
+   L_mlp    vs C: +0.448 [+0.393, +0.498] better 6%
+   L_ridge_imu vs A: -0.092 [-0.113, -0.072] better 76%
+   L_ridge_imu vs C: +0.074 [+0.035, +0.101] better 22%
+   L_mlp_imu vs A: +1.384 [+0.806, +2.047] better 13%
+   L_mlp_imu vs C: +1.550 [+0.971, +2.219] better 3%
