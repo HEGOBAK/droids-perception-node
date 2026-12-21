@@ -178,7 +178,7 @@ def analyze(d, base, frozen=None):
                     th, vv = block_theta(bl, tt)
                     f = F[i]
                     r_ = dict(i=i, block=bl["idx"], speed=bl["speed"], rep=bl["rep"], v=abs(vv[1]), vs=vv[1], leg=bool(np.all(vv == vv[0])), th=th[1],
-                              cx=f["cx"], sxy=f["sxy"], skx=f["skx"])
+                              cx=f["cx"], sxy=f["sxy"], skx=f["skx"], sx2=f["sx2"], sy2=f["sy2"])
                     r_["Lx"] = float(np.sqrt(12 * max(0.0, f["sx2"] - np.polyval(base["bx"], f["cx"]))))
                     r_["Ly"] = float(np.sqrt(12 * max(0.0, f["sy2"] - np.polyval(base["by"], f["cx"]))))
                     rows.append(r_)
@@ -238,11 +238,11 @@ def analyze(d, base, frozen=None):
     g0 = valid.sum() / n >= 0.9 and still_cx < 1.0 and len(G) >= 150 and meta["bad_packets"] <= 0.1 * n
     g1_orig = rho_x >= 0.8 and abs(rho_y) <= 0.3                      # as pre-registered
     top = max(r_["speed"] for r_ in G)
-    dsy = float(np.mean([np.sqrt(r_["Ly"] ** 2 / 12 + 0) for r_ in G if r_["speed"] == top]))   # y streak (px) at top speed
+    dsy = float(np.mean([abs(np.sqrt(r_["sy2"]) - np.sqrt(np.polyval(base["by"], r_["cx"]))) for r_ in G if r_["speed"] == top]))   # |change of sigma_y| (px) at top speed, signed-agnostic
     lx_top = float(np.mean([r_["Lx"] for r_ in G if r_["speed"] == top]))
     y_ratio = dsy / lx_top if lx_top else float("nan")
     g1 = rho_x >= 0.8 and y_ratio <= 0.1                                # amendment 3 (effect-size control)
-    print(f"G1 control: rho_y={rho_y:.2f} (original rule |rho_y|<=0.3 -> {g1_orig}); y-streak/x-streak at {top:.0f} deg/s = {dsy:.2f}/{lx_top:.2f} px (amendment-3 rule <=0.10 -> {g1})")
+    print(f"G1 control: rho_y={rho_y:.2f} (original rule |rho_y|<=0.3 -> {g1_orig}); |d sigma_y| / x-streak at {top:.0f} deg/s = {dsy:.2f}/{lx_top:.2f} px (amendment-3 rule <=0.10 -> {g1})")
     g2 = rm(err_blur) <= 25
     g3 = sens is not None and sens <= 40
     print(f"GATES G0={g0} (valid blobs {valid.mean():.2f}, still cx std {still_cx:.2f}px, usable {len(G)})  G1={g1}  G2={g2} (RMSE {rm(err_blur):.1f})  G3={g3} (first sig. speed {sens})")

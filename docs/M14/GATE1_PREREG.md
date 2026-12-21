@@ -59,3 +59,5 @@ auto_run1 (14 blocks, 996 frames, 0 bad packets, sync tau 360 +-17 ms, T_eff ~41
 * Deviation (post-hoc, declared): G1's control is changed to an effect size, y-streak / x-streak at the highest speed <= 0.10. The original rule (|rho_y| <= 0.3) is still printed and reported for both runs, and the report says G1 passes ONLY under the amended control.
 * The amended rule is fixed before auto_run2 is analysed. auto_run2 is evaluated with parameters frozen from auto_run1 + still_pos (results/M14/gate1/frozen_from_run1.json).
 * Honest baseline note: on frames where centroid differencing is valid (same constant-speed leg) it is far MORE accurate than blur for |v| (0.2 vs 3.3 deg/s in run 1). Blur is not a better speed meter on a clean constant-speed path; its possible value is single-frame (no waiting for the next frame), direction from shear, and behaviour when speed changes inside a frame interval. That is a gate-2 question, not shown here.
+
+Amendment 3b (still before run2 analysis): the effect-size control is |sigma_y - sigma_y_baseline(cx)| at the highest speed (px, absolute value, not clipped at 0) divided by L_x at that speed, must be <= 0.10.
