@@ -1,0 +1,16 @@
+sine0.25  B1: A 3.413  B1 3.380  act diff -0.0170  rms diff -0.033 [-0.099, +0.018]  better in 38% of seeds
+sine0.25  B2: A 3.413  B2 3.334  act diff -0.0076  rms diff -0.079 [-0.139, -0.031]  better in 74% of seeds
+sine0.25  O: A 3.413  O 3.231  act diff -0.0065  rms diff -0.181 [-0.248, -0.121]  better in 86% of seeds
+sine0.25  O2: A 3.413  O2 3.529  act diff -0.1302  rms diff +0.117 [+0.025, +0.193]  better in 20% of seeds
+sine0.5   B1: A 7.826  B1 7.784  act diff +0.0074  rms diff -0.042 [-0.058, -0.027]  better in 66% of seeds
+sine0.5   B2: A 7.826  B2 7.749  act diff -0.0140  rms diff -0.077 [-0.102, -0.053]  better in 64% of seeds
+sine0.5   O: A 7.826  O 7.313  act diff +0.0005  rms diff -0.513 [-0.560, -0.467]  better in 94% of seeds
+sine0.5   O2: A 7.826  O2 7.169  act diff -0.0106  rms diff -0.657 [-0.810, -0.507]  better in 66% of seeds
+random    B1: A 2.361  B1 2.318  act diff -0.0063  rms diff -0.043 [-0.160, +0.042]  better in 39% of seeds
+random    B2: A 2.361  B2 2.264  act diff -0.0163  rms diff -0.097 [-0.217, -0.003]  better in 62% of seeds
+random    O: A 2.361  O 2.209  act diff -0.0156  rms diff -0.151 [-0.284, -0.047]  better in 78% of seeds
+random    O2: A 2.361  O2 2.246  act diff -0.1386  rms diff -0.115 [-0.272, +0.014]  better in 32% of seeds
+still     B1: A 0.540  B1 0.487  act diff -0.0206  rms diff -0.053 [-0.147, +0.011]  better in 44% of seeds
+still     B2: A 0.540  B2 0.467  act diff -0.0275  rms diff -0.072 [-0.175, +0.002]  better in 43% of seeds
+still     O: A 0.540  O 0.517  act diff -0.0118  rms diff -0.022 [-0.059, +0.007]  better in 48% of seeds
+still     O2: A 0.540  O2 0.409  act diff -0.0504  rms diff -0.130 [-0.274, -0.022]  better in 41% of seeds
