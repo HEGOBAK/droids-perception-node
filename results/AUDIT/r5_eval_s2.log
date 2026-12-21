@@ -1,0 +1,6 @@
+rand1    PRED 2.029 RL 2.037 diff +0.008 [-0.054,+0.069] travel RL/PRED 1.37
+rand2    PRED 1.832 RL 2.113 diff +0.281 [+0.211,+0.357] travel RL/PRED 1.49
+sine12   PRED 1.792 RL 2.176 diff +0.384 [+0.306,+0.467] travel RL/PRED 1.35
+still6   PRED 1.341 RL 1.658 diff +0.317 [+0.180,+0.464] travel RL/PRED 1.32
+heldout  PRED 4.699 RL 4.575 diff -0.124 [-0.261,+0.017] travel RL/PRED 1.11
+POOLED moving 3 paths: +0.224 [+0.180,+0.268]

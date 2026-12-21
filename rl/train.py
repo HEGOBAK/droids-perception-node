@@ -12,7 +12,7 @@ CFG = dict(base="pi", res_max=20.0, extra=True, pred="pred_params.json")   # C =
 OUT = "runs/main"
 ap = argparse.ArgumentParser(); ap.add_argument("--steps", type=int, default=2_000_000); ap.add_argument("--chunk", type=int, default=200_000)
 ap.add_argument("--gamma", type=float, default=0.98); ap.add_argument("--out", default=OUT); ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--base", default="pi"); ap.add_argument("--hist", type=int, default=0); ap.add_argument("--lowplay", action="store_true"); ap.add_argument("--guard", action="store_true"); ap.add_argument("--err-gate", type=float, nargs=2); ap.add_argument("--still-gate", type=float); ap.add_argument("--res-penalty", type=float, default=0.0); ap.add_argument("--wide", action="store_true"); ap.add_argument("--res-max", type=float, default=20.0); ap.add_argument("--rate-max", type=float); ap.add_argument("--rate-penalty", type=float)
+ap.add_argument("--base", default="pi"); ap.add_argument("--hist", type=int, default=0); ap.add_argument("--lowplay", action="store_true"); ap.add_argument("--guard", action="store_true"); ap.add_argument("--err-gate", type=float, nargs=2); ap.add_argument("--still-gate", type=float); ap.add_argument("--res-penalty", type=float, default=0.0); ap.add_argument("--wide", action="store_true"); ap.add_argument("--res-max", type=float, default=20.0); ap.add_argument("--rate-max", type=float); ap.add_argument("--rate-penalty", type=float); ap.add_argument("--reward", default="l1"); ap.add_argument("--fit", action="store_true")
 a = ap.parse_args()
 CFG.update(base=a.base, res_max=a.res_max)
 if a.hist: CFG["hist"] = a.hist
@@ -20,11 +20,14 @@ if a.res_penalty: CFG["res_penalty"] = a.res_penalty
 if a.still_gate: CFG["still_gate"] = a.still_gate
 if a.guard: CFG["guard"] = True
 if a.err_gate: CFG["err_gate"] = a.err_gate
+if a.reward != "l1": CFG["reward"] = a.reward
 if a.rate_max is not None: CFG["rate_max"] = a.rate_max
 if a.rate_penalty is not None: CFG["rate_penalty"] = a.rate_penalty
 os.makedirs(a.out, exist_ok=True)
 json.dump(CFG, open(f"{a.out}/config.json", "w")); shutil.copy("pred_params.json", a.out)
 RANGES = dict(WIDE, _mode="train", **({"_lowplay": True} if a.lowplay else {})) if a.wide else TRAIN
+if a.fit:   # AUDIT R5 best-fit ranges (docs/AUDIT/R5_PREREG.md)
+    RANGES = dict(WIDE, _mode="train", backlash=(0.3, 1.8), deadband=(0.2, 1.0), gain=(1.0, 1.4), rig_noise=(0.1, 0.4)); a.wide = True
 if a.wide: CFG["wide"] = True
 json.dump(CFG, open(f"{a.out}/config.json", "w"))
 envs = VecNormalize(DummyVecEnv([lambda: ResidualEnv(**{k: v for k, v in CFG.items() if k != "wide"}, ranges=RANGES) for _ in range(16)]), norm_obs=True, norm_reward=True, clip_obs=10.0, gamma=a.gamma)

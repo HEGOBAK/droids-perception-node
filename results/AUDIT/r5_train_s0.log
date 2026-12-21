@@ -1,0 +1,11 @@
+steps 200000  val RMS 4.153  (0.4 min)
+  new best at 200000
+steps 400000  val RMS 4.027  (0.7 min)
+  new best at 400000
+steps 600000  val RMS 3.964  (1.3 min)
+  new best at 600000
+steps 800000  val RMS 3.974  (2.0 min)
+steps 1000000  val RMS 4.049  (2.5 min)
+steps 1200000  val RMS 3.961  (2.9 min)
+  new best at 1200000
+T4: 1200000 steps, 2.9 min, best val RMS 3.961
