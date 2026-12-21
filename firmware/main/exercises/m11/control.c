@@ -70,6 +70,11 @@ static const int64_t PRED_LOST_US = 500000;          // no valid frame for this 
 static const float JITTER_TV_DEG = 149.0f;           // M11: sum |d theta| over 1 s above this (= pinned at the 150 deg/s slew limit), 4 windows in a row (4 s) -> LIMP.
                                                      // Slew limit = 150 deg/s. PID/PRED worst 1 s window in M9/M10 logs: 54. RL policy in the SIM: mean 110-116 on moving paths, max 150 (M11 finding: it dithers at 105-150 deg/s even on a still dot; the cutoff only stops a pinned runaway, it does not make this safe)
 static const int JITTER_TICKS = 50;
+// M11b: residual on top of PI+PRED. Must equal the training config (rl/runs/l4q/config.json: rate_max 0.5, still_gate 1.0, hist 4)
+static const float RL_RATE_MAX_DEG = 0.5f;       // max change of the applied residual per tick
+static const float RL_STILL_GATE = 1.0f;         // residual x clip((|v| - g) / 2g, 0, 1): 0 below 1 deg/s estimated target speed, full above 3
+#define RL_HIST 4
+_Static_assert(POLICY_N_OBS == 11 + 4 * RL_HIST, "policy_weights.h does not match RL_HIST");
 static const int JITTER_WINDOWS = 4;
 static const int PRED_DEBUG_EVERY = 10;              // PRED text frame every 10 ticks
 static const int MIN_PULSE_US = 1050;
@@ -119,7 +124,8 @@ void control_task(void *argument)   // priority 6
     // M11 state
     float e_now_f = 0, e_prev_f = 0;           // e of the latest frame / the frame before (0 for an invalid frame), like sim.py observe()
     bool obs_on = false;
-    float residual_raw = 0;
+    float residual_raw = 0, res_prev = 0;
+    float hist[RL_HIST][4] = {{0}};              // oldest first: [pan, theta_prev, residual_prev, pred_err] of the last RL_HIST ticks
     int64_t pol_sum_us = 0, pol_max_us = 0, pol_n = 0;
     int jit_n = 0, jit_hot = 0;
     float jit_tv = 0;
@@ -239,18 +245,32 @@ void control_task(void *argument)   // priority 6
             if (pp.tw_us > 0) pipred_features(&pp, now_us, pan, feat);
             float age_s = have_obs ? (float)(now_us - latest.capture_us) * 1e-6f : 0.5f;
             if (age_s > 0.5f) age_s = 0.5f;
-            obs[0] = e_now_f; obs[1] = e_prev_f; obs[2] = age_s; obs[3] = pan; obs[4] = last_theta; obs[5] = I;
+            bool pred_ok = pp.have && pan_ok && pan_fresh;                      // the base is the predictor path when it is running
+            obs[0] = e_now_f; obs[1] = e_prev_f; obs[2] = age_s; obs[3] = pan; obs[4] = last_theta; obs[5] = pred_ok ? Ip : I;
             obs[6] = pan_rate; obs[7] = observation_fresh ? 1.0f : 0.0f;
             obs[8] = feat[0]; obs[9] = feat[1]; obs[10] = feat[2];
+            for (int k = 0; k < RL_HIST; k++) for (int j = 0; j < 4; j++) obs[11 + 4 * k + j] = hist[k][j];
             int64_t t0 = esp_timer_get_time();
             rl_ok = policy_forward(obs, &residual_raw);
             int64_t dtp = esp_timer_get_time() - t0;
             pol_sum_us += dtp; pol_n++; if (dtp > pol_max_us) pol_max_us = dtp;
             if (!rl_ok) residual_raw = 0.0f;
-            if (rl_ok && pan_ok && pan_fresh) residual_applied = residual_raw;      // stale gyro / NaN -> residual 0 + fallback flag
-            else rl_fallback = true;
+            float want = 0.0f;
+            if (rl_ok && pan_ok && pan_fresh) {                                  // stale gyro / NaN -> residual 0 + fallback flag
+                float gate = (fabsf(feat[1]) - RL_STILL_GATE) / (2.0f * RL_STILL_GATE);
+                gate = gate < 0.0f ? 0.0f : (gate > 1.0f ? 1.0f : gate);
+                want = residual_raw * gate;                                      // sim.py ResidualEnv.step: gate, then rate limit
+            } else rl_fallback = true;
+            float lo = res_prev - RL_RATE_MAX_DEG, hi = res_prev + RL_RATE_MAX_DEG;
+            residual_applied = want < lo ? lo : (want > hi ? hi : want);
+            for (int k = 0; k + 1 < RL_HIST; k++) for (int j = 0; j < 4; j++) hist[k][j] = hist[k + 1][j];
+            hist[RL_HIST - 1][0] = pan; hist[RL_HIST - 1][1] = last_theta; hist[RL_HIST - 1][2] = res_prev; hist[RL_HIST - 1][3] = feat[0];
+            res_prev = residual_applied;
+        } else {
+            res_prev = 0.0f;
+            for (int k = 0; k < RL_HIST; k++) for (int j = 0; j < 4; j++) hist[k][j] = 0.0f;
         }
-        bool pred_active = !test_active && !centring && mode == 2 && pp.have && pan_ok && pan_fresh;
+        bool pred_active = !test_active && !centring && (mode == 2 || mode == 1) && pp.have && pan_ok && pan_fresh;
         float w_pred = pp.have ? pipred_predict(&pp, now_us, PRED_PARAMS.lead) : 0.0f;
         float dbg_e_p = 0;
         if (test_active) {

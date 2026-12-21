@@ -37,7 +37,7 @@ STD_FLOOR = 1e-6
 PRED_KEYS = ["kp", "ki", "L0", "alpha", "beta", "gamma", "lead", "ff", "bl"]      # pipred_params_t order
 PRED_ID_KEYS = ["kp", "ki", "L0", "alpha", "beta", "lead", "ff", "bl", "gamma"]   # POLICY_ID hash order (keep: ids stay stable)
 OBS_NAMES = ["e", "e_prev", "frame_age_s", "pan_deg", "theta_prev_deg", "I", "pan_rate_dps", "target_valid",
-             "pred_err_deg", "target_speed_dps", "est_age_s"]
+             "pred_err_deg", "target_speed_dps", "est_age_s"] + [f"h{k}_{nm}" for k in range(1, 9) for nm in ("pan", "theta_prev", "residual_prev", "pred_err")]   # M11b: oldest history tick first
 
 
 def _scalar(data, key, default=None):
@@ -58,7 +58,13 @@ TEST_INPUTS = [
 
 def test_vectors(p):
     n = p["W1"].shape[1]
-    ins = [np.float32(row[:n]).astype(np.float64) for row in TEST_INPUTS]   # the float32 values C will see
+    rows = [list(r) for r in TEST_INPUTS]
+    if n > 11:                                       # M11b: history ticks (pan, theta_prev, residual_prev, pred_err): fixed pseudo-random, realistic ranges
+        rng = np.random.default_rng(11)
+        for r in rows:
+            for _ in range((n - 11) // 4):
+                r += [r[3] + rng.normal(0, 1.0), r[4] + rng.normal(0, 1.0), rng.uniform(-1.5, 1.5), r[8] + rng.normal(0, 0.5)]
+    ins = [np.float32(row[:n]).astype(np.float64) for row in rows]   # the float32 values C will see
     return ins, [forward(p, x) for x in ins]
 
 
@@ -101,8 +107,8 @@ def load(path, layout="torch", pred=None, config=None, res_max=None, base=None, 
     for k, s in want.items():
         if p[k].shape != s:
             raise SystemExit(f"{k}: shape {p[k].shape}, expected {s} (layout={layout})")
-    if n not in (8, 11):
-        raise SystemExit(f"{n} inputs: the firmware builds 8 (standard) or 11 (standard + predictor)")
+    if n not in (8, 11) and not (n > 11 and (n - 11) % 4 == 0):
+        raise SystemExit(f"{n} inputs: the firmware builds 8 (standard), 11 (+ predictor) or 11 + 4 per history tick")
     p["res_max"] = float(res_max if res_max is not None else _scalar(data, "res_max", _scalar(data, "RES_MAX", 10.0)))
     p["base"] = str(base or _scalar(data, "base", "pi"))
     if p["base"] not in ("pi", "pipred"):

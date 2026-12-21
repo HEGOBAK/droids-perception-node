@@ -8,7 +8,8 @@ SRC = os.path.join(ROOT, "firmware", "main", "exercises", "m11")
 sys.path.insert(0, os.path.join(ROOT, "host"))
 import export_policy as ep  # noqa: E402
 
-NPZ = os.path.join(ROOT, "rl", "runs", "main", "policy.npz")
+RUN = os.path.join(ROOT, "rl", "runs", os.environ.get("M11_RUN", "l4q"))
+NPZ = os.path.join(RUN, "policy.npz")
 
 
 @pytest.fixture(scope="module")
@@ -23,7 +24,7 @@ def lib():
 
 
 def run(lib, obs):
-    a = (ctypes.c_float * 11)(*obs)
+    a = (ctypes.c_float * len(obs))(*obs)
     r = ctypes.c_float()
     ok = lib.policy_forward(a, ctypes.byref(r))
     return ok, r.value
@@ -31,13 +32,14 @@ def run(lib, obs):
 
 def test_selftest_and_random_inputs_match_numpy(lib):
     assert 0 <= lib.policy_self_test() < 1e-3
-    p = ep.load(NPZ, config=os.path.join(ROOT, "rl", "runs", "main", "config.json"), require_pred=False)
+    p = ep.load(NPZ, config=os.path.join(RUN, "config.json"), require_pred=False)
     rng = np.random.default_rng(0)
-    lo = np.array([-1, -1, 0, -25, -25, -0.5, -150, 0, -30, -80, 0])
-    hi = np.array([1, 1, 0.5, 25, 25, 0.5, 150, 1, 30, 80, 0.5])
+    n = p["W1"].shape[1]
+    lo = np.array([-1, -1, 0, -25, -25, -0.5, -150, 0, -30, -80, 0] + [-25, -25, -1.5, -10] * ((n - 11) // 4))
+    hi = np.array([1, 1, 0.5, 25, 25, 0.5, 150, 1, 30, 80, 0.5] + [25, 25, 1.5, 10] * ((n - 11) // 4))
     worst, clipped = 0.0, 0
     for _ in range(2000):
-        obs = (lo + rng.random(11) * (hi - lo)).astype(np.float32)
+        obs = (lo + rng.random(n) * (hi - lo)).astype(np.float32)
         ok, r = run(lib, obs)
         want = ep.forward(p, obs.astype(np.float64))
         assert ok
@@ -48,7 +50,7 @@ def test_selftest_and_random_inputs_match_numpy(lib):
 
 
 def test_nan_rejected(lib):
-    obs = [0.0] * 11
+    obs = [0.0] * 27
     obs[3] = float("nan")
     ok, r = run(lib, obs)
     assert not ok and r == 0.0

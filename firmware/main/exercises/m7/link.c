@@ -16,7 +16,7 @@
 
 #define LINK_UART UART_NUM_0
 #define TEXT_MAX 64
-#define MSG_MAX (4 + TEXT_MAX + 2)      // sync + type + N + text + crc
+#define MSG_MAX 130                     // M11b: the OBS frame with 27 inputs is 17 + 4n = 125 bytes (TEXT frames: 4 + 64 + 2)
 #define QUEUE_SLOTS 32
 
 typedef struct {
@@ -48,7 +48,7 @@ bool link_send_sample(const telemetry_frame_t *f)
 
 bool link_send_text(const char *text)
 {
-    uint8_t frame[MSG_MAX];
+    uint8_t frame[4 + TEXT_MAX + 2];
     size_t n = strlen(text);
     if (n > TEXT_MAX) n = TEXT_MAX;
     frame[0] = 0xA5; frame[1] = 0x5A; frame[2] = 0x12; frame[3] = (uint8_t)n;
