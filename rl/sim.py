@@ -273,7 +273,7 @@ class ResidualEnv(gym.Env):
     RATE_PENALTY = 0.05           # reward cost per degree of change of the residual
 
     def __init__(self, base="pi", res_max=20.0, extra=True, pred="pred_params.json", ranges=None, path_kind="train",
-                 rate_max=None, rate_penalty=None, hist=0, res_penalty=0.0, still_gate=None, guard=False):
+                 rate_max=None, rate_penalty=None, hist=0, res_penalty=0.0, still_gate=None, guard=False, err_gate=None):
         from baselines import PI, PIPred, load_pred
         params = load_pred(pred)                             # predictor parameters (B and the extra inputs)
         self.base = PI() if base == "pi" else PIPred(**params)
@@ -283,6 +283,7 @@ class ResidualEnv(gym.Env):
         self.rate_penalty = self.RATE_PENALTY if rate_penalty is None else rate_penalty
         self.res_penalty = res_penalty        # M11b: reward cost per degree of |residual| (stay at 0 when it does not help)
         self.still_gate = still_gate          # M11b: residual is scaled by clip((|target speed est| - g) / 2g, 0, 1): no push on a still target
+        self.err_gate = tuple(err_gate) if err_gate else None   # M11b gated assist: residual x clip((|pred_err| - lo) / (hi - lo), 0, 1): RL only acts when the PI+PRED error is already large
         self.guard = guard                    # M11b: residual that pushes OUTWARD is faded to 0 between |pan| 17 and 19 deg (firmware does the same)
         self.hist = hist                      # M11b: past ticks of [pan, theta_prev, residual_prev, pred_err] in the observation (implicit system ID)
         n_obs = (11 if extra else 8) + 4 * hist
@@ -299,7 +300,7 @@ class ResidualEnv(gym.Env):
         self.theta, self.residual, self.k = 0.0, 0.0, 0
         self.e_prev, self.e_now, self.last_capture = 0.0, 0.0, -1.0
         self.h = [[0.0] * 4 for _ in range(self.hist)]
-        self.s_speed = 0.0
+        self.s_speed = 0.0; self.s_pe = 0.0
         return self.observe(self.rig.read()), {}
 
     def observe(self, s):
@@ -314,7 +315,7 @@ class ResidualEnv(gym.Env):
         if self.extra:
             self.predictor.track(s)                          # update its estimate with this tick's data
             obs += self.predictor.features(s["now"], s["pan_meas"])
-            self.s_speed = obs[9]
+            self.s_speed = obs[9]; self.s_pe = obs[8]
         if self.hist:
             for row in self.h:
                 obs += row
@@ -325,6 +326,9 @@ class ResidualEnv(gym.Env):
         residual = self.res_max * float(np.clip(action[0], -1, 1))
         if self.still_gate:
             residual *= float(np.clip((abs(self.s_speed) - self.still_gate) / (2.0 * self.still_gate), 0.0, 1.0))   # 0 below g deg/s, full at 3g
+        if self.err_gate:
+            lo, hi = self.err_gate
+            residual *= float(np.clip((abs(self.s_pe) - lo) / (hi - lo), 0.0, 1.0))
         if self.guard and residual * self.s["pan_meas"] > 0:
             residual *= float(np.clip((19.0 - abs(self.s["pan_meas"])) / 2.0, 0.0, 1.0))
         if self.rate_max is not None:

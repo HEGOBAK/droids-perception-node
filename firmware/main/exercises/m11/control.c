@@ -72,7 +72,8 @@ static const float JITTER_TV_DEG = 149.0f;           // M11: sum |d theta| over 
 static const int JITTER_TICKS = 50;
 // M11b: residual on top of PI+PRED. Must equal the training config (rl/runs/l4q/config.json: rate_max 0.5, still_gate 1.0, hist 4)
 static const float RL_RATE_MAX_DEG = 0.5f;       // max change of the applied residual per tick
-static const float RL_STILL_GATE = 1.0f;         // residual x clip((|v| - g) / 2g, 0, 1): 0 below 1 deg/s estimated target speed, full above 3
+static const float RL_STILL_GATE = 0.0f;         // speed gate: 0 = off (M11b gated assist uses the error gate below; l4q/d1 used 1.0)
+static const float RL_ERR_GATE_LO = 1.5f, RL_ERR_GATE_HI = 3.0f;   // residual x clip((|pred err| - 1.5) / 1.5, 0, 1): must equal rl/runs/g*/config.json err_gate
 static const float RL_GUARD_START_DEG = 17.0f, RL_GUARD_END_DEG = 19.0f;   // M11b: outward residual fade (rl/sim.py guard: clip((19-|pan|)/2, 0, 1))
 #define RL_HIST 4
 _Static_assert(POLICY_N_OBS == 11 + 4 * RL_HIST, "policy_weights.h does not match RL_HIST");
@@ -258,8 +259,12 @@ void control_task(void *argument)   // priority 6
             if (!rl_ok) residual_raw = 0.0f;
             float want = 0.0f;
             if (rl_ok && pan_ok && pan_fresh) {                                  // stale gyro / NaN -> residual 0 + fallback flag
-                float gate = (fabsf(feat[1]) - RL_STILL_GATE) / (2.0f * RL_STILL_GATE);
-                gate = gate < 0.0f ? 0.0f : (gate > 1.0f ? 1.0f : gate);
+                float gate = 1.0f;
+                if (RL_STILL_GATE > 0.0f) { gate = (fabsf(feat[1]) - RL_STILL_GATE) / (2.0f * RL_STILL_GATE); gate = gate < 0.0f ? 0.0f : (gate > 1.0f ? 1.0f : gate); }
+                if (RL_ERR_GATE_HI > RL_ERR_GATE_LO) {                           // M11b gated assist: RL acts only when the PI+PRED predicted error |feat[0]| is already large
+                    float ge = (fabsf(feat[0]) - RL_ERR_GATE_LO) / (RL_ERR_GATE_HI - RL_ERR_GATE_LO);
+                    gate *= ge < 0.0f ? 0.0f : (ge > 1.0f ? 1.0f : ge);
+                }
                 want = residual_raw * gate;                                      // sim.py ResidualEnv.step: gate, then rate limit
                 if (want * pan > 0.0f) {                                         // M11b guard (sim.py guard): a residual that pushes OUTWARD fades to 0 between |pan| 17 and 19 deg
                     float gd = (RL_GUARD_END_DEG - fabsf(pan)) / (RL_GUARD_END_DEG - RL_GUARD_START_DEG);
