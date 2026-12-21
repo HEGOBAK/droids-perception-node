@@ -23,10 +23,10 @@ def make(name, kind, seed):
 
 def episode(args):
     name, kind, seed, cfg = args
-    cfg = dict(cfg); cfg.setdefault("bl", 0)
+    cfg = dict(cfg); cfg.setdefault("bl", 0); cal = cfg.pop("cal", 1.0)      # Amendment 3: command / cal at the servo-pulse stage (after the limit)
     rig = make(name, kind, seed); c = PIPred(**cfg); c.reset(); theta, errs = 0.0, []
     for _ in range(1000):
-        theta = limit(c.track(rig.read()), theta); rig.step(theta); errs.append(rig.err())
+        theta = limit(c.track(rig.read()), theta); rig.step(theta / cal); errs.append(rig.err())
     return rms(np.abs(np.array(errs[50:])))
 
 
