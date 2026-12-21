@@ -44,3 +44,14 @@ Why: gate 1/1b oracle gains are only as good as the plant. The rig's own REV tes
 * 2b method: replay the recorded theta_cmd sequence (subsampled to the 50 Hz sim tick) through sim.Rig with the NOMINAL measured.json plant values (no domain randomisation), no sensor noise relevance (use rig.pan, then add nothing); estimate W_rev and gain with the same estimator as host/analyze_sysid.py rev() on both the rig trace and the sim trace (drift fitted on both).
 * 2b criterion: the sim plant is "faithful" if |W_rev_sim - W_rev_rig| <= 0.3 deg and |gain_sim - gain_rig| <= 0.1. Prediction (written first): FAIL: W_rev_sim ~ 3 deg (2.5-3.5), gain matches (1.26 vs 1.28).
 * If 2b fails: gate 1c re-runs the oracle (P, R_back, R_dead, R_gain vs A1, all retuned, fresh test seeds 700000-700199) on a plant whose deadband and backlash are re-fitted ONLY to reproduce the rig's W_rev and step responses (fit on M8 logs, not on tracking data), with the originally-assumed 2/2 plant as sensitivity. The actuator-compensation barrier is then KILLED if the perfect-actuator gain on random is < 0.15 deg with that plant (rule fixed now, same bar as gate 1).
+
+## Gate 1c pre-registration (after gate 2 offline result; before any gate-1c run)
+Plants (everything as measured.json except deadband and backlash, fitted ONLY to the rig REV test; sim W_rev = (deadband+backlash)/gain, checked by replay):
+* C1 (primary, conservative = larger play): W_rev 1.012 (rl/measured_m8.json) -> deadband+backlash = 1.012*1.26 = 1.275 with the analyzer's convention backlash = 2/3, deadband = 1/3: backlash 0.85, deadband 0.425.
+* C2 (sensitivity): W_rev 0.383 (log in repo) -> backlash 0.32, deadband 0.16.
+* S0 (sensitivity): original assumed 2/2 plant = gates 1/1b (already run).
+Variants (retuned per variant on train seeds 400000-400039, as 1b; bl searched {0..3} where play remains): A1c (flawed plant), R_back (play removed), R_gain (gain 1), R_dead, P (all perfect), **P_d (everything perfect EXCEPT dead time kept: the ceiling for any feedback inner loop, since feedback cannot remove dead time).**
+Test seeds 700000-700199 (fresh), paths random, sine0.25, still. Paired vs A1c of the same plant, bootstrap 95 % CI as before.
+Prediction (written first): on C1, P_d gains 0.05-0.20 deg on random (play 1.3 deg is small next to the ~1.5-2 deg tracking error), so the bar is likely missed on random; on sine0.25 R_gain dominates (static, a calibration not ML).
+**Decision rule (fixed now):** the actuator-compensation barrier is KILLED for ML if on plant C1 P_d beats A1c by < 0.15 deg RMS on random OR the CI is not entirely below 0. If it survives on C1 but not on C2 it is reported as plant-dependent and the rig is the judge (gate 3: rig identification of play with a small-amplitude sweep; not before).
+Even if the bar passes, "static gain" and "backlash inverse" are classic calibrations: a network only counts if it beats them.

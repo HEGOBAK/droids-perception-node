@@ -1,0 +1,5 @@
+2a IMU: sample-to-sample noise (MAD sigma over hold segments) 0.0000 deg; smallest nonzero step 0.0100 deg; samples 26651 hold segs 322
+2a criterion: <= 0.1 deg -> PASS
+RIG  W_rev 0.383 gain 1.168 drift 0.0110 (levels 37: up 21 down 16)
+SIM  W_rev 3.175 gain 1.260 drift 0.0000 (levels 180) plant overrides {}
+2b criterion |dW|<=0.3 and |dg|<=0.1 -> dW +2.792 dg +0.092 -> NOT FAITHFUL
