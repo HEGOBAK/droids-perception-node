@@ -1,0 +1,17 @@
+23:44:12 display 1470x956 vsync=True px_per_mm=5.208 D=250.0 max_bearing=26.6 dot_y=707
+23:44:12 first frame after 0.0 s; queue [(130, 'A'), (130, 'B'), (40, 'B'), (0, 'A'), (40, 'A'), (10, 'A'), (20, 'B'), (20, 'A'), (10, 'B'), (60, 'A'), (90, 'A'), (90, 'B'), (60, 'B'), (0, 'B')]
+23:44:32 block 0 v=130 rep=A attempt=1 frames=60 valid=1.00
+23:44:51 block 1 v=130 rep=B attempt=1 frames=61 valid=1.00
+23:45:10 block 2 v=40 rep=B attempt=1 frames=61 valid=1.00
+23:45:29 block 3 v=0 rep=A attempt=1 frames=61 valid=1.00
+23:45:48 block 4 v=40 rep=A attempt=1 frames=61 valid=1.00
+23:46:08 block 5 v=10 rep=A attempt=1 frames=61 valid=1.00
+23:46:27 block 6 v=20 rep=B attempt=1 frames=61 valid=1.00
+23:46:46 block 7 v=20 rep=A attempt=1 frames=61 valid=1.00
+23:47:05 block 8 v=10 rep=B attempt=1 frames=60 valid=1.00
+23:47:24 block 9 v=60 rep=A attempt=1 frames=61 valid=1.00
+23:47:43 block 10 v=90 rep=A attempt=1 frames=61 valid=1.00
+23:48:02 block 11 v=90 rep=B attempt=1 frames=61 valid=1.00
+23:48:22 block 12 v=60 rep=B attempt=1 frames=61 valid=1.00
+23:48:41 block 13 v=0 rep=B attempt=1 frames=61 valid=1.00
+23:48:44 saved 996 frames, 13441 flips, bad packets 0 -> /Users/master/Desktop/Projects/Droids/host/../results/M14/gate1/auto_run1

@@ -1,0 +1,186 @@
+{
+ "args": {
+  "distance_mm": 250.0,
+  "tag": "auto_run1",
+  "port": "/dev/cu.usbmodem5B414838131",
+  "baud": 4000000,
+  "speeds": [
+   0,
+   10,
+   20,
+   40,
+   60,
+   90,
+   130
+  ],
+  "repeats": 2,
+  "block_s": 16.0,
+  "center": -12.0,
+  "span": 14.0,
+  "dot_level": 0.5,
+  "seed": 14,
+  "max_retries": 2,
+  "no_reset": false
+ },
+ "blocks": [
+  {
+   "idx": 0,
+   "speed": 130,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797867855.8047009,
+   "t_end": 1797867871.805106,
+   "frames": 60,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 1,
+   "speed": 130,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797867874.97178,
+   "t_end": 1797867890.9720619,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 2,
+   "speed": 40,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797867894.121279,
+   "t_end": 1797867910.122018,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 3,
+   "speed": 0,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797867913.2719538,
+   "t_end": 1797867929.272417,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 4,
+   "speed": 40,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797867932.422334,
+   "t_end": 1797867948.4223402,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 5,
+   "speed": 10,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797867951.555775,
+   "t_end": 1797867967.572206,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 6,
+   "speed": 20,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797867970.7391732,
+   "t_end": 1797867986.739549,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 7,
+   "speed": 20,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797867989.889535,
+   "t_end": 1797868005.8898041,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 8,
+   "speed": 10,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797868009.023298,
+   "t_end": 1797868025.023317,
+   "frames": 60,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 9,
+   "speed": 60,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797868028.1566238,
+   "t_end": 1797868044.156787,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 10,
+   "speed": 90,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797868047.3065999,
+   "t_end": 1797868063.307586,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 11,
+   "speed": 90,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797868066.473655,
+   "t_end": 1797868082.4742908,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 12,
+   "speed": 60,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797868085.6236732,
+   "t_end": 1797868101.6240761,
+   "frames": 61,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 13,
+   "speed": 0,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797868104.774177,
+   "t_end": 1797868120.774509,
+   "frames": 61,
+   "valid_frac": 1.0
+  }
+ ],
+ "n_frames": 996,
+ "bad_packets": 0,
+ "git": "dc20ed0",
+ "screen": [
+  1470,
+  956
+ ],
+ "px_per_mm": 5.208333333333333,
+ "dot_y": 707,
+ "radius_px": 78,
+ "flip_cols": [
+  "t_flip",
+  "t_draw",
+  "block",
+  "bearing_deg",
+  "vel_deg_s",
+  "x_px"
+ ],
+ "label_source": "Mac schedule (theta(t) triangle wave); labels only, never used as run-time input"
+}
