@@ -45,3 +45,6 @@ After block 1 (12 trials) the thread stops and reports before blocks 2-6 if ANY 
 
 ## 8. Port correctness (must pass before the rig is used; test in host/tests/test_audit_g9.py)
 C == Python: the firmware MLP predictor equals rl/m15_pred.Learned on a random frame sequence incl. a gap (< 1e-2 deg), FILT 0/1/2 behaviour unchanged (existing tests pass), idf build passes.
+
+## Amendment 1 (2026-12-22, before any rig data; requested by coordinator to match Chu's standing rule)
+Section 7's shipped-PRED check is tightened from RMS in [0.6x, 1.6x] of sim to RMS in [0.7x, 1.3x] of the section-3 sim median AND p95 |error| within +-2 deg of the sim p95 for shipped PRED (rl/audit_r6_sim_p95.py -> results/AUDIT/r6_sim_p95.json: rand1 3.39, rand2 3.03, sine12 2.94 deg; same sim, 100 plant draws, computed before the run). A moving cell fails if it violates either; the stop triggers if 2 or more of the 3 moving cells fail (the "2 of 3" structure is kept, so this is tighter on thresholds, not on count). Nothing else changes. rig_g9_analyze.py `--block1` implements it and is verified on block-1 output before it is trusted.

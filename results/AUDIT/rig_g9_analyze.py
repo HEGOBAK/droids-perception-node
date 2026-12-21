@@ -27,7 +27,7 @@ def load():
         i, f = map(int, re.search(r"/s(\d+)_filt(\d)", d).groups()); man = json.load(open(os.path.join(d, "manifest.json")))
         a = at.parse_args([d, "--drift-correct", "--no-plot"]); res, _ = at.trial_results(d, man, a)
         for r in res:
-            act, jk = jerk_act(os.path.join(d, r["file"])); out.append(dict(session=i, block=(i - 1) // 3 + 1, arm=ARM.get(f, 'x'), path=r["path"], rms=r["rms"], valid=r["valid_pct"], act=act, jerk=jk, file=os.path.join(d, r["file"])))
+            act, jk = jerk_act(os.path.join(d, r["file"])); out.append(dict(session=i, block=(i - 1) // 3 + 1, arm=ARM.get(f, 'x'), path=r["path"], rms=r["rms"], p95=r["p95"], valid=r["valid_pct"], act=act, jerk=jk, file=os.path.join(d, r["file"])))
     return out
 
 def block1(T):
@@ -36,8 +36,13 @@ def block1(T):
     for t in B:
         if t["valid"] < 90: bad.append(f"{t['arm']} {t['path']} valid {t['valid']:.0f} %")
     if not any(t["arm"] == "A" for t in B): print("arm A missing from block 1"); return
-    miss = sum(1 for p in MOVING if not (0.6 * SIM[f"{p}|shipped"]["rms"] <= [t for t in B if t["arm"] == "A" and t["path"] == p][0]["rms"] <= 1.6 * SIM[f"{p}|shipped"]["rms"]))
-    if miss >= 2: bad.append(f"shipped PRED RMS outside [0.6x,1.6x] of sim in {miss}/3 moving cells")
+    # Amendment 1 (docs/AUDIT/R6_PREREG.md): RMS within [0.7x,1.3x] of sim AND p95 |err| within +-2 deg of sim (results/AUDIT/r6_sim_p95.json), stop if >=2 of 3 moving cells fail either
+    P95 = json.load(open(os.path.join(ROOT, "results", "AUDIT", "r6_sim_p95.json")))
+    def failcell(p):
+        t = [t for t in B if t["arm"] == "A" and t["path"] == p][0]; s = SIM[f"{p}|shipped"]["rms"]
+        return not (0.7 * s <= t["rms"] <= 1.3 * s) or abs(t["p95"] - P95[p]["p95"]) > 2.0
+    miss = sum(1 for p in MOVING if failcell(p))
+    if miss >= 2: bad.append(f"shipped PRED outside RMS [0.7x,1.3x] or p95 +-2 deg of sim in {miss}/3 moving cells")
     g = lambda arm, p: [t["rms"] for t in B if t["arm"] == arm and t["path"] == p][0]
     for x in ("S", "L"):
         if not any(t["arm"] == x for t in B): bad.append(f"arm {x} missing from block 1"); continue
