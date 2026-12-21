@@ -70,7 +70,8 @@ class PI:
 class PIPred(PI):
     """Controller B: the PI on a predicted error. Parameters: see the module docstring."""
 
-    def __init__(self, kp=KP, ki=KI, L0=0.075, alpha=0.85, beta=0.7, gamma=0.2, lead=0.05, ff=0.25, bl=2.0):
+    def __init__(self, kp=KP, ki=KI, L0=0.075, alpha=0.85, beta=0.7, gamma=0.2, lead=0.05, ff=0.25, bl=2.0, db=0.5):
+        self.db = db                 # M11b: error deadband (deg) with 1.5x hysteresis, as in firmware (DB 0.5 on the rig): command and integrator frozen inside
         self.L0, self.alpha, self.beta, self.gamma = L0, alpha, beta, gamma
         self.lead, self.ff, self.bl = lead, ff, bl
         super().__init__(kp, ki)
@@ -83,6 +84,7 @@ class PIPred(PI):
         self.w = self.v = self.acc = 0.0     # target bearing (deg), speed (deg/s), acceleration (deg/s^2)
         self.tw = 0.0                # the time the estimate belongs to
         self.direction, self.prev_cmd = 0.0, 0.0
+        self.hold = False
 
     def pan_at(self, t):
         """IMU pan at time t (straight-line interpolation in the history)."""
@@ -118,14 +120,21 @@ class PIPred(PI):
             self.last_target = now
             w_pred = self.predict(now + self.lead)
             e_pred = -(w_pred - pan) / E_TO_DEG                               # predicted error in e units
-            I_try = self.I + e_pred * DT
-            if abs(self.kp * e_pred + self.ki * I_try) < LIMIT:
-                self.I = I_try
-            cmd = self.ff * w_pred + SIGN * (self.kp * e_pred + self.ki * self.I)
-            if abs(cmd - self.prev_cmd) > 0.05:                               # which way are we moving?
-                self.direction = math.copysign(1.0, cmd - self.prev_cmd)
-            self.prev_cmd = cmd
-            self.theta_track = cmd + self.direction * self.bl / 2             # push to the far side of the gap
+            e_deg = abs(w_pred - pan)
+            if self.db > 0:
+                if not self.hold and e_deg < self.db: self.hold = True
+                elif self.hold and e_deg > 1.5 * self.db: self.hold = False
+            else:
+                self.hold = False
+            if not self.hold:
+                I_try = self.I + e_pred * DT
+                if abs(self.kp * e_pred + self.ki * I_try) < LIMIT:
+                    self.I = I_try
+                cmd = self.ff * w_pred + SIGN * (self.kp * e_pred + self.ki * self.I)
+                if abs(cmd - self.prev_cmd) > 0.05:                           # which way are we moving?
+                    self.direction = math.copysign(1.0, cmd - self.prev_cmd)
+                self.prev_cmd = cmd
+                self.theta_track = cmd + self.direction * self.bl / 2         # push to the far side of the gap
         elif capture_s >= 0 and now - self.last_target > LOST_S:
             self.I = 0.0
         return self.theta_track

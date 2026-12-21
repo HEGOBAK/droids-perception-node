@@ -25,7 +25,7 @@ import gymnasium as gym
 
 DT = 0.02                   # control period (s) = 50 Hz
 SUB = 4                     # physics sub-steps per tick (4 x 5 ms)
-LIMIT = 45.0                # servo position limit (deg)
+LIMIT = 20.0                # servo position limit (deg): the rig's firmware LIMIT_DEG (M11b: was 45, which hid the rig's pan overshoot to 22 deg = LIMP)
 MAX_STEP = 3.0              # servo speed limit (deg per tick) = 150 deg/s
 E_TO_DEG = 22.28            # e = 1 is 22.28 deg: half FOV measured on the rig (M8 scale test; M9 firmware HFOV). Used by the controllers.
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -248,7 +248,7 @@ class ResidualEnv(gym.Env):
     RATE_PENALTY = 0.05           # reward cost per degree of change of the residual
 
     def __init__(self, base="pi", res_max=20.0, extra=True, pred="pred_params.json", ranges=None, path_kind="train",
-                 rate_max=None, rate_penalty=None, hist=0, res_penalty=0.0, still_gate=None):
+                 rate_max=None, rate_penalty=None, hist=0, res_penalty=0.0, still_gate=None, guard=False):
         from baselines import PI, PIPred, load_pred
         params = load_pred(pred)                             # predictor parameters (B and the extra inputs)
         self.base = PI() if base == "pi" else PIPred(**params)
@@ -258,6 +258,7 @@ class ResidualEnv(gym.Env):
         self.rate_penalty = self.RATE_PENALTY if rate_penalty is None else rate_penalty
         self.res_penalty = res_penalty        # M11b: reward cost per degree of |residual| (stay at 0 when it does not help)
         self.still_gate = still_gate          # M11b: residual is scaled by clip((|target speed est| - g) / 2g, 0, 1): no push on a still target
+        self.guard = guard                    # M11b: residual that pushes OUTWARD is faded to 0 between |pan| 17 and 19 deg (firmware does the same)
         self.hist = hist                      # M11b: past ticks of [pan, theta_prev, residual_prev, pred_err] in the observation (implicit system ID)
         n_obs = (11 if extra else 8) + 4 * hist
         self.observation_space = gym.spaces.Box(-np.inf, np.inf, (n_obs,), np.float32)
@@ -299,6 +300,8 @@ class ResidualEnv(gym.Env):
         residual = self.res_max * float(np.clip(action[0], -1, 1))
         if self.still_gate:
             residual *= float(np.clip((abs(self.s_speed) - self.still_gate) / (2.0 * self.still_gate), 0.0, 1.0))   # 0 below g deg/s, full at 3g
+        if self.guard and residual * self.s["pan_meas"] > 0:
+            residual *= float(np.clip((19.0 - abs(self.s["pan_meas"])) / 2.0, 0.0, 1.0))
         if self.rate_max is not None:
             residual = float(np.clip(residual, self.residual - self.rate_max, self.residual + self.rate_max))
         track = self.base.track(self.s)                      # base controller (updates its integral)
