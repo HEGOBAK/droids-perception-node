@@ -3,3 +3,15 @@ L-ridge_imu 0 kp 2 1.3116
 L-ridge_imu 0 ki 120 1.3076
 L-ridge_imu 0 lead 0 1.3053
 L-ridge_imu 0 ff 0.6 1.3033
+L-mlp_imu start 4.139
+L-mlp_imu 0 kp 12 4.0104
+L-mlp_imu 0 kp 20 3.6227
+L-mlp_imu 0 ki 5 3.4277
+L-mlp_imu 0 ki 10 3.3355
+L-mlp_imu 0 ki 20 3.3221
+L-mlp_imu 0 lead 0 3.036
+L-mlp_imu 0 ff 0.3 2.8921
+L-mlp_imu 0 ff 0.35 2.8424
+L-mlp_imu 0 bl 0 2.7931
+L-mlp_imu 1 ki 40 2.6801
+L-mlp_imu 1 ff 0.3 2.6314
