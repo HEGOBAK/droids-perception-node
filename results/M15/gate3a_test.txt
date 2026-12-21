@@ -1,0 +1,3 @@
+random    G_nocal 1.333 G_cal 1.269 diff -0.064 [-0.079, -0.050] better 78%
+sine0.25  G_nocal 1.407 G_cal 1.256 diff -0.151 [-0.167, -0.135] better 94%
+still     G_nocal 0.953 G_cal 0.824 diff -0.128 [-0.145, -0.112] better 90%
