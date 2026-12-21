@@ -165,6 +165,30 @@ def board_limped(path):
         return any(",serial," in line and "LIMP " in line for line in f)
 
 
+def valid_fraction(path):
+    """Share of the run-phase telemetry samples whose target_valid is 1 (None if there are none)."""
+    import csv as _csv
+    n = ok = 0
+    with open(path, newline="", errors="replace") as f:
+        for row in _csv.reader(l for l in f if not l.startswith("#")):
+            if len(row) > 6 and row[3] == "serial" and row[2] == "run" and row[6].startswith("{") and '"kind": "sample"' in row[6]:
+                try:
+                    n += 1; ok += bool(json.loads(row[6]).get("target_valid"))
+                except ValueError:
+                    n -= 1
+    return None if n == 0 else ok / n
+
+
+def raise_window():
+    """Best effort: bring this process's window to the front (M12: another app once covered the dot)."""
+    import subprocess
+    try:
+        subprocess.run(["osascript", "-e", f'tell application "System Events" to set frontmost of (first process whose unix id is {os.getpid()}) to true'],
+                       timeout=5, capture_output=True)
+    except Exception:
+        pass
+
+
 def run_one(session, trial):
     """Run one trial in the shared window. Returns ('done' or 'aborted', the TargetApp)."""
     p, s = session.protocol, session.args
@@ -185,6 +209,11 @@ def run_one(session, trial):
         os.replace(args.out, args.out.replace(".partial", time.strftime(".limp-%Y%m%d-%H%M%S")))
         return "limp", app
     if finished:
+        vf = valid_fraction(args.out)
+        if vf is not None and vf < 0.90:                 # M12 guard: the target was not seen (screen covered?): not a valid run, retried later with the same seed
+            print(f"GUARD: {trial['file']} had only {100 * vf:.0f}% valid target frames: set aside, waiting for the dot to be visible", flush=True)
+            os.replace(args.out, args.out.replace(".partial", time.strftime(".invalid-%Y%m%d-%H%M%S")))
+            return "invalid", app
         os.replace(args.out, args.out[:-len(".partial")])
         return "done", app
     os.replace(args.out, args.out.replace(".partial", time.strftime(".aborted-%Y%m%d-%H%M%S")))
@@ -239,6 +268,19 @@ class Session:
             if status == "limp":                         # runaway: stop the session, a person looks (the board needs a reboot anyway)
                 print(f"LIMP in {trial['file']}: session stopped, servo is off until the board is rebooted")
                 return len(self.todo())
+            if status == "invalid":                      # M12 guard: park (the dot sits at 0 deg, the robot is idle), raise the window, wait, retry the same trial
+                self.invalid_streak = getattr(self, "invalid_streak", 0) + 1
+                if self.invalid_streak > 40:
+                    print("GUARD: 40 invalid trials in a row, giving up", flush=True)
+                    return len(self.todo())
+                for _ in range(30):
+                    raise_window()
+                    self.draw_idle(["TARGET NOT SEEN - waiting (do not cover this window)"])
+                    for event in self.pg.event.get():
+                        pass
+                    time.sleep(1.0)
+                continue
+            self.invalid_streak = 0
             if status == "aborted":
                 self.pause = True
             else:
