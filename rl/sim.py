@@ -81,10 +81,38 @@ OOD = dict(TRAIN, tau=(0.10, 0.13), deadband=(2.0, 2.5), backlash=(3.5, 5.0),
 PATHS = ["still", "sine0.1", "sine0.25", "sine0.5", "random"]
 
 
+def _wide():
+    """M11b: much wider than the +-30 % of TRAIN, for a policy that must work on another placement (distance, tilt, play, delay, gain)."""
+    w = {k: (max(0.0, (lo + hi) / 2 - 0.75 * (hi - lo)), (lo + hi) / 2 + 0.75 * (hi - lo)) for k, (lo, hi) in TRAIN.items()}
+    w.update(tau=(0.004, 0.04), deadband=(0.5, 3.0), backlash=(0.5, 5.0), gain=(0.8, 1.4), disp=(0.0, 0.15), imu_lag=(0.0, 0.04),
+             dead=(0.02, 0.10), hfov=(18.0, 28.0), boresight=(-4.0, 4.0), gyro_bias=(-0.15, 0.15))
+    return w
+
+
+WIDE = _wide()
+TAIL_KEYS = ("disp", "backlash", "gain", "hfov", "boresight", "dead")   # parameters that change with placement / hardware
+TAIL = 0.15
+
+
+def n_tails(p, ranges):
+    """How many of TAIL_KEYS sit in the outer 15 % at either end of their range."""
+    n = 0
+    for k in TAIL_KEYS:
+        lo, hi = ranges[k]
+        u = (p[k] - lo) / (hi - lo) if hi > lo else 0.5
+        n += (u < TAIL) or (u > 1 - TAIL)
+    return n
+
+
 def sample_params(rng, ranges=None):
-    """One random rig: a value for every flaw parameter."""
-    ranges = ranges or TRAIN
-    return {name: rng.uniform(low, high) for name, (low, high) in ranges.items()}
+    """One random rig: a value for every flaw parameter.
+    ranges may carry "_mode": "train" (fewer than 2 tail parameters) or "test" (at least 2): the held-out rigs of the generalization gate."""
+    ranges = dict(ranges or TRAIN)
+    mode = ranges.pop("_mode", None)
+    while True:
+        p = {name: rng.uniform(low, high) for name, (low, high) in ranges.items()}
+        if mode is None or (mode == "train") == (n_tails(p, ranges) < 2):
+            return p
 
 
 def make_path(kind, rng):
@@ -216,13 +244,18 @@ class ResidualEnv(gym.Env):
     EP_LEN = 1000                 # ticks per episode = 20 s
     RATE_PENALTY = 0.05           # reward cost per degree of change of the residual
 
-    def __init__(self, base="pi", res_max=20.0, extra=True, pred="pred_params.json", ranges=None, path_kind="train"):
+    def __init__(self, base="pi", res_max=20.0, extra=True, pred="pred_params.json", ranges=None, path_kind="train",
+                 rate_max=None, rate_penalty=None, hist=0, res_penalty=0.0):
         from baselines import PI, PIPred, load_pred
         params = load_pred(pred)                             # predictor parameters (B and the extra inputs)
         self.base = PI() if base == "pi" else PIPred(**params)
         self.predictor = PIPred(**params)                    # its own copy, only for the extra inputs
         self.res_max, self.extra, self.ranges, self.path_kind = res_max, extra, ranges, path_kind
-        n_obs = 11 if extra else 8
+        self.rate_max = rate_max            # M11b: max change of the applied residual per tick (deg); None = unbounded (M10)
+        self.rate_penalty = self.RATE_PENALTY if rate_penalty is None else rate_penalty
+        self.res_penalty = res_penalty        # M11b: reward cost per degree of |residual| (stay at 0 when it does not help)
+        self.hist = hist                      # M11b: past ticks of [pan, theta_prev, residual_prev, pred_err] in the observation (implicit system ID)
+        n_obs = (11 if extra else 8) + 4 * hist
         self.observation_space = gym.spaces.Box(-np.inf, np.inf, (n_obs,), np.float32)
         self.action_space = gym.spaces.Box(-1.0, 1.0, (1,), np.float32)
 
@@ -235,6 +268,7 @@ class ResidualEnv(gym.Env):
         self.predictor.reset()
         self.theta, self.residual, self.k = 0.0, 0.0, 0
         self.e_prev, self.e_now, self.last_capture = 0.0, 0.0, -1.0
+        self.h = [[0.0] * 4 for _ in range(self.hist)]
         return self.observe(self.rig.read()), {}
 
     def observe(self, s):
@@ -249,14 +283,20 @@ class ResidualEnv(gym.Env):
         if self.extra:
             self.predictor.track(s)                          # update its estimate with this tick's data
             obs += self.predictor.features(s["now"], s["pan_meas"])
+        if self.hist:
+            for row in self.h:
+                obs += row
+            self.h = self.h[1:] + [[s["pan_meas"], self.theta, self.residual, obs[8] if self.extra else 0.0]]
         return np.array(obs, np.float32)
 
     def step(self, action):
         residual = self.res_max * float(np.clip(action[0], -1, 1))
+        if self.rate_max is not None:
+            residual = float(np.clip(residual, self.residual - self.rate_max, self.residual + self.rate_max))
         track = self.base.track(self.s)                      # base controller (updates its integral)
         self.theta = limit(track + residual, self.theta)
         self.rig.step(self.theta)
         err = self.rig.err()
-        reward = -abs(err) - self.RATE_PENALTY * abs(residual - self.residual)
+        reward = -abs(err) - self.rate_penalty * abs(residual - self.residual) - self.res_penalty * abs(residual)
         self.residual, self.k = residual, self.k + 1
         return self.observe(self.rig.read()), reward, False, self.k >= self.EP_LEN, {"err": err}

@@ -69,7 +69,7 @@ def verify(npz, model, vecnorm, cfg, ticks=400):
     from sim import ResidualEnv, PATHS
     pol, worst = NumpyPolicy(npz), 0.0
     for k, kind in enumerate(PATHS):
-        env = ResidualEnv(**cfg)
+        env = ResidualEnv(**{k: v for k, v in cfg.items() if k != "wide"})
         obs, _ = env.reset(options={"kind": kind, "seed": 900 + k})
         for _ in range(ticks):
             action, _ = model.predict(vecnorm.normalize_obs(obs), deterministic=True)

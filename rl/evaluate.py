@@ -21,6 +21,7 @@ TEST_SEEDS = 300000                  # tuning uses 100000+, validation 200000+: 
 def rl_episode(run, kind, seed, ranges):
     """One episode with the exported policy (pure numpy, like the ESP32)."""
     cfg = json.load(open(os.path.join(run, "config.json")))
+    cfg.pop("wide", None)
     policy, env = NumpyPolicy(os.path.join(run, "policy.npz")), ResidualEnv(**cfg)
     obs, _ = env.reset(options={"kind": kind, "seed": seed, "ranges": ranges})
     errors = []

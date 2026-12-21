@@ -6,16 +6,25 @@ import numpy as np
 from torch import nn
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
-from sim import ResidualEnv, TRAIN, PATHS
+from sim import ResidualEnv, TRAIN, WIDE, PATHS
 
 CFG = dict(base="pi", res_max=20.0, extra=True, pred="pred_params.json")   # C = residual on the PI (baselines.KP/KI), 11 inputs
 OUT = "runs/main"
 ap = argparse.ArgumentParser(); ap.add_argument("--steps", type=int, default=2_000_000); ap.add_argument("--chunk", type=int, default=200_000)
 ap.add_argument("--gamma", type=float, default=0.98); ap.add_argument("--out", default=OUT); ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--base", default="pi"); ap.add_argument("--hist", type=int, default=0); ap.add_argument("--res-penalty", type=float, default=0.0); ap.add_argument("--wide", action="store_true"); ap.add_argument("--res-max", type=float, default=20.0); ap.add_argument("--rate-max", type=float); ap.add_argument("--rate-penalty", type=float)
 a = ap.parse_args()
+CFG.update(base=a.base, res_max=a.res_max)
+if a.hist: CFG["hist"] = a.hist
+if a.res_penalty: CFG["res_penalty"] = a.res_penalty
+if a.rate_max is not None: CFG["rate_max"] = a.rate_max
+if a.rate_penalty is not None: CFG["rate_penalty"] = a.rate_penalty
 os.makedirs(a.out, exist_ok=True)
 json.dump(CFG, open(f"{a.out}/config.json", "w")); shutil.copy("pred_params.json", a.out)
-envs = VecNormalize(DummyVecEnv([lambda: ResidualEnv(**CFG) for _ in range(16)]), norm_obs=True, norm_reward=True, clip_obs=10.0, gamma=a.gamma)
+RANGES = dict(WIDE, _mode="train") if a.wide else TRAIN
+if a.wide: CFG["wide"] = True
+json.dump(CFG, open(f"{a.out}/config.json", "w"))
+envs = VecNormalize(DummyVecEnv([lambda: ResidualEnv(**{k: v for k, v in CFG.items() if k != "wide"}, ranges=RANGES) for _ in range(16)]), norm_obs=True, norm_reward=True, clip_obs=10.0, gamma=a.gamma)
 policy_kwargs = dict(net_arch=dict(pi=[32, 32], vf=[64, 64]), activation_fn=nn.Tanh, log_std_init=-1.0)
 model = PPO("MlpPolicy", envs, n_steps=256, batch_size=1024, n_epochs=10, learning_rate=3e-4, gamma=a.gamma, gae_lambda=0.95,
             policy_kwargs=policy_kwargs, seed=a.seed, verbose=0)
@@ -23,7 +32,7 @@ model = PPO("MlpPolicy", envs, n_steps=256, batch_size=1024, n_epochs=10, learni
 def validate(folder):
     from evaluate import rl_episode
     from baselines import rms
-    return float(np.mean([rms(rl_episode(folder, k, 200000 + i, TRAIN)) for k in PATHS for i in range(8)]))
+    return float(np.mean([rms(rl_episode(folder, k, 200000 + i, RANGES)) for k in PATHS for i in range(8)]))
 
 best, t0, done = 1e9, time.time(), 0
 while done < a.steps:
