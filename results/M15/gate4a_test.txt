@@ -1,0 +1,3 @@
+random    base 1.291 T0 0.614 diff -0.677 [-0.739, -0.619] better 96%
+sine0.25  base 1.307 T0 0.641 diff -0.666 [-0.699, -0.633] better 100%
+still     base 0.860 T0 0.322 diff -0.538 [-0.584, -0.495] better 99%
