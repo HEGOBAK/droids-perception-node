@@ -90,3 +90,12 @@ RMS (deg): single-config pooled-tuned S_ABG vs S_BANK vs per-family tuned T:
 * **Registered decision: FAIL.** (i) beats S_ABG with CI<0 on only 3 of 6 families (needed 4); (ii) worse by > 0.05 on three (random, sine0.25, E); (iii) mean gain 0.17 >= 0.15 holds but is carried by the single chirp family. B4 is not a barrier broken. Predictions: P1 hit (S_ABG regret vs T >= 1 deg on D and E), P2 hit, P3 hit in the sense that no point reaches T everywhere (bank even beats T on D and still: T was tuned on 12 seeds with one filter structure).
 * Partial, honestly stated: the multi-model bank is a real improvement on fast-changing motion (chirp -1.48 deg, 37 %) and on still (RMS and actuator activity both lower), but costs accuracy on clean sinusoids (+0.37). It is a trade-off, not a "no trade-off" result.
 * Running tally of M15 barriers: actuator compensation (killed 1c), gain calibration (killed 3a), learned/out-of-family predictor (killed 4b), family-robust bank (killed 5). The one large number is the 4a oracle: knowing the target's true state would halve the error. Next: decompose that oracle (latency vs frame rate vs noise) to name the physical limit (gate 6, informational).
+
+## Gate 6 result (informational; test seeds 1200000-1200199; code rl/m15_gate6.py; raw results/M15/gate6_test.txt; prereg committed before)
+Paired RMS change vs base camera (retuned per variant), random / sine0.25 / C:
+* noise0 (no centroid noise, no drops): -0.23 / -0.30 / -0.11
+* lat0 (no hidden+proc+display latency): **-0.54 / -0.44 / -1.36**
+* fps 50 (same latency): +0.86 / +2.08 / -0.59 -- NOT interpretable: the alpha-beta-gamma gains are per-frame and the grid does not scale them for dt = 20 ms, so the filter is mis-designed for 50 fps (flawed variant, disclosed; no frame-rate conclusion).
+* all three: -0.65 / -0.33 / -1.91 (V_all 0.68 on random vs the 4a state oracle 0.61: within 0.07).
+* Reading: camera LATENCY is the dominant physical limit (about 2x the noise effect on smooth paths, 10x on stop-go). Predictions: latency largest hit; noise <= 10 % of the gap MISS (noise 0.23 of 0.68 = 34 % on random); V_all within 0.15 of T0 hit; frame rate untested.
+* Implication: nothing in the controller can remove the latency; only prediction (which the four failed gates tried) or hardware. The measured chain on the rig is hidden ~65 ms + processing ~50-70 ms + screen ~60 ms (M8).
