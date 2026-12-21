@@ -40,3 +40,9 @@ G3 sensitivity: lowest speed whose L differs from the speed-0 frames (Mann-Whitn
 G4 causal: L vs exposure register R^2 >= 0.9 on the manual blocks.
 GO = G0..G4 all pass. NO-GO = G1 or G4 fails (no physical signal). Otherwise MARGINAL: report which gate and what a network could still add (e.g. direction, latency).
 Not a gate but reported: blur vs differencing RMSE, direction accuracy, T_eff in ms.
+
+## Amendment 1 (before the first real run; smoke test `results/M14/gate1/smoke1` only used to check visibility)
+* Measured transport: UART console of the board at 4 Mbaud, text-hex packets, 3.7 fps (frame period 270 ms, bandwidth limited, NOT the sensor rate). Not JPEG, not resized: raw 160x120 RGB565, checksummed.
+* Camera is not centred on the screen: bearing 0 appears at image x~35. Sweep is therefore centred at bearing -12 deg with half-width 14 deg (dot stays inside the image). Speeds are bearing speeds, unaffected by the offset.
+* Block length 16 s (not 12 s) because of the lower frame rate. Auto exposure was observed pinned at exp20=12544 (784 lines, VTS 783) in the smoke test: P2 will be judged on the measured slope, not the register.
+* Manual-exposure blocks need a reflash per level (CAM_MANUAL_EXP), so they are recorded as separate sessions (tags man_*), at 60 deg/s, repeats A and B.

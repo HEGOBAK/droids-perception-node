@@ -8,7 +8,9 @@ if(CAM_STREAM)
 idf_component_register(SRCS "exercises/servo_test/cam_stream_main.c" "exercises/m4/vision.c"
                        PRIV_REQUIRES esp_driver_gpio esp_timer vfs
                        INCLUDE_DIRS "")
-idf_component_optional_requires(PRIVATE esp_driver_usb_serial_jtag)
+if(CAM_MANUAL_EXP)
+target_compile_definitions(${COMPONENT_LIB} PRIVATE CAM_MANUAL_EXP=${CAM_MANUAL_EXP})
+endif()
 elseif(CAM_SWEEP)
 idf_component_register(SRCS "exercises/servo_test/cam_sweep_main.c" "exercises/m4/vision.c" "exercises/m3/servo.c"
                               "exercises/m2/i2c_bus.c" "exercises/m2/imu.c" "exercises/m2/imu_calibration.c"
