@@ -2,7 +2,7 @@
 Truth (rig.path) is used only (i) to generate labels offline and (ii) by sim.Rig to evaluate. No controller below reads it."""
 import json, math, os
 import numpy as np
-from sim import DT, LIMIT, E_TO_DEG, limit, is_fresh
+from sim import DT, LIMIT, E_TO_DEG, limit, is_fresh, pred_active
 import m15_gate1b as g
 from baselines import PIPred, SIGN, rms
 
@@ -132,13 +132,14 @@ class PredCtl(PIPred):
         now, (capture_s, valid, e), pan = s["now"], s["frame"], s["pan_meas"]
         self.history = [h for h in self.history if now - h[0] < 0.6] + [(now, pan)]
         if capture_s >= 0 and capture_s != self.last_capture and valid:
+            self.last_valid_arrival = now
             t_exp = capture_s - self.L0
             w = self.pan_at(t_exp) - math.degrees(math.atan(e * math.tan(math.radians(E_TO_DEG))))
             if self.samples and t_exp - self.samples[-1][0] > 0.5: self.samples = []
             self.samples.append((t_exp, w)); self.samples = self.samples[-16:]; self.have = True; self.pr.update(t_exp, w, self.samples)
         self.last_capture = capture_s
         self.wp = None
-        if is_fresh(s) and self.have:
+        if pred_active(self, s):
             self.last_target = now
             w_pred = self.pr.predict_at(now, self.lead, self.samples, imu_extra(self, now, pan, self.samples[-1][1])) if isinstance(self.pr, Learned) else self.pr.predict(now + self.lead, self.samples)
             self.wp = w_pred; e_pred = -(w_pred - pan) / E_TO_DEG; e_deg = abs(w_pred - pan)

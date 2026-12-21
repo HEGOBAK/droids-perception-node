@@ -251,6 +251,16 @@ def is_fresh(s):
     return capture_s >= 0 and valid and s["now"] - capture_s < 0.2
 
 
+GATE = {"pred": "old"}   # AUDIT F1: "old" = PRED needs frame age < 0.2 s (legacy sim); "fw" = as control.c:237 (PRED runs while a valid frame arrived < 0.5 s ago)
+
+
+def pred_active(c, s):
+    """Whether a PIPred-type controller c should act this tick."""
+    if GATE["pred"] == "old":
+        return is_fresh(s) and c.have
+    return c.have and s["now"] - c.last_valid_arrival < 0.5
+
+
 class ResidualEnv(gym.Env):
     """The RL task. Every tick:  theta = limit(base controller + residual),
     residual = res_max * clip(action, -1, 1).

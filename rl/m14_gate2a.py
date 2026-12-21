@@ -7,7 +7,7 @@ import json, math, os, sys
 from multiprocessing import Pool
 import numpy as np
 import sim
-from sim import DT, E_TO_DEG, Rig, build_rig, limit, is_fresh, sample_params, make_path
+from sim import DT, E_TO_DEG, Rig, build_rig, limit, is_fresh, sample_params, make_path, pred_active
 from baselines import PIPred, TUNED, rms
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -68,6 +68,7 @@ class VPred(PIPred):
         now, (capture_s, valid, e), pan = s["now"], s["frame"], s["pan_meas"]
         self.history = [h for h in self.history if now - h[0] < 0.6] + [(now, pan)]
         if capture_s >= 0 and capture_s != self.last_capture and valid:
+            self.last_valid_arrival = now
             t_exp = capture_s - self.L0
             w = self.pan_at(t_exp) - math.degrees(math.atan(e * math.tan(math.radians(E_TO_DEG))))
             first = (not self.have) or (t_exp - self.tw > 0.5)
@@ -93,7 +94,7 @@ class VPred(PIPred):
                 self.v += k * ((v_rel + pr) - self.v)
             self.tw = t_exp
         self.last_capture = capture_s
-        if is_fresh(s) and self.have:                                    # unchanged tail of PIPred.track
+        if pred_active(self, s):                                    # unchanged tail of PIPred.track
             self.last_target = now
             w_pred = self.predict(now + self.lead)
             e_pred = -(w_pred - pan) / E_TO_DEG

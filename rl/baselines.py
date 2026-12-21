@@ -25,7 +25,7 @@ import sys
 import time
 
 import numpy as np
-from sim import DT, LIMIT, E_TO_DEG, PATHS, build_rig, limit, is_fresh
+from sim import DT, LIMIT, E_TO_DEG, PATHS, build_rig, limit, is_fresh, pred_active
 
 KP, KI, SIGN = 8.0, 120.0, -1.0       # M10: the rig PI (firmware m9/control.c KP_DEFAULT 8, KI 120); 15/120 limit-cycled on a still dot
 LOST_S = 2.0                       # reset the integral after this long without a target
@@ -81,6 +81,7 @@ class PIPred(PI):
         self.history = []            # (time, pan) of the last 0.6 s: a ring buffer of 30 entries on the ESP32
         self.last_capture = -1.0
         self.have = False            # do we have an estimate yet?
+        self.last_valid_arrival = -1e9
         self.w = self.v = self.acc = 0.0     # target bearing (deg), speed (deg/s), acceleration (deg/s^2)
         self.tw = 0.0                # the time the estimate belongs to
         self.direction, self.prev_cmd = 0.0, 0.0
@@ -104,7 +105,8 @@ class PIPred(PI):
     def track(self, s):
         now, (capture_s, valid, e), pan = s["now"], s["frame"], s["pan_meas"]
         self.history = [h for h in self.history if now - h[0] < 0.6] + [(now, pan)]
-        if capture_s >= 0 and capture_s != self.last_capture and valid:      # a new valid frame
+        if capture_s >= 0 and capture_s != self.last_capture and valid:
+            self.last_valid_arrival = now      # a new valid frame
             t_exp = capture_s - self.L0                                       # estimated exposure time
             w = self.pan_at(t_exp) - math.degrees(math.atan(e * math.tan(math.radians(E_TO_DEG))))
             if not self.have or t_exp - self.tw > 0.5:                        # first frame (or after a gap)
@@ -118,7 +120,7 @@ class PIPred(PI):
                 self.acc += 2 * self.gamma * miss / (dt * dt)
             self.tw = t_exp
         self.last_capture = capture_s
-        if is_fresh(s) and self.have:
+        if pred_active(self, s):
             self.last_target = now
             w_pred = self.predict(now + self.lead)
             e_pred = -(w_pred - pan) / E_TO_DEG                               # predicted error in e units
