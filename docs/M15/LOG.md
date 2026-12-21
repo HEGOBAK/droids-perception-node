@@ -128,3 +128,14 @@ Plain RMS (registered): rand1 med 2.52 / 2.27 / 2.70; rand2 1.42 / 1.83 / 2.84.
 
 ## Smoothness report (on Chu's question, from recorded data; results/M15/smoothness_report.txt; summary section added)
 No proper classic front exists (registered sweep ran but on a poor base filter; said plainly in SUMMARY). Findings: no learned predictor beats the classic on error+smoothness; the classic filter bank S_BANK beats the single pooled classic filter on error, command activity and turntable jerk together on B and still (CIs below 0), on error+jerk on C, trades off elsewhere. Not registered as a claim; lead for a future gate (register the claim, build a real front in the rig's operating region, measure rig IMU jerk).
+
+## Gate 7 (proper smoothness test): precondition rig check FAILED, sim front not run (coordinator decision 17:58Z; prereg committed before; code rl/m15_rig_jerk.py, m15_rig_jerk2.py; raw results/M15/rig_jerk_check.txt, rig_jerk_check_pan_meas.txt)
+Rig vs sim smoothness on the exact rig random paths (turntable jerk S3 = RMS pan second difference on a 20 ms grid; command activity S1 = mean |d cmd|):
+| controller | rig S3 | sim S3 (true pan) | sim S3 (pan_meas = IMU log) | rig S1 | sim S1 |
+|---|---|---|---|---|---|
+| PRED (rig_lat LAT0, 4 trials) | 0.58-0.68 | 0.92-0.94 | 0.93-0.95 | 0.42-0.51 | 0.56-0.59 |
+| PRED (M10 night, 3 trials) | 0.45-0.56 | same | same | 0.36-0.41 | same |
+| PI 8/120 (M10 night) | 0.26-0.28 | 0.11-0.16 | 0.17-0.20 | 0.12 | 0.12-0.17 |
+* Ordering PRED rougher than PI holds in both, but magnitudes disagree by more than the 30 % the prereg requires (sim PRED S3 60-110 % too high, sim PI S3 ~30-50 % too low, sim PRED command activity 20-60 % too high). **Registered consequence: the sim cannot be used as the front axis; no gate-7 sim front or candidate comparison is run or reported as evidence.** The sim's smoothness is not validated, so the gate-5 smoothness lead (bank) also stays unvalidated.
+* The first-pass finding in SUMMARY (bank smoother on 3/7 families) therefore carries this extra caveat: smoothness numbers in the sim are off from the rig by up to ~2x for PRED-type controllers.
+* Options (need a decision, none started): (A) recalibrate the sim's smoothness (why is sim PRED rougher: limit cycling with gain 1.26/play 0.85? fit against rig jerk), then run gate 7; cost: another calibration gate, ~1-2 h; (B) skip the sim and test on the rig: port the filter bank (C firmware) and measure rig IMU jerk vs shipped PRED on RR/S12/still with pre-registered rules; cost: firmware port + rig time; (C) park smoothness and do the end-to-end latency milestone first.

@@ -1,0 +1,6 @@
+SIM(pan_meas = what the IMU log shows) plant G PRED path seed 101: S3 0.949 S1 0.592
+SIM(pan_meas = what the IMU log shows) plant G PRED path seed 102: S3 0.929 S1 0.566
+SIM(pan_meas = what the IMU log shows) plant G PRED path seed 1: S3 0.925 S1 0.557
+SIM(pan_meas = what the IMU log shows) plant G PI path seed 101: S3 0.201 S1 0.165
+SIM(pan_meas = what the IMU log shows) plant G PI path seed 102: S3 0.182 S1 0.141
+SIM(pan_meas = what the IMU log shows) plant G PI path seed 1: S3 0.166 S1 0.117
