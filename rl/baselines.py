@@ -85,6 +85,7 @@ class PIPred(PI):
         self.tw = 0.0                # the time the estimate belongs to
         self.direction, self.prev_cmd = 0.0, 0.0
         self.hold = False
+        self.misses = []             # (frame interval, innovation) for diagnostics
 
     def pan_at(self, t):
         """IMU pan at time t (straight-line interpolation in the history)."""
@@ -111,6 +112,7 @@ class PIPred(PI):
             else:
                 dt = t_exp - self.tw
                 miss = w - self.predict(t_exp)                                # measurement - prediction
+                self.misses.append((t_exp - self.tw, miss))
                 self.w = self.predict(t_exp) + self.alpha * miss
                 self.v += self.acc * dt + self.beta * miss / dt
                 self.acc += 2 * self.gamma * miss / (dt * dt)
