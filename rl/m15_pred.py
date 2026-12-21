@@ -172,3 +172,20 @@ def run(kind, seed, cfg, mk, collect=None):
         pn = np.array(pans[50:]); dp = np.diff(pn); mp = dp[np.abs(dp) > 0.01]; jk = np.diff(pn, 2)
         collect["sm"] = (float(np.mean(np.abs(d))), float(np.sum(np.diff(np.sign(mv)) != 0)) / 19.0, float(np.sqrt(np.mean(jk ** 2))), float(np.sum(np.diff(np.sign(mp)) != 0)) / 19.0)   # mean |d cmd| per tick (deg), reversals per second
     return rms(np.abs(np.array(errs[50:])))
+
+
+MEMBERS = [(0.7, 0.3, 0.0), (0.7, 0.5, 0.1), (0.8, 0.8, 0.3), (0.9, 1.2, 0.6)]
+
+
+class Bank:
+    """Gate 5: bank of fixed alpha-beta-gamma filters, mixed by softmax(-lam * EMA of squared one-step innovation). Uses only frame data."""
+    def __init__(self, lam=1.0, r=0.2, **_): self.lam, self.r = lam, r; self.reset()
+    def reset(self): self.f = [ABG(*m) for m in MEMBERS]; self.ema = np.zeros(len(MEMBERS)); self.n = 0
+    def update(self, t, w, samples):
+        if self.n > 0 and all(f.have and t - f.tw <= 0.5 for f in self.f):
+            miss = np.array([w - f.predict(t, samples) for f in self.f]); self.ema = (1 - self.r) * self.ema + self.r * miss ** 2 if self.n > 1 else miss ** 2
+        for f in self.f: f.update(t, w, samples)
+        self.n += 1
+    def predict(self, t, samples):
+        z = -self.lam * self.ema; z -= z.max(); wt = np.exp(z); wt /= wt.sum()
+        return float(sum(w_ * f.predict(t, samples) for w_, f in zip(wt, self.f)))
