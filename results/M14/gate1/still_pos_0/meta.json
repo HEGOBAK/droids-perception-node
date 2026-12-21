@@ -1,0 +1,50 @@
+{
+ "args": {
+  "distance_mm": 250.0,
+  "tag": "still_pos_0",
+  "port": "/dev/cu.usbmodem5B414838131",
+  "baud": 4000000,
+  "speeds": [
+   0.0
+  ],
+  "repeats": 1,
+  "block_s": 10.0,
+  "center": 0.0,
+  "span": 0.0,
+  "dot_level": 0.5,
+  "seed": 14,
+  "max_retries": 2,
+  "no_reset": false
+ },
+ "blocks": [
+  {
+   "idx": 0,
+   "speed": 0.0,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797868449.527701,
+   "t_end": 1797868459.528214,
+   "frames": 38,
+   "valid_frac": 1.0
+  }
+ ],
+ "n_frames": 49,
+ "bad_packets": 0,
+ "git": "e64c367",
+ "screen": [
+  1470,
+  956
+ ],
+ "px_per_mm": 5.208333333333333,
+ "dot_y": 707,
+ "radius_px": 78,
+ "flip_cols": [
+  "t_flip",
+  "t_draw",
+  "block",
+  "bearing_deg",
+  "vel_deg_s",
+  "x_px"
+ ],
+ "label_source": "Mac schedule (theta(t) triangle wave); labels only, never used as run-time input"
+}
