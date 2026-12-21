@@ -47,6 +47,7 @@ DEFAULTS = {
     "hidden_jitter": (0.0, 0.04), # s     ... plus a random 0..hidden_jitter per frame (fb_count 1, GRAB_WHEN_EMPTY)
     "drop": (0.0, 0.03),          # -     probability that a frame has no valid target
     "noise_e": (0.0005, 0.006),   # e     centroid noise (M5 still target: most frames give the same e)
+    "noise_v": (0.0005, 0.0015),  # e per deg/s  M11b: centroid noise grows with target speed (rig replay: innovation sd 0.78 deg on sine12 vs 0.41 in the sim; fitted 0.001)
     "hfov": (21.0, 24.0),         # deg   half field of view
     "boresight": (-1.0, 1.0),     # deg   camera axis vs IMU zero
     "gyro_bias": (-0.1, 0.1),     # deg/s gyro bias left after the boot calibration
@@ -199,7 +200,12 @@ class Rig:
     def expose(self):
         p = self.p
         rel = self.path(max(self.t - p.get("disp", 0.0), 0.0)) - self.pan - p["boresight"]                    # target angle seen by the camera
-        u, n, j = self.rng.random(), self.rng.normal(0, p["noise_e"]), self.rng.random()   # always draw all (paired runs)
+        u, n, j = self.rng.random(), self.rng.normal(0, 1.0), self.rng.random()   # always draw all (paired runs)
+        if p.get("noise_v", 0.0) > 0.0:                                    # M11b: speed-dependent centroid noise (motion blur / rolling shutter): sd = noise_e + noise_v * |bearing rate|
+            tt = max(self.t - p.get("disp", 0.0), 0.0); vel = abs(self.path(tt + 0.01) - self.path(max(tt - 0.01, 0.0))) / 0.02
+            n *= p["noise_e"] + p["noise_v"] * vel
+        else:
+            n *= p["noise_e"]
         valid = abs(rel) < 0.97 * p["hfov"] and u > p["drop"]
         e = -math.tan(math.radians(rel)) / math.tan(math.radians(p["hfov"])) + n if valid else 0.0
         capture_s = self.t + p["hidden"] + j * p["hidden_jitter"]           # the time stamp the firmware writes
