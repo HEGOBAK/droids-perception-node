@@ -73,6 +73,7 @@ static const int JITTER_TICKS = 50;
 // M11b: residual on top of PI+PRED. Must equal the training config (rl/runs/l4q/config.json: rate_max 0.5, still_gate 1.0, hist 4)
 static const float RL_RATE_MAX_DEG = 0.5f;       // max change of the applied residual per tick
 static const float RL_STILL_GATE = 1.0f;         // residual x clip((|v| - g) / 2g, 0, 1): 0 below 1 deg/s estimated target speed, full above 3
+static const float RL_GUARD_START_DEG = 17.0f, RL_GUARD_END_DEG = 19.0f;   // M11b: outward residual fade (rl/sim.py guard: clip((19-|pan|)/2, 0, 1))
 #define RL_HIST 4
 _Static_assert(POLICY_N_OBS == 11 + 4 * RL_HIST, "policy_weights.h does not match RL_HIST");
 static const int JITTER_WINDOWS = 4;
@@ -260,6 +261,10 @@ void control_task(void *argument)   // priority 6
                 float gate = (fabsf(feat[1]) - RL_STILL_GATE) / (2.0f * RL_STILL_GATE);
                 gate = gate < 0.0f ? 0.0f : (gate > 1.0f ? 1.0f : gate);
                 want = residual_raw * gate;                                      // sim.py ResidualEnv.step: gate, then rate limit
+                if (want * pan > 0.0f) {                                         // M11b guard (sim.py guard): a residual that pushes OUTWARD fades to 0 between |pan| 17 and 19 deg
+                    float gd = (RL_GUARD_END_DEG - fabsf(pan)) / (RL_GUARD_END_DEG - RL_GUARD_START_DEG);
+                    want *= gd < 0.0f ? 0.0f : (gd > 1.0f ? 1.0f : gd);
+                }
             } else rl_fallback = true;
             float lo = res_prev - RL_RATE_MAX_DEG, hi = res_prev + RL_RATE_MAX_DEG;
             residual_applied = want < lo ? lo : (want > hi ? hi : want);
@@ -267,7 +272,10 @@ void control_task(void *argument)   // priority 6
             hist[RL_HIST - 1][0] = pan; hist[RL_HIST - 1][1] = last_theta; hist[RL_HIST - 1][2] = res_prev; hist[RL_HIST - 1][3] = feat[0];
             res_prev = residual_applied;
         } else {
-            res_prev = 0.0f;
+            // M11b: leaving MODE RL (or centring/test): fade the residual out at the same rate limit instead of dropping it in one tick (bumpless;
+            // the M11a residual of up to +-20 deg vanishing at a MODE switch kicked pan to 21 deg in 9 of 12 RL->PID and 9 of 11 RL->PRED trials)
+            residual_applied = res_prev < -RL_RATE_MAX_DEG ? res_prev + RL_RATE_MAX_DEG : (res_prev > RL_RATE_MAX_DEG ? res_prev - RL_RATE_MAX_DEG : 0.0f);
+            res_prev = residual_applied;
             for (int k = 0; k < RL_HIST; k++) for (int j = 0; j < 4; j++) hist[k][j] = 0.0f;
         }
         bool pred_active = !test_active && !centring && (mode == 2 || mode == 1) && pp.have && pan_ok && pan_fresh;
