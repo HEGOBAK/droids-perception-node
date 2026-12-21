@@ -1,1 +1,1 @@
-{"base": "pipred", "res_max": 3.0, "extra": true, "pred": "pred_params.json", "hist": 4, "res_penalty": 0.05, "still_gate": 1.0, "rate_max": 0.5, "rate_penalty": 1.0, "wide": true}
+{"base": "pipred", "res_max": 3.0, "extra": true, "pred": "pred_params.json", "hist": 4, "res_penalty": 0.3, "guard": true, "err_gate": [1.5, 3.0], "rate_max": 0.5, "rate_penalty": 1.0, "wide": true}

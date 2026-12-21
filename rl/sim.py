@@ -143,6 +143,7 @@ def make_path(kind, rng):
     return lambda t: 20 / peak * sum(a * math.sin(2 * math.pi * f * t + p) for a, f, p in zip(amps, fs, phases))
 
 
+PE_ALPHA = 0.064               # M11b gated assist: EMA of |pred_err| per 20 ms tick = time constant 0.3 s (a single noisy frame can not open the gate)
 _RIG_LIB = None
 
 
@@ -300,7 +301,7 @@ class ResidualEnv(gym.Env):
         self.theta, self.residual, self.k = 0.0, 0.0, 0
         self.e_prev, self.e_now, self.last_capture = 0.0, 0.0, -1.0
         self.h = [[0.0] * 4 for _ in range(self.hist)]
-        self.s_speed = 0.0; self.s_pe = 0.0
+        self.s_speed = 0.0; self.s_pe = 0.0; self.pe_f = 0.0
         return self.observe(self.rig.read()), {}
 
     def observe(self, s):
@@ -315,7 +316,7 @@ class ResidualEnv(gym.Env):
         if self.extra:
             self.predictor.track(s)                          # update its estimate with this tick's data
             obs += self.predictor.features(s["now"], s["pan_meas"])
-            self.s_speed = obs[9]; self.s_pe = obs[8]
+            self.s_speed = obs[9]; self.s_pe = obs[8]; self.pe_f += PE_ALPHA * (abs(obs[8]) - self.pe_f)   # persistent error: 0.3 s EMA of |pred_err|
         if self.hist:
             for row in self.h:
                 obs += row
@@ -328,7 +329,7 @@ class ResidualEnv(gym.Env):
             residual *= float(np.clip((abs(self.s_speed) - self.still_gate) / (2.0 * self.still_gate), 0.0, 1.0))   # 0 below g deg/s, full at 3g
         if self.err_gate:
             lo, hi = self.err_gate
-            residual *= float(np.clip((abs(self.s_pe) - lo) / (hi - lo), 0.0, 1.0))
+            residual *= float(np.clip((self.pe_f - lo) / (hi - lo), 0.0, 1.0))
         if self.guard and residual * self.s["pan_meas"] > 0:
             residual *= float(np.clip((19.0 - abs(self.s["pan_meas"])) / 2.0, 0.0, 1.0))
         if self.rate_max is not None:
