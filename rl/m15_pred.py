@@ -155,11 +155,14 @@ def run(kind, seed, cfg, mk, collect=None):
     """One closed-loop 20 s episode. cfg: PIPred kwargs + cal; mk(cfg) -> predictor. Returns RMS error (deg)."""
     cfg = dict(cfg); cal = cfg.pop("cal", 1.0); rig = make_rig(kind, seed); pr = mk(cfg)
     kw = {k: cfg[k] for k in ("kp", "ki", "L0", "lead", "ff", "bl") if k in cfg}
-    c = PredCtl(pr, **kw); c.reset(); theta, errs = 0.0, []
+    c = PredCtl(pr, **kw); c.reset(); theta, errs, ths = 0.0, [], []
     for k in range(1000):
-        s = rig.read(); theta = limit(c.track(s), theta); rig.step(theta / cal); errs.append(rig.err())
+        s = rig.read(); theta = limit(c.track(s), theta); rig.step(theta / cal); errs.append(rig.err()); ths.append(theta)
         if collect is not None and "pe" in collect and c.wp is not None and k > 60: collect["pe"].append(c.wp - rig.path(s["now"] + c.lead))
         if collect is not None and "X" in collect and k % 5 == 0 and len(c.samples) >= 3 and k > 60:
             lead = collect["rng"].uniform(0.0, 0.15); now = s["now"]
             collect["X"].append(feats(c.samples, now, lead)); collect["y"].append(rig.path(now + lead) - c.samples[-1][1])   # label = truth (offline only)
+    if collect is not None and "sm" in collect:                      # smoothness of the servo command (gate 4b, registered before the test run)
+        d = np.diff(np.array(ths[50:])); mv = d[np.abs(d) > 0.05]
+        collect["sm"] = (float(np.mean(np.abs(d))), float(np.sum(np.diff(np.sign(mv)) != 0)) / 19.0)   # mean |d cmd| per tick (deg), reversals per second
     return rms(np.abs(np.array(errs[50:])))
