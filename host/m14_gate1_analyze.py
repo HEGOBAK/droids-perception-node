@@ -100,6 +100,7 @@ def blob_feats(payload, w=160, h=120):
 
 STAMP = 'fend'
 TAU_SHIFT = 0.0
+LAST_ROWS = []
 
 
 def load(d):
@@ -200,6 +201,8 @@ def analyze(d, base, frozen=None):
     else:
         T = frozen["T_eff_s"]
     G = [r_ for r_ in rows if r_["leg"]]
+    global LAST_ROWS
+    LAST_ROWS = G
     v = np.array([r_["v"] for r_ in G]); Lx = np.array([r_["Lx"] for r_ in G]); Ly = np.array([r_["Ly"] for r_ in G])
     rho_x, rho_y = spearman(v, Lx), spearman(v, Ly)
     vpx_all = v * px_per_deg
