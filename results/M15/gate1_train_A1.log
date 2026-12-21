@@ -1,0 +1,13 @@
+A1 start 2.7879480742967786
+sweep0 kp=5 -> 2.6838
+sweep0 kp=8 -> 2.5692
+sweep0 ki=5 -> 2.5550
+sweep0 L0=-0.01 -> 2.3741
+sweep0 alpha=0.5 -> 2.3606
+sweep0 beta=0.5 -> 2.2944
+sweep0 lead=0.05 -> 2.0475
+sweep0 lead=0.1 -> 1.9928
+sweep0 bl=1 -> 1.9726
+sweep1 kp=12 -> 1.9434
+sweep1 bl=0 -> 1.9380
+saved {'kp': 12, 'ki': 5, 'L0': -0.01, 'alpha': 0.5, 'beta': 0.5, 'gamma': 0.1, 'lead': 0.1, 'ff': 0.75, 'bl': 0} 1.937957750755531

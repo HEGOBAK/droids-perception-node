@@ -1,0 +1,15 @@
+start 2.752455531233349
+sweep0 kp=5 -> 2.6655
+sweep0 kp=8 -> 2.5466
+sweep0 ki=5 -> 2.5421
+sweep0 ki=20 -> 2.5335
+sweep0 ki=40 -> 2.4742
+sweep0 ki=80 -> 2.3145
+sweep0 L0=-0.01 -> 2.1087
+sweep0 alpha=0.5 -> 2.0491
+sweep0 beta=0.5 -> 1.9330
+sweep0 lead=0.05 -> 1.6575
+sweep0 lead=0.1 -> 1.5529
+sweep1 kp=2 -> 1.4823
+sweep1 kp=3.5 -> 1.4815
+saved {'kp': 3.5, 'ki': 80, 'L0': -0.01, 'alpha': 0.5, 'beta': 0.5, 'gamma': 0.1, 'lead': 0.1, 'ff': 0.75} 1.4815190774278253
