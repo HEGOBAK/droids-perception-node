@@ -2,8 +2,8 @@
 #include <stdbool.h>
 #include "../m8/test_seq.h"
 
-// M11: + OBS ON / OBS OFF (value 1 / 0). M10: + KP <1..60>, KI <10..200> (plain-PI gains, runtime) + DB <deg> (error deadband, 0..3, runtime). M9 = M8 commands + BORE <deg> (boresight, -5..5, runtime). M8 = M7 commands + TEST ... + PING n. PING never enters the queue (answered in the reader task).
-typedef enum { CMD_MODE, CMD_ZERO, CMD_TRIM, CMD_TEST, CMD_TEST_OFF, CMD_BORE, CMD_DB, CMD_KP, CMD_KI, CMD_OBS } cmd_type_t;
+// M12: + ADAPT ON / ADAPT OFF. M11: + OBS ON / OBS OFF (value 1 / 0). M10: + KP <1..60>, KI <10..200> (plain-PI gains, runtime) + DB <deg> (error deadband, 0..3, runtime). M9 = M8 commands + BORE <deg> (boresight, -5..5, runtime). M8 = M7 commands + TEST ... + PING n. PING never enters the queue (answered in the reader task).
+typedef enum { CMD_MODE, CMD_ZERO, CMD_TRIM, CMD_TEST, CMD_TEST_OFF, CMD_BORE, CMD_DB, CMD_KP, CMD_KI, CMD_OBS, CMD_ADAPT } cmd_type_t;
 typedef struct {
     cmd_type_t type;
     int value;              // MODE: 0 PID, 1 RL, 2 PRED. TRIM: microseconds. TEST: test_kind_t

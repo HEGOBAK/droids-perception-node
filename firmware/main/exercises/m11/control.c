@@ -73,6 +73,9 @@ static const int JITTER_TICKS = 50;
 // M11b: residual on top of PI+PRED. Must equal the training config (rl/runs/l4q/config.json: rate_max 0.5, still_gate 1.0, hist 4)
 static const float RL_RATE_MAX_DEG = 0.5f;       // max change of the applied residual per tick
 static const float RL_STILL_GATE = 0.0f;         // speed gate: 0 = off (M11b gated assist uses the error gate below; l4q/d1 used 1.0)
+static const float RL_PE_ALPHA = 0.064f;
+static const int ADAPT_WIN_TICKS = 200;            // M12 A/B window = 4 s
+static const float ADAPT_Z_REVERT = 2.0f, ADAPT_Z_UP = -1.0f;
 static const float RL_ERR_GATE_LO = 1.5f, RL_ERR_GATE_HI = 3.0f;   // residual x clip((|pred err| - 1.5) / 1.5, 0, 1): must equal rl/runs/g*/config.json err_gate
 static const float RL_GUARD_START_DEG = 17.0f, RL_GUARD_END_DEG = 19.0f;   // M11b: outward residual fade (rl/sim.py guard: clip((19-|pan|)/2, 0, 1))
 #define RL_HIST 4
@@ -126,7 +129,14 @@ void control_task(void *argument)   // priority 6
     // M11 state
     float e_now_f = 0, e_prev_f = 0;           // e of the latest frame / the frame before (0 for an invalid frame), like sim.py observe()
     bool obs_on = false;
-    float residual_raw = 0, res_prev = 0;
+    // M12 online trust gain: the residual is multiplied by alpha only in ON windows; ON and OFF windows (4 s) alternate at random; the mean predicted-error proxy |pe| of each window is compared
+    // (the proxy tracks the true RMS across the 48 M11b trials with r = 0.91). RL clearly worse -> alpha = 0 until MODE/ZERO (auto-revert); RL clearly better -> alpha grows.
+    bool adapt_on = false, adapt_win_on = true, adapt_latched = false;
+    float adapt_alpha = 1.0f, adapt_acc = 0.0f;
+    int adapt_tick = 0, adapt_n[2] = {0, 0};
+    float adapt_sum[2] = {0, 0}, adapt_sq[2] = {0, 0};
+    uint32_t adapt_rng = 12345u;
+    float residual_raw = 0, res_prev = 0, pe_f = 0;
     float hist[RL_HIST][4] = {{0}};              // oldest first: [pan, theta_prev, residual_prev, pred_err] of the last RL_HIST ticks
     int64_t pol_sum_us = 0, pol_max_us = 0, pol_n = 0;
     int jit_n = 0, jit_hot = 0;
@@ -154,12 +164,13 @@ void control_task(void *argument)   // priority 6
         command_t cmd;
         bool leave_test = false;
         while (commands_receive(&cmd)) {
-            if (cmd.type == CMD_MODE) { mode = (uint8_t)cmd.value; leave_test = true; stalled = false; stall_count = 0; }
+            if (cmd.type == CMD_MODE) { mode = (uint8_t)cmd.value; leave_test = true; stalled = false; stall_count = 0; adapt_alpha = 1.0f; adapt_latched = false; adapt_win_on = true; adapt_tick = 0; adapt_acc = 0; adapt_n[0] = adapt_n[1] = 0; adapt_sum[0] = adapt_sum[1] = adapt_sq[0] = adapt_sq[1] = 0; }
             else if (cmd.type == CMD_TRIM) trim_us = cmd.value;
             else if (cmd.type == CMD_ZERO) { zero_requested = true; stalled = false; stall_count = 0; base_est = 0; }
             else if (cmd.type == CMD_KP) { KP = cmd.arg; }
             else if (cmd.type == CMD_KI) { KI = cmd.arg; I = 0; }
             else if (cmd.type == CMD_OBS) { obs_on = cmd.value != 0; }
+            else if (cmd.type == CMD_ADAPT) { adapt_on = cmd.value != 0; adapt_alpha = 1.0f; adapt_latched = false; adapt_win_on = true; adapt_tick = 0; adapt_acc = 0; adapt_n[0] = adapt_n[1] = 0; adapt_sum[0] = adapt_sum[1] = adapt_sq[0] = adapt_sq[1] = 0; }
             else if (cmd.type == CMD_DB) { db_deg = cmd.arg; db_hold = db_hold_p = false; }
             else if (cmd.type == CMD_BORE) { boresight = cmd.arg; e_ref = tanf(boresight * DEG2RAD_F) / tanf(HFOV_DEG * DEG2RAD_F); }
             else if (cmd.type == CMD_TEST_OFF) { mode = MODE_PID; leave_test = true; }
@@ -245,6 +256,7 @@ void control_task(void *argument)   // priority 6
         if (rl_mode) {
             float feat[3] = {0.0f, 0.0f, 0.5f};
             if (pp.tw_us > 0) pipred_features(&pp, now_us, pan, feat);
+            pe_f += RL_PE_ALPHA * (fabsf(feat[0]) - pe_f);                      // persistent error, same EMA as rl/sim.py PE_ALPHA
             float age_s = have_obs ? (float)(now_us - latest.capture_us) * 1e-6f : 0.5f;
             if (age_s > 0.5f) age_s = 0.5f;
             bool pred_ok = pp.have && pan_ok && pan_fresh;                      // the base is the predictor path when it is running
@@ -262,10 +274,31 @@ void control_task(void *argument)   // priority 6
                 float gate = 1.0f;
                 if (RL_STILL_GATE > 0.0f) { gate = (fabsf(feat[1]) - RL_STILL_GATE) / (2.0f * RL_STILL_GATE); gate = gate < 0.0f ? 0.0f : (gate > 1.0f ? 1.0f : gate); }
                 if (RL_ERR_GATE_HI > RL_ERR_GATE_LO) {                           // M11b gated assist: RL acts only when the PI+PRED predicted error |feat[0]| is already large
-                    float ge = (fabsf(feat[0]) - RL_ERR_GATE_LO) / (RL_ERR_GATE_HI - RL_ERR_GATE_LO);
+                    float ge = (pe_f - RL_ERR_GATE_LO) / (RL_ERR_GATE_HI - RL_ERR_GATE_LO);
                     gate *= ge < 0.0f ? 0.0f : (ge > 1.0f ? 1.0f : ge);
                 }
-                want = residual_raw * gate;                                      // sim.py ResidualEnv.step: gate, then rate limit
+                want = residual_raw * gate;
+                if (adapt_on) {                                                  // M12 trust gain: alpha in ON windows, 0 in OFF windows
+                    adapt_acc += fabsf(feat[0]);
+                    if (++adapt_tick >= ADAPT_WIN_TICKS) {
+                        int w = adapt_win_on ? 1 : 0; float m = adapt_acc / (float)adapt_tick;
+                        adapt_n[w]++; adapt_sum[w] += m; adapt_sq[w] += m * m;
+                        adapt_tick = 0; adapt_acc = 0.0f;
+                        if (adapt_n[0] >= 3 && adapt_n[1] >= 3 && !adapt_latched) {
+                            float mean1 = adapt_sum[1] / adapt_n[1], mean0 = adapt_sum[0] / adapt_n[0];
+                            float v1 = adapt_sq[1] / adapt_n[1] - mean1 * mean1, v0 = adapt_sq[0] / adapt_n[0] - mean0 * mean0;
+                            float se = sqrtf((v1 > 0 ? v1 : 0) / adapt_n[1] + (v0 > 0 ? v0 : 0) / adapt_n[0] + 1e-6f);
+                            float z = (mean1 - mean0) / se;
+                            if (z > ADAPT_Z_REVERT) { adapt_latched = true; adapt_alpha = 0.0f; }
+                            else if (z < ADAPT_Z_UP) { adapt_alpha = adapt_alpha + 0.25f > 1.0f ? 1.0f : adapt_alpha + 0.25f; }
+                            link_send_textf("ADAPT,%.2f,%d,%d,%.3f,%.3f,%.2f,%d", (double)adapt_alpha, adapt_n[1], adapt_n[0], (double)mean1, (double)mean0, (double)z, (int)adapt_latched);
+                        }
+                        adapt_rng = adapt_rng * 1664525u + 1013904223u;
+                        adapt_win_on = (adapt_rng >> 16) & 1u;                    // next window: random A/B
+                    }
+                    want *= adapt_win_on ? adapt_alpha : 0.0f;
+                }
+                                      // sim.py ResidualEnv.step: gate, then rate limit
                 if (want * pan > 0.0f) {                                         // M11b guard (sim.py guard): a residual that pushes OUTWARD fades to 0 between |pan| 17 and 19 deg
                     float gd = (RL_GUARD_END_DEG - fabsf(pan)) / (RL_GUARD_END_DEG - RL_GUARD_START_DEG);
                     want *= gd < 0.0f ? 0.0f : (gd > 1.0f ? 1.0f : gd);
@@ -277,6 +310,7 @@ void control_task(void *argument)   // priority 6
             hist[RL_HIST - 1][0] = pan; hist[RL_HIST - 1][1] = last_theta; hist[RL_HIST - 1][2] = res_prev; hist[RL_HIST - 1][3] = feat[0];
             res_prev = residual_applied;
         } else {
+            pe_f = 0.0f;
             // M11b: leaving MODE RL (or centring/test): fade the residual out at the same rate limit instead of dropping it in one tick (bumpless;
             // the M11a residual of up to +-20 deg vanishing at a MODE switch kicked pan to 21 deg in 9 of 12 RL->PID and 9 of 11 RL->PRED trials)
             residual_applied = res_prev < -RL_RATE_MAX_DEG ? res_prev + RL_RATE_MAX_DEG : (res_prev > RL_RATE_MAX_DEG ? res_prev - RL_RATE_MAX_DEG : 0.0f);

@@ -35,6 +35,8 @@ bool commands_parse(const char *line, command_t *out)
     if (strcmp(line, "MODE PRED") == 0) { out->type = CMD_MODE; out->value = 2; return true; }
     if (strcmp(line, "OBS ON") == 0)    { out->type = CMD_OBS; out->value = 1; return true; }
     if (strcmp(line, "OBS OFF") == 0)   { out->type = CMD_OBS; out->value = 0; return true; }
+    if (strcmp(line, "ADAPT ON") == 0)  { out->type = CMD_ADAPT; out->value = 1; return true; }   // M12: online trust gain on the residual (A/B windows, auto-revert)
+    if (strcmp(line, "ADAPT OFF") == 0) { out->type = CMD_ADAPT; out->value = 0; return true; }
     if (strcmp(line, "ZERO") == 0)      { out->type = CMD_ZERO; return true; }
     if (strncmp(line, "TRIM ", 5) == 0) {
         char *end = NULL;
