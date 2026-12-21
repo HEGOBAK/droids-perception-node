@@ -1,0 +1,37 @@
+"""AUDIT R7 / rig gate 10: sim predictions written BEFORE any rig run. Same sim and arms as audit_r6_sim_pred.py (plant G, fw gate, rig_noise 0.2, 100 plant draws), new paths."""
+import os, sys, json, math
+os.environ["SIM_PRED_GATE"] = "fw"
+sys.path.insert(0, "../host")
+import numpy as np
+from multiprocessing import Pool
+import sim; sim.GATE["pred"] = "fw"; sim.TRAIN["rig_noise"] = (0.2, 0.2)
+import audit_r1 as a, m15_pred as m
+from audit_r1 import ramp
+from sim import limit
+from target_paths import RandomPath, HoldMovePath
+import audit_r6_sim_pred as r6
+def path_of(n):
+    if n == "still4": return lambda t: ramp(t / 2.0) * -5.0
+    if n == "sine30": return lambda t: ramp(t / 2.0) * 14 * math.sin(2 * math.pi * 0.3 * t)
+    if n == "sine07": return lambda t: ramp(t / 2.0) * 18 * math.sin(2 * math.pi * 0.07 * t)
+    if n == "tri20": return lambda t: ramp(t / 2.0) * 10 * (2 / math.pi) * math.asin(math.sin(2 * math.pi * 0.2 * t))
+    if n in ("hm1", "hm2"): hp = HoldMovePath(10.0, 501 if n == "hm1" else 502); return lambda t: float(hp.bearing(t))
+    rp = {"rand3": (15, 301, .5), "rand4": (15, 302, .5)}[n]
+    rp = RandomPath(rp[0], 40.0, rp[1], rp[2]); return lambda t: float(rp.bearing(t))
+def ep(x):
+    arm, name, seed = x; kind, cfg = r6.ARMS[arm]; cfg = dict(cfg); cal = cfg.pop("cal", 1.0)
+    pr = m.ABG(**cfg) if kind == "abg" else m.Learned(os.path.join(r6.OUT, "mlp.npz"))
+    kw = {k: cfg[k] for k in ("kp", "ki", "L0", "lead", "ff", "bl")}
+    rig = a.g.make("G", "random", seed); rig.path = path_of(name)
+    c = m.PredCtl(pr, **kw); c.reset(); th, er, ths, pans = 0.0, [], [], []
+    for _ in range(1500):
+        sd = rig.read(); th = limit(c.track(sd), th); rig.step(th / cal); er.append(rig.err()); ths.append(th); pans.append(sd['pan_meas'])
+    e = np.array(er[150:]); return float(np.sqrt(np.mean(e ** 2))), float(np.mean(np.abs(np.diff(ths[150:])))), float(np.sqrt(np.mean(np.diff(np.array(pans[150:]), 2) ** 2))), float(np.percentile(np.abs(e), 95))
+if __name__ == "__main__":
+    pool = Pool(8); res = {}
+    for name in ("still4", "sine30", "rand3", "rand4", "sine07", "tri20", "hm1", "hm2"):
+        for arm in r6.ARMS:
+            r = np.array(pool.map(ep, [(arm, name, 800000 + s) for s in range(100)]))
+            res[f"{name}|{arm}"] = dict(rms=float(np.median(r[:, 0])), rms_p10=float(np.percentile(r[:, 0], 10)), rms_p90=float(np.percentile(r[:, 0], 90)), act=float(np.median(r[:, 1])), jerk=float(np.median(r[:, 2])), p95=float(np.median(r[:, 3])))
+            print(name, arm, {k: round(v, 3) for k, v in res[f"{name}|{arm}"].items()}, flush=True)
+    json.dump(res, open("../results/AUDIT/r7_sim_prediction.json", "w"), indent=1)

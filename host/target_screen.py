@@ -34,7 +34,7 @@ BAR_COLOR = (230, 230, 230)
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("-D", "--distance-mm", type=float, help="servo shaft (pan axis) → screen glass, mm")
-    p.add_argument("--path", choices=["still", "sine", "step", "random"], default="still")
+    p.add_argument("--path", choices=["still", "sine", "step", "random", "triangle", "holdmove"], default="still")
     p.add_argument("--bearing", type=float, default=0.0, help="still bearing / centre of the other paths, deg (+ = left)")
     p.add_argument("--amp", type=float, default=15.0, help="sine/step/random amplitude, deg")
     p.add_argument("--freq", type=float, default=0.2, help="sine frequency, Hz")

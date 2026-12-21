@@ -108,6 +108,40 @@ class SinePath:
         return p["center"] + p["amp"] * np.sin(2 * math.pi * p["freq"] * np.asarray(t, dtype=float))
 
 
+class TrianglePath:
+    """center + amp * tri(2 pi f t), tri = (2/pi) * asin(sin(.)): constant |rate| = 4 amp f, rate flips instantly at the corners (gate 10, out-of-family)."""
+
+    def __init__(self, amp, freq, center=0.0):
+        self.params = {"path": "triangle", "amp": amp, "freq": freq, "center": center, "peak_rate": 4 * amp * freq}
+
+    def bearing(self, t):
+        p = self.params
+        return p["center"] + p["amp"] * (2 / math.pi) * np.arcsin(np.sin(2 * math.pi * p["freq"] * np.asarray(t, dtype=float)))
+
+
+class HoldMovePath:
+    """Gate 10, out-of-family: hold a level for U(hold) s, then smoothstep to the next level over `move` s; levels U(-amp, amp); seeded.
+    Peak rate of a move = 1.5 * |dlevel| / move."""
+    HORIZON_S = 600.0
+
+    def __init__(self, amp, seed, hold=(2.0, 4.0), move=1.5, center=0.0):
+        rng = np.random.default_rng(seed)
+        t, lv = 0.0, rng.uniform(-amp, amp); self.knots = []   # (t_start_move, t_end_move, from, to)
+        while t < self.HORIZON_S:
+            t += rng.uniform(*hold); new = rng.uniform(-amp, amp)
+            self.knots.append((t, t + move, lv, new)); t += move; lv = new
+        self.lv0 = float(self.knots[0][2]); self.center = center
+        self.params = {"path": "holdmove", "amp": amp, "seed": seed, "hold": list(hold), "move": move, "center": center}
+
+    def bearing(self, t):
+        t = np.asarray(t, dtype=float); out = np.full(t.shape, self.lv0)
+        for a, b, f, g in self.knots:
+            if a > t.max(): break
+            u = np.clip((t - a) / (b - a), 0.0, 1.0); m = t >= a
+            out = np.where(m, f + (g - f) * (u * u * (3 - 2 * u)), out)
+        return self.center + out
+
+
 class StepPath:
     """center + amp for `period` s, then center - amp for `period` s, and so on (starts at +amp).
     A step is a jump in ONE frame: good for measuring latency and step response.
@@ -216,6 +250,10 @@ def make_path(kind, limit_deg, bearing=0.0, amp=15.0, freq=0.2, period=2.0,
         warnings.append(warn)
     if kind == "sine":
         path = SinePath(amp, freq, bearing)
+    elif kind == "holdmove":
+        path = HoldMovePath(amp, 1 if seed is None else seed, center=bearing)
+    elif kind == "triangle":
+        path = TrianglePath(amp, freq, bearing)
     elif kind == "step":
         path = StepPath(amp, period, bearing, jitter, 1 if seed is None else seed)
     elif kind == "random":
@@ -224,6 +262,6 @@ def make_path(kind, limit_deg, bearing=0.0, amp=15.0, freq=0.2, period=2.0,
         path = RandomPath(amp, max_rate, seed, fmax, center=bearing)
     else:
         raise ValueError(f"unknown path {kind!r}")
-    if ramp > 0 and kind == "sine":
+    if ramp > 0 and kind in ("sine", "triangle"):
         path = RampPath(path, bearing, ramp)
     return ClampedPath(path, limit_deg), warnings
