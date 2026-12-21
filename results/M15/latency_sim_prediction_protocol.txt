@@ -1,0 +1,6 @@
+extra   0 ms path seed 101: sim PRED RMS 1.96 (sd across plant draws 0.94)
+extra   0 ms path seed 102: sim PRED RMS 1.80 (sd across plant draws 1.00)
+extra  60 ms path seed 101: sim PRED RMS 2.82 (sd across plant draws 2.14)
+extra  60 ms path seed 102: sim PRED RMS 2.61 (sd across plant draws 2.16)
+extra 120 ms path seed 101: sim PRED RMS 4.72 (sd across plant draws 1.25)
+extra 120 ms path seed 102: sim PRED RMS 4.52 (sd across plant draws 0.92)

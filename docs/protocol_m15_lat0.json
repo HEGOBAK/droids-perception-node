@@ -1,0 +1,40 @@
+{
+ "name": "M15 latency rig test: PRED with LAT extra camera delay; sim prediction in results/M15/latency_sim_prediction_protocol.txt committed BEFORE any run",
+ "master_seed": 20261230,
+ "controllers": [
+  "PRED"
+ ],
+ "metric": "rms",
+ "alpha": 0.05,
+ "duration_s": 30,
+ "discard_s": 3,
+ "rehome_s": 2,
+ "countdown_s": 1,
+ "pilot_blocks": 0,
+ "blocks": 1,
+ "paths": [
+  {
+   "name": "rand1",
+   "path": "random",
+   "amp": 15,
+   "max_rate": 40,
+   "seed": 101
+  },
+  {
+   "name": "rand2",
+   "path": "random",
+   "amp": 15,
+   "max_rate": 40,
+   "seed": 102
+  }
+ ],
+ "send": {
+  "PRED": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "LAT 0",
+   "ZERO"
+  ]
+ }
+}
