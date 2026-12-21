@@ -1,0 +1,17 @@
+poly best grid 1.4266955115854862 {'kp': 8, 'ki': 80, 'L0': -0.01, 'alpha': 0.7, 'beta': 0.5, 'gamma': 0.1, 'lead': 0.1, 'ff': 0.65, 'bl': 1, 'cal': 1.26, 'N': 8, 'order': 2, 'forget': 0.8}
+poly-ctl start 1.4267
+poly-ctl 0 kp 2 1.3732
+poly-ctl 0 ki 40 1.3663
+poly-ctl 0 ff 0.7 1.3595
+poly-ctl 1 lead 0.05 1.3538
+poly-ctl 1 ff 0.75 1.3343
+poly-ctl 1 ff 0.8 1.3246
+poly-ctl 1 ff 0.85 1.3211
+abg-retune start 1.5096
+abg-retune 0 alpha 0.85 1.4864
+abg-retune 0 gamma 0.0 1.3396
+abg-retune 0 kp 2 1.2981
+abg-retune 0 kp 3.5 1.2946
+abg-retune 1 beta 0.7 1.2718
+abg-retune 1 kp 2 1.2555
+C = abg

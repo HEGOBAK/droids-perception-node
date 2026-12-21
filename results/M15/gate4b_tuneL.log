@@ -1,0 +1,12 @@
+L-ridge start 1.439
+L-ridge 0 kp 2 1.3016
+L-ridge 0 lead 0 1.2996
+L-ridge 0 ff 0.7 1.296
+L-ridge 0 bl 0 1.2693
+L-ridge 1 kp 3.5 1.2648
+L-ridge 1 ff 0.75 1.2637
+L-mlp start 1.7613
+L-mlp 0 kp 2 1.6118
+L-mlp 0 ki 40 1.6031
+L-mlp 0 ff 0.7 1.5845
+L-mlp 0 ff 0.75 1.5797

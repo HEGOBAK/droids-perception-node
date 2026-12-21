@@ -1,0 +1,5 @@
+L-ridge_imu start 1.4189
+L-ridge_imu 0 kp 2 1.3116
+L-ridge_imu 0 ki 120 1.3076
+L-ridge_imu 0 lead 0 1.3053
+L-ridge_imu 0 ff 0.6 1.3033
