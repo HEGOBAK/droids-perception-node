@@ -47,7 +47,8 @@ DEFAULTS = {
     "hidden_jitter": (0.0, 0.04), # s     ... plus a random 0..hidden_jitter per frame (fb_count 1, GRAB_WHEN_EMPTY)
     "drop": (0.0, 0.03),          # -     probability that a frame has no valid target
     "noise_e": (0.0005, 0.006),   # e     centroid noise (M5 still target: most frames give the same e)
-    "noise_v": (0.0005, 0.0015),  # e per deg/s  M11b: centroid noise grows with target speed (rig replay: innovation sd 0.78 deg on sine12 vs 0.41 in the sim; fitted 0.001)
+    "noise_v": (0.0, 0.0),  # e per deg/s  M11b: centroid noise grows with target speed (rig replay: innovation sd 0.78 deg on sine12 vs 0.41 in the sim; fitted 0.001)
+    "rig_noise": (0.4, 1.0),      # -     M11b: scale of the recorded rig measurement-error sequences (0 = off)
     "hfov": (21.0, 24.0),         # deg   half field of view
     "boresight": (-1.0, 1.0),     # deg   camera axis vs IMU zero
     "gyro_bias": (-0.1, 0.1),     # deg/s gyro bias left after the boot calibration
@@ -142,11 +143,15 @@ def make_path(kind, rng):
     return lambda t: 20 / peak * sum(a * math.sin(2 * math.pi * f * t + p) for a, f, p in zip(amps, fs, phases))
 
 
+_RIG_LIB = None
+
+
 class Rig:
     """The simulated hardware. It knows the truth (self.pan); controllers only get rig.read()."""
 
     def __init__(self, params, path, seed):
         self.p, self.path = params, path
+        self.seed_noise = int(seed) + 13
         self.rng = np.random.default_rng(seed)        # noise (same seed -> same noise: paired runs)
         self.t = 0.0
         self.x = 0.0                                  # servo output shaft angle
@@ -157,6 +162,18 @@ class Rig:
         self.next_exposure = self.rng.uniform(0, params["period"])
         self.pending = []                             # frames still being processed: (ready_time, frame)
         self.frame = (-1.0, False, 0.0)               # latest result: (capture_s, valid, e); -1 = none yet
+
+    def _rig_err(self):
+        """Next recorded measurement error (deg): blocks of 20-60 frames from random recorded trials, random sign (own rng: the paired streams are untouched)."""
+        global _RIG_LIB
+        if _RIG_LIB is None:
+            z = np.load(os.path.join(HERE, "rig_noise.npz")); _RIG_LIB = (z["err"], np.r_[0, np.cumsum(z["lens"])])
+        if getattr(self, "_blk", None) is None or self._left == 0:
+            if not hasattr(self, "_nrng"): self._nrng = np.random.default_rng(self.seed_noise)
+            err, off = _RIG_LIB; k = int(self._nrng.integers(len(off) - 1)); n = int(self._nrng.integers(20, 61)); lo, hi = off[k], off[k + 1]
+            st = int(self._nrng.integers(lo, max(lo + 1, hi - n))); self._blk = err[st:st + n]; self._left = len(self._blk); self._sign = 1.0 if self._nrng.random() < 0.5 else -1.0; self._pos = 0
+        v = float(self._blk[self._pos]) * self._sign; self._pos += 1; self._left -= 1
+        return v
 
     def bearing(self):
         return self.path(self.t)
@@ -201,7 +218,9 @@ class Rig:
         p = self.p
         rel = self.path(max(self.t - p.get("disp", 0.0), 0.0)) - self.pan - p["boresight"]                    # target angle seen by the camera
         u, n, j = self.rng.random(), self.rng.normal(0, 1.0), self.rng.random()   # always draw all (paired runs)
-        if p.get("noise_v", 0.0) > 0.0:                                    # M11b: speed-dependent centroid noise (motion blur / rolling shutter): sd = noise_e + noise_v * |bearing rate|
+        if p.get("rig_noise", 0.0) > 0.0:                                   # M11b: recorded rig measurement error (rl/rig_noise.npz: high-passed w - screen bearing of PRED trials), block-bootstrapped
+            n = -self._rig_err() * p["rig_noise"] / E_TO_DEG
+        elif p.get("noise_v", 0.0) > 0.0:                                    # M11b: speed-dependent centroid noise (motion blur / rolling shutter): sd = noise_e + noise_v * |bearing rate|
             tt = max(self.t - p.get("disp", 0.0), 0.0); vel = abs(self.path(tt + 0.01) - self.path(max(tt - 0.01, 0.0))) / 0.02
             n *= p["noise_e"] + p["noise_v"] * vel
         else:
