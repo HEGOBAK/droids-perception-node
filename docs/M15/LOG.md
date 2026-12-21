@@ -75,3 +75,18 @@ Closed-loop RMS (deg) A = shipped filter with gate-3a params (tuned on random+si
 * What it does show (secondary, not a claim): open-loop prediction error of L_ridge is lower than A on random (1.25 vs 1.40 deg) but closed-loop it is worse: prediction RMSE is not the control objective. And: NO fixed parameter set is good on every family: A is best on sine-like paths but 4.5-5.8 deg on chirp/stop-go; C/L (tuned on OU + stop-go) win on E and still but lose 1-2.4 deg on sines. A sign that the barrier is not prediction accuracy per se but **robustness across motion types without re-tuning**.
 * Predictions: Q1 (C beats A 0.05-0.25 on random) miss (C far worse); Q2 miss (L far worse than A); Q3 (L worse than A on F_E) miss: L better than A on E; Q4 hit (ridge ~ best learned).
 * Note on fairness: A was tuned in-family (random+sine0.25) and C/L out-of-family, per the registered protocol; this is why A wins there. Reading: a tuned prior matters more than a learned one.
+
+## Gate 5 result (test seeds 1100000-1100199 per family; code rl/m15_gate5.py, Bank in rl/m15_pred.py; raw results/M15/gate5_test.txt; prereg committed before)
+RMS (deg): single-config pooled-tuned S_ABG vs S_BANK vs per-family tuned T:
+| family | T | S_ABG | S_BANK | BANK-ABG [95 % CI] |
+|---|---|---|---|---|
+| random | 1.224 | 1.262 | 1.325 | +0.063 [+0.038,+0.088] |
+| sine0.25 | 1.173 | 1.325 | 1.691 | +0.365 [+0.346,+0.385] |
+| D chirp | 2.847 | 3.978 | 2.499 | **-1.480** [-1.536,-1.422] |
+| E fast stop-go | 4.464 | 5.598 | 5.881 | +0.283 [+0.106,+0.479] |
+| B OU walk | 0.668 | 0.791 | 0.703 | -0.088 [-0.100,-0.076] |
+| C stop-go | 2.099 | 2.306 | 2.138 | -0.169 [-0.204,-0.134] |
+| still | 0.796 | 0.693 | 0.589 | -0.105 |
+* **Registered decision: FAIL.** (i) beats S_ABG with CI<0 on only 3 of 6 families (needed 4); (ii) worse by > 0.05 on three (random, sine0.25, E); (iii) mean gain 0.17 >= 0.15 holds but is carried by the single chirp family. B4 is not a barrier broken. Predictions: P1 hit (S_ABG regret vs T >= 1 deg on D and E), P2 hit, P3 hit in the sense that no point reaches T everywhere (bank even beats T on D and still: T was tuned on 12 seeds with one filter structure).
+* Partial, honestly stated: the multi-model bank is a real improvement on fast-changing motion (chirp -1.48 deg, 37 %) and on still (RMS and actuator activity both lower), but costs accuracy on clean sinusoids (+0.37). It is a trade-off, not a "no trade-off" result.
+* Running tally of M15 barriers: actuator compensation (killed 1c), gain calibration (killed 3a), learned/out-of-family predictor (killed 4b), family-robust bank (killed 5). The one large number is the 4a oracle: knowing the target's true state would halve the error. Next: decompose that oracle (latency vs frame rate vs noise) to name the physical limit (gate 6, informational).
