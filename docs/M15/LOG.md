@@ -112,3 +112,16 @@ Protocols docs/protocol_m15_lat{0,60,120}.json: PRED, KP 8 KI 120 DB 0.5, paths 
 Sim prediction (plant G, same paths, shipped PRED gains; results/M15/latency_sim_prediction_protocol.txt, committed before the run): RMS 1.96/1.80 at +0 ms, 2.82/2.61 at +60 ms, 4.72/4.52 at +120 ms (sd across plant draws ~1-2 deg).
 Pre-registered rig criterion: median RMS rises with LAT: (+60) - (+0) >= 0.4 deg AND (+120) - (+60) >= 0.4 deg, same sign in both paths and in both repeats. Confirmed => latency dominance has a causal rig confirmation of at least half the sim slope. Otherwise the sim's latency sensitivity is overstated and gate 6 is downgraded. A LIMP event or a stalled/latched servo voids that trial (logged and redone, not dropped silently).
 Rig hygiene: LIMP margin >= 2 deg; check pan range per run; no tape or glue; Chu is asked for one physical confirmation (laptop at D=250 mm, room light, USB) before the servo is powered by a flash.
+
+## Rig check 2 result (rig_lat sessions s1..s6, order lat0,60,120,0,60,120; raw results/M15/rig_lat/; analysis results/M15/rig_lat/summary.txt, summary_driftcorrect.txt; 12 trials, 0 LIMP, all ACK LAT)
+Plain RMS per trial (the registered metric) was dominated by the per-boot IMU-vs-screen offset (trial means -3.2 .. +1.4 deg), so the pipeline's own drift-corrected RMS (host/analyze_trials.py --drift-correct, rehome windows) is also reported; it was NOT the registered metric (disclosed).
+Drift-corrected RMS (deg), two repeats:
+| path | +0 ms | +60 ms | +120 ms |
+|---|---|---|---|
+| rand1 | 1.53, 1.99 (med 1.76) | 2.11, 1.97 (med 2.04) | 2.63, 2.87 (med 2.75) |
+| rand2 | 1.18, 1.32 (med 1.25) | 1.57, 1.53 (med 1.55) | 1.96, 2.59 (med 2.27) |
+Plain RMS (registered): rand1 med 2.52 / 2.27 / 2.70; rand2 1.42 / 1.83 / 2.84.
+* **Registered criterion (+60 step >= 0.4 and +120-vs-+60 step >= 0.4, same sign in both paths and repeats): FAILED by letter** (plain RMS: rand1 +60 step -0.25; drift-corrected: +60 steps +0.28/+0.30 < 0.4, rand1 repeat 2 non-monotone 1.99 -> 1.97).
+* What the rig does show: extra latency raises error monotonically in the medians, +0.3 deg at +60 ms and +0.7 at the next 60 ms (+1.0 deg, +57 %/+80 %, over +120 ms), 0 LIMP. Same direction as the sim, but **the sim overstates the sensitivity by about 3x** (sim +0.83 at +60, +2.8 at +120).
+* Consequence: gate 6's "latency is the dominant limit" is supported in direction (rig-confirmed causal effect), but the sim's magnitude of what removing latency would buy (0.54 deg random) is probably ~3x too large; treat the real value as ~0.2-0.5 deg (convex slope). Not a broken barrier; a measured sensitivity curve (valuable as a paper figure). The sim's latency sensitivity needs recalibration before more sim claims about latency (open item).
+* Rig parked: servo-off build (build_m9_off) flashed after the test.

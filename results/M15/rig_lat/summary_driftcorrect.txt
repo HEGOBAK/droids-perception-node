@@ -1,0 +1,6 @@
+s1_lat0: | rand1 | 1.530 | | rand2 | 1.178 | 
+s2_lat60: | rand1 | 2.106 | | rand2 | 1.568 | 
+s3_lat120: | rand1 | 2.627 | | rand2 | 1.958 | 
+s4_lat0: | rand1 | 1.994 | | rand2 | 1.319 | 
+s5_lat60: | rand1 | 1.968 | | rand2 | 1.529 | 
+s6_lat120: | rand1 | 2.866 | | rand2 | 2.590 | 

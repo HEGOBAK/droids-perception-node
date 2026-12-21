@@ -1,0 +1,12 @@
+ B01-rand1-PRED.csv           rms 2.281 p95 4.05 mean -1.82 valid 100% n 1350 limp False
+ B01-rand2-PRED.csv           rms 1.211 p95 2.46 mean -0.34 valid 100% n 1350 limp False
+ B01-rand1-PRED.csv           rms 2.566 p95 5.09 mean -1.71 valid 100% n 1350 limp False
+ B01-rand2-PRED.csv           rms 2.092 p95 3.99 mean +1.41 valid 100% n 1350 limp False
+ B01-rand1-PRED.csv           rms 2.734 p95 5.64 mean -1.31 valid 100% n 1350 limp False
+ B01-rand2-PRED.csv           rms 3.718 p95 6.27 mean -3.20 valid 100% n 1350 limp False
+ B01-rand1-PRED.csv           rms 2.759 p95 4.84 mean -2.35 valid 100% n 1350 limp False
+ B01-rand2-PRED.csv           rms 1.631 p95 3.13 mean -0.99 valid 100% n 1350 limp False
+ B01-rand1-PRED.csv           rms 1.974 p95 3.85 mean -0.38 valid 100% n 1350 limp False
+ B01-rand2-PRED.csv           rms 1.568 p95 3.09 mean +0.43 valid 100% n 1350 limp False
+ B01-rand1-PRED.csv           rms 2.658 p95 4.96 mean -1.08 valid 100% n 1350 limp False
+ B01-rand2-PRED.csv           rms 1.968 p95 3.69 mean -0.47 valid 100% n 1350 limp False

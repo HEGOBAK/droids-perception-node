@@ -1,0 +1,89 @@
+{
+ "protocol_file": "docs/protocol_m15_lat60.json",
+ "protocol_hash": "fbd864d6df1137b7",
+ "protocol": {
+  "name": "M15 latency rig test: PRED with LAT extra camera delay; sim prediction in results/M15/latency_sim_prediction_protocol.txt committed BEFORE any run",
+  "master_seed": 20261230,
+  "controllers": [
+   "PRED"
+  ],
+  "metric": "rms",
+  "alpha": 0.05,
+  "duration_s": 30,
+  "discard_s": 3,
+  "rehome_s": 2,
+  "countdown_s": 1,
+  "pilot_blocks": 0,
+  "blocks": 1,
+  "paths": [
+   {
+    "name": "rand1",
+    "path": "random",
+    "amp": 15,
+    "max_rate": 40,
+    "seed": 101
+   },
+   {
+    "name": "rand2",
+    "path": "random",
+    "amp": 15,
+    "max_rate": 40,
+    "seed": 102
+   }
+  ],
+  "send": {
+   "PRED": [
+    "KP 8",
+    "KI 120",
+    "DB 0.5",
+    "LAT 60",
+    "ZERO"
+   ]
+  }
+ },
+ "created": "2026-12-22 01:47:41",
+ "plan": [
+  {
+   "index": 0,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand1",
+   "mode": "PRED",
+   "file": "B01-rand1-PRED.csv"
+  },
+  {
+   "index": 1,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand2",
+   "mode": "PRED",
+   "file": "B01-rand2-PRED.csv"
+  }
+ ],
+ "trials": {
+  "B01-rand1-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 01:48:35",
+   "rows": {
+    "frame": 2100,
+    "serial": 1947,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-rand2-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 01:49:10",
+   "rows": {
+    "frame": 2101,
+    "serial": 1946,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  }
+ }
+}
