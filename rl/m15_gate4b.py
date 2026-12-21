@@ -22,32 +22,36 @@ def mk_of(spec):
 def episode(a):
     kind, seed, spec, cfg = a; col = {"pe": [], "sm": None}
     r = m.run(kind, seed, dict(cfg), mk_of(spec), col)
-    return r, (float(np.sqrt(np.mean(np.square(col["pe"])))) if col["pe"] else float("nan")), col["sm"][0], col["sm"][1]
+    return r, (float(np.sqrt(np.mean(np.square(col["pe"])))) if col["pe"] else float("nan")), col["sm"][0], col["sm"][1], col["sm"][2], col["sm"][3]
+
+
+IMU = os.environ.get("M15_IMU") == "1"
+SUF = "_imu" if IMU else ""
 
 
 def gen_one(a):
-    kind, seed = a; col = {"X": [], "y": [], "rng": np.random.default_rng(seed + 5)}
+    kind, seed = a; col = {"X": [], "y": [], "rng": np.random.default_rng(seed + 5), "imu": IMU}
     m.run(kind, seed, dict(BASE), lambda c: m.ABG(**c), col); return np.array(col["X"]), np.array(col["y"])
 
 
 def gen():
     pool = Pool(8); jobs = [(k, s) for k in TRAIN_FAM for s in range(410000, 410200)]
     res = pool.map(gen_one, jobs); X = np.concatenate([r[0] for r in res]); y = np.concatenate([r[1] for r in res])
-    np.savez(os.path.join(OUT, "train_data.npz"), X=X, y=y); print("dataset", X.shape, "y sd", y.std())
+    np.savez(os.path.join(OUT, f"train_data{SUF}.npz"), X=X, y=y); print("dataset", X.shape, "y sd", y.std())
 
 
 def fit():
     from sklearn.linear_model import Ridge
     from sklearn.neural_network import MLPRegressor
-    z = np.load(os.path.join(OUT, "train_data.npz")); X, y = z["X"], z["y"]; mu, sd = X.mean(0), X.std(0) + 1e-6; Xs = (X - mu) / sd; ysd = y.std(); yn = y / ysd
+    z = np.load(os.path.join(OUT, f"train_data{SUF}.npz")); X, y = z["X"], z["y"]; mu, sd = X.mean(0), X.std(0) + 1e-6; Xs = (X - mu) / sd; ysd = y.std(); yn = y / ysd
     n = len(X); rng = np.random.default_rng(0); idx = rng.permutation(n); va = idx[: n // 10]; tr = idx[n // 10:]
     rid = Ridge(alpha=1.0).fit(Xs[tr], yn[tr]); mlp = MLPRegressor(hidden_layer_sizes=(64, 64), max_iter=300, early_stopping=True, random_state=0).fit(Xs[tr], yn[tr])
     for name, mod in (("ridge", rid), ("mlp", mlp)):
         print(name, "val RMSE (deg):", float(np.sqrt(np.mean((mod.predict(Xs[va]) - yn[va]) ** 2)) * ysd), " (predict w_last: ", float(np.sqrt(np.mean(yn[va] ** 2)) * ysd), ")")
-    np.savez(os.path.join(OUT, "ridge.npz"), n=1, W0=rid.coef_.reshape(-1, 1), b0=np.array([rid.intercept_]), mu=mu, sd=sd, ysd=ysd)
-    kw = dict(n=len(mlp.coefs_), mu=mu, sd=sd, ysd=ysd)
+    np.savez(os.path.join(OUT, f"ridge{SUF}.npz"), imu=IMU, n=1, W0=rid.coef_.reshape(-1, 1), b0=np.array([rid.intercept_]), mu=mu, sd=sd, ysd=ysd)
+    kw = dict(imu=IMU, n=len(mlp.coefs_), mu=mu, sd=sd, ysd=ysd)
     for i, (W, b) in enumerate(zip(mlp.coefs_, mlp.intercepts_)): kw[f"W{i}"] = W; kw[f"b{i}"] = b
-    np.savez(os.path.join(OUT, "mlp.npz"), **kw)
+    np.savez(os.path.join(OUT, f"mlp{SUF}.npz"), **kw)
 
 
 def objective(pool, spec, cfg):
@@ -85,8 +89,8 @@ def tune(which):
         out["C"] = out["C_poly"] if scp <= sca else out["C_abg"]; out["C"]["which"] = "poly" if scp <= sca else "abg"; print("C =", out["C"]["which"], flush=True)
     else:
         for nm in ("ridge", "mlp"):
-            spec = {"type": "learned", "npz": os.path.join(OUT, nm + ".npz")}; cfg, sc = cd(pool, spec, dict(BASE), dict(ctl, L0=FINE["L0"]), "L-" + nm)
-            out["L_" + nm] = {"cfg": cfg, "train_obj": sc}
+            spec = {"type": "learned", "npz": os.path.join(OUT, nm + SUF + ".npz")}; cfg, sc = cd(pool, spec, dict(BASE), dict(ctl, L0=FINE["L0"]), "L-" + nm + SUF)
+            out["L_" + nm + SUF] = {"cfg": cfg, "train_obj": sc}
     json.dump(out, open(fn, "w"), indent=1)
 
 
@@ -104,12 +108,13 @@ def pareto():
 def test():
     prm = json.load(open(os.path.join(HERE, "m15_gate4b_params.json"))); pool = Pool(8)
     specs = {"A": ({"type": "abg"}, BASE), "C": ({"type": "poly"} if prm["C"]["which"] == "poly" else {"type": "abg"}, prm["C"]["cfg"]),
-             "L_ridge": ({"type": "learned", "npz": os.path.join(OUT, "ridge.npz")}, prm["L_ridge"]["cfg"]), "L_mlp": ({"type": "learned", "npz": os.path.join(OUT, "mlp.npz")}, prm["L_mlp"]["cfg"])}
+             "L_ridge": ({"type": "learned", "npz": os.path.join(OUT, "ridge.npz")}, prm["L_ridge"]["cfg"]), "L_mlp": ({"type": "learned", "npz": os.path.join(OUT, "mlp.npz")}, prm["L_mlp"]["cfg"]),
+             "L_ridge_imu": ({"type": "learned", "npz": os.path.join(OUT, "ridge_imu.npz")}, prm["L_ridge_imu"]["cfg"]), "L_mlp_imu": ({"type": "learned", "npz": os.path.join(OUT, "mlp_imu.npz")}, prm["L_mlp_imu"]["cfg"])}
     res = {}
     for kind in TEST_KINDS:
         r = {n: np.array(pool.map(episode, [(kind, s, sp, c) for s in TEST_SEEDS])) for n, (sp, c) in specs.items()}; res[kind] = r; rng = np.random.default_rng(0)
-        print(f"{kind:9s} " + " ".join(f"{n} {r[n][:,0].mean():.3f}(pe {np.nanmean(r[n][:,1]):.2f}, act {r[n][:,2].mean():.3f}, rev/s {r[n][:,3].mean():.2f})" for n in r), flush=True)
-        for n in ("C", "L_ridge", "L_mlp"):
+        print(f"{kind:9s} " + " ".join(f"{n} {r[n][:,0].mean():.3f}(pe {np.nanmean(r[n][:,1]):.2f}, act {r[n][:,2].mean():.3f}, rev/s {r[n][:,3].mean():.2f}, pan-jerk {r[n][:,4].mean():.3f}, pan-rev/s {r[n][:,5].mean():.2f})" for n in r), flush=True)
+        for n in ("C", "L_ridge", "L_mlp", "L_ridge_imu", "L_mlp_imu"):
             for ref in ("A",) + (("C",) if n != "C" else ()):
                 d = r[n][:, 0] - r[ref][:, 0]; bs = [rng.choice(d, len(d)).mean() for _ in range(10000)]
                 print(f"   {n:8s} vs {ref}: {d.mean():+.3f} [{np.percentile(bs,2.5):+.3f}, {np.percentile(bs,97.5):+.3f}] better {np.mean(d<0):.0%}", flush=True)

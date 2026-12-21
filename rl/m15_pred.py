@@ -85,7 +85,7 @@ class Poly:
 
 
 K = 8
-def feats(samples, now, lead):
+def feats(samples, now, lead, extra=None):
     """features for a learned predictor: last K frame samples relative to the latest one, and the horizon."""
     s = samples[-K:]; n = len(s); wl, tl = s[-1][1], s[-1][0]
     x = np.zeros(2 * (K - 1) + 1)
@@ -93,25 +93,30 @@ def feats(samples, now, lead):
         t_i, w_i = s[n - 2 - i]; x[2 * i] = w_i - wl; x[2 * i + 1] = t_i - tl
     # missing history is left zero (=same as last sample), flagged implicitly by dt = 0
     x[-1] = now + lead - tl
-    return x
+    return x if extra is None else np.concatenate([x, extra])
 
 
 class Learned:
     """Linear (Ridge) or MLP predictor: output = w(now+lead) - w_last. Weights stored as numpy arrays (no sklearn at run time)."""
     def __init__(self, npz, **_):
         z = np.load(npz, allow_pickle=True); self.mu, self.sd = z["mu"], z["sd"]; self.Ws = [z[f"W{i}"] for i in range(int(z["n"]))]; self.bs = [z[f"b{i}"] for i in range(int(z["n"]))]
-        self.ysd = float(z["ysd"]); self.lead = 0.0
+        self.ysd = float(z["ysd"]); self.lead = 0.0; self.imu = bool(z["imu"]) if "imu" in z.files else False
     def reset(self): pass
     def update(self, t, w, samples): pass
     def predict(self, t, samples):
         x = (feats(samples, 0.0, 0.0) * 0)  # placeholder (overwritten below)
         raise NotImplementedError
-    def predict_at(self, now, lead, samples):
-        x = (feats(samples, now, lead) - self.mu) / self.sd
+    def predict_at(self, now, lead, samples, extra=None):
+        x = (feats(samples, now, lead, extra if self.imu else None) - self.mu) / self.sd
         for i, (W, b) in enumerate(zip(self.Ws, self.bs)):
             x = x @ W + b
             if i < len(self.Ws) - 1: x = np.maximum(x, 0)
         return samples[-1][1] + float(x[0]) * self.ysd
+
+
+def imu_extra(c, now, pan, wl):
+    """IMU-only inputs (Chu): how fast the turntable itself has been turning, and where the camera axis is relative to the last target estimate."""
+    return np.array([pan - c.pan_at(now - 0.1), pan - c.pan_at(now - 0.3), pan - wl])
 
 
 class PredCtl(PIPred):
@@ -135,7 +140,7 @@ class PredCtl(PIPred):
         self.wp = None
         if is_fresh(s) and self.have:
             self.last_target = now
-            w_pred = self.pr.predict_at(now, self.lead, self.samples) if isinstance(self.pr, Learned) else self.pr.predict(now + self.lead, self.samples)
+            w_pred = self.pr.predict_at(now, self.lead, self.samples, imu_extra(self, now, pan, self.samples[-1][1])) if isinstance(self.pr, Learned) else self.pr.predict(now + self.lead, self.samples)
             self.wp = w_pred; e_pred = -(w_pred - pan) / E_TO_DEG; e_deg = abs(w_pred - pan)
             if self.db > 0:
                 if not self.hold and e_deg < self.db: self.hold = True
@@ -155,14 +160,15 @@ def run(kind, seed, cfg, mk, collect=None):
     """One closed-loop 20 s episode. cfg: PIPred kwargs + cal; mk(cfg) -> predictor. Returns RMS error (deg)."""
     cfg = dict(cfg); cal = cfg.pop("cal", 1.0); rig = make_rig(kind, seed); pr = mk(cfg)
     kw = {k: cfg[k] for k in ("kp", "ki", "L0", "lead", "ff", "bl") if k in cfg}
-    c = PredCtl(pr, **kw); c.reset(); theta, errs, ths = 0.0, [], []
+    c = PredCtl(pr, **kw); c.reset(); theta, errs, ths, pans = 0.0, [], [], []
     for k in range(1000):
-        s = rig.read(); theta = limit(c.track(s), theta); rig.step(theta / cal); errs.append(rig.err()); ths.append(theta)
+        s = rig.read(); theta = limit(c.track(s), theta); rig.step(theta / cal); errs.append(rig.err()); ths.append(theta); pans.append(rig.pan)
         if collect is not None and "pe" in collect and c.wp is not None and k > 60: collect["pe"].append(c.wp - rig.path(s["now"] + c.lead))
         if collect is not None and "X" in collect and k % 5 == 0 and len(c.samples) >= 3 and k > 60:
             lead = collect["rng"].uniform(0.0, 0.15); now = s["now"]
-            collect["X"].append(feats(c.samples, now, lead)); collect["y"].append(rig.path(now + lead) - c.samples[-1][1])   # label = truth (offline only)
+            collect["X"].append(feats(c.samples, now, lead, imu_extra(c, now, s["pan_meas"], c.samples[-1][1]) if collect.get("imu") else None)); collect["y"].append(rig.path(now + lead) - c.samples[-1][1])   # label = truth (offline only)
     if collect is not None and "sm" in collect:                      # smoothness of the servo command (gate 4b, registered before the test run)
         d = np.diff(np.array(ths[50:])); mv = d[np.abs(d) > 0.05]
-        collect["sm"] = (float(np.mean(np.abs(d))), float(np.sum(np.diff(np.sign(mv)) != 0)) / 19.0)   # mean |d cmd| per tick (deg), reversals per second
+        pn = np.array(pans[50:]); dp = np.diff(pn); mp = dp[np.abs(dp) > 0.01]; jk = np.diff(pn, 2)
+        collect["sm"] = (float(np.mean(np.abs(d))), float(np.sum(np.diff(np.sign(mv)) != 0)) / 19.0, float(np.sqrt(np.mean(jk ** 2))), float(np.sum(np.diff(np.sign(mp)) != 0)) / 19.0)   # mean |d cmd| per tick (deg), reversals per second
     return rms(np.abs(np.array(errs[50:])))
