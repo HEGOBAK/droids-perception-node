@@ -26,3 +26,7 @@ Claims: "ML replicates in-family" = H1_IF + H2_IF + H3(L). "ML generalizes out-o
 ## Stop rule (block 1 = sessions 1-3, 24 trials; thread stops and reports before blocks 2-5 if ANY)
 LIMP or peak |pan| > 20 deg in any trial; a trial with < 90 % valid frames (one rerun allowed); shipped PRED (A) RMS outside [0.7x, 1.3x] of the sim median, or p95 |err| more than 2 deg from the sim p95, in 2 or more of the 3 IF moving cells (OOF cells excluded from the stop rule because the sim is unvalidated off-family; their ratios are reported); S or L RMS above 1.5x A in 2 or more IF cells. No arm is retuned and no trial is dropped after looking at results. p95 comparison uses the sim p95 in r7_sim_prediction.json.
 Hygiene: park servo-off after the run (build_m9_off), no tape or glue, all data committed.
+
+## Amendment 1 (2026-12-22, committed while session 1 was starting, before any gate-10 trial finished)
+The sha256 prefix e35d185eb96378f3 above was taken from firmware/build_g9 before `idf.py -B build_g9 -DM9_BUILD=1 flash`. That command rebuilt the binary (ESP-IDF embeds the build date/time), giving sha256 prefix 2052ec5159da5125. `git diff e095d68 -- firmware/main` is empty, so the source is identical; only the embedded timestamp differs. The "frozen" claim is therefore source-level, not byte-level. The same happened for the gate-9 flash. The block-1 stop rule (shipped PRED vs sim) remains the functional check.
+Also: the H1_IF line above has a drafting slip ("15 blocks x 3 = 15... precisely"): the count is 5 blocks x 3 paths = 15 pairs, as stated after it.
