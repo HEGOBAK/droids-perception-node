@@ -53,6 +53,12 @@ bool commands_parse(const char *line, command_t *out)
         out->type = CMD_DB;
         return true;
     }
+    if (strncmp(line, "LAT ", 4) == 0) {                             // M15: LAT <0..300> ms extra camera-result delay (latency experiment)
+        char *end = NULL;
+        if (!parse_float(line + 4, 0.0f, 300.0f, &out->arg, &end) || *end != 0) return false;
+        out->type = CMD_LAT;
+        return true;
+    }
     if (strncmp(line, "KP ", 3) == 0) {                              // KP <1..60>: plain-PI proportional gain
         char *end = NULL;
         if (!parse_float(line + 3, 1.0f, 60.0f, &out->arg, &end) || *end != 0) return false;
