@@ -1,0 +1,4 @@
+# R1b pre-registration (before running): is the sim still-dot gap the rig_noise library (AUDIT F5)?
+Same setup as R1 (legacy gate, plant G, shipped PRED, still6 with ramp, seeds 800000-800099, median RMS). Variant: sim rig_noise scale 0 (no recorded noise, centroid noise_e only) and 0.2 (still-trial sd 0.22 / moving 0.5 ~ 0.4 x library, then x0.5). Rig still6 reference 0.56 (M11b PRED median, drift-corrected).
+Prediction: noise 0 -> still6 0.3-0.7; noise 0.2 -> 0.4-0.9. Moving-path cells (rand1/rand2/sine12 at +0) are also printed with noise 0 to show the cost to the validated cells.
+Decision: if some scale gives still6 within +-25 % of 0.56 AND keeps rand1/rand2/sine12 at +0 within +-25 %, F5 is confirmed as the still gap and the still fix is "scale noise by path type" (a path-dependent scale, to be used in R2-R4 as the validated sim for still). If not, still stays unvalidated and is dropped from R2-R4 claims.
