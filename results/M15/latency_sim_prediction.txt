@@ -1,0 +1,6 @@
+extra 0 ms PRED RMS 1.804  delta +0.000 (se 0.000)
+extra 0 ms PI   RMS 1.955  delta +0.000 (se 0.000)
+extra 60 ms PRED RMS 2.635  delta +0.830 (se 0.261)
+extra 60 ms PI   RMS 2.815  delta +0.861 (se 0.011)
+extra 120 ms PRED RMS 3.925  delta +2.120 (se 0.121)
+extra 120 ms PI   RMS 3.636  delta +1.681 (se 0.030)
