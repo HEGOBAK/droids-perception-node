@@ -8,3 +8,10 @@ Format per entry: time, hypothesis, pre-registration commit, code, data paths, r
 * Integrity rules: pre-registrations committed before runs; train/test seeds separate; Mac ground truth only for labels/evaluation; every attempt logged; no relaxing of a pre-registered rule without disclosure.
 * Env: sim venv rebuilt at scratchpad (python3.12 + numpy + gymnasium); project .venv lacks gymnasium.
 * Gate 1 pre-registration committed: 4f58a13 (docs/M15/GATE1_PREREG.md). Next: write rl/m15_gate1.py, tune O1 on train seeds 400000-400039, then single test run on 500000-500199.
+
+## Gate 1 result (run on test seeds 500000-500199; code rl/m15_gate1.py; raw: results/M15/gate1_test.txt, results/M15/gate1/test.npz; prereg 4f58a13 + amendment 1)
+* Official decision rule (amended: O1 vs retuned flawed baseline A1): random -0.252 [-0.321,-0.183], sine0.25 -0.711 [-0.795,-0.627] -> both >= 0.15, CI < 0 -> **PROCEED (provisional)**.
+* Vs shipped A: random -0.851, sine0.25 -1.986. But A1 (retuned in sim, same grid/seeds) already gets -0.599 / -1.275: most of the "gain" is retuning, not actuator. Honest actuator gain is the O1-vs-A1 numbers.
+* O0 (shipped gains on perfect plant) is WORSE than A on sine0.25/still: shipped ff 0.75 and gains compensate gain 1.26. Predictions: Q1 miss (random -0.21 ok, sine0.25 -0.07 outside 0.3-1.5 for O0), Q2 miss (O1-O0 = 0.64 > 0.3), Q3 not testable (ablations not retuned; X_back -0.06 random), Q4 MISS (O1 hurts `still` +0.24 vs A1).
+* **BUG DISCLOSED:** the `dead` override has no effect (Rig builds its command FIFO in __init__ from params["dead"]; overriding rig.p afterwards does not resize it). X_dead = 0.000 exactly and O0/O1 still contain the 46 ms dead time (+ imu_lag untouched). The oracle in this run is therefore "perfect except dead time". This weakens the oracle (conservative for the PROCEED decision) and is arguably the more relevant ceiling, since no inner loop can remove dead time. Fix + corrected ablations come in gate 1b (below), on fresh seeds.
+* Side note: single-flaw ablations without retuning are uninformative (removing gain 1.26 un-tuned hurts) -> gate 1b retunes every ablation.
