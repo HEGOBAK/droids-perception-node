@@ -101,7 +101,7 @@ def trial_results(session, manifest, a):
             continue
         r = at.tracking_error(path, targs, drift_fix if a.drift_correct else None)
         results.append(dict(t, rms=r["rms"], p95=r["p95"], mean=r["mean"], valid_pct=r["valid_pct"],
-                            n=r["n"], mode_ok=mode_check(path, t["mode"])))
+                            n=r["n"], mode_ok=mode_check(path, p.get("aliases", {}).get(t["mode"], t["mode"]))))
     return results, missing
 
 

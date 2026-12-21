@@ -72,7 +72,7 @@ static const float JITTER_TV_DEG = 149.0f;           // M11: sum |d theta| over 
 static const int JITTER_TICKS = 50;
 // M11b: residual on top of PI+PRED. Must equal the training config (rl/runs/l4q/config.json: rate_max 0.5, still_gate 1.0, hist 4)
 static const float RL_RATE_MAX_DEG = 0.5f;       // max change of the applied residual per tick
-static const float RL_STILL_GATE = 1.0f;         // speed gate: 0 = off (M11b gated assist uses the error gate below; l4q/d1 used 1.0)
+static const float RL_STILL_GATE = 0.0f;         // speed gate: 0 = off (M11b gated assist uses the error gate below; l4q/d1 used 1.0)
 static const float RL_PE_ALPHA = 0.064f;
 static const int ADAPT_WIN_TICKS = 200;            // M12 A/B window = 4 s
 static const float ADAPT_Z_REVERT = 2.0f, ADAPT_Z_UP = -1.0f;
