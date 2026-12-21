@@ -1,0 +1,81 @@
+{
+ "args": {
+  "distance_mm": 250.0,
+  "tag": "man_9408",
+  "port": "/dev/cu.usbmodem5B414838131",
+  "baud": 4000000,
+  "speeds": [
+   0.0,
+   60.0
+  ],
+  "repeats": 2,
+  "block_s": 12.0,
+  "center": -12.0,
+  "span": 14.0,
+  "dot_level": 0.5,
+  "seed": 16,
+  "max_retries": 2,
+  "no_reset": false
+ },
+ "blocks": [
+  {
+   "idx": 0,
+   "speed": 0.0,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797868941.3994792,
+   "t_end": 1797868953.4163709,
+   "frames": 46,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 1,
+   "speed": 60.0,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797868956.583285,
+   "t_end": 1797868968.5836759,
+   "frames": 46,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 2,
+   "speed": 0.0,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797868971.733525,
+   "t_end": 1797868983.733984,
+   "frames": 46,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 3,
+   "speed": 60.0,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797868986.883344,
+   "t_end": 1797868998.8838348,
+   "frames": 46,
+   "valid_frac": 1.0
+  }
+ ],
+ "n_frames": 226,
+ "bad_packets": 0,
+ "git": "7e2a172",
+ "screen": [
+  1470,
+  956
+ ],
+ "px_per_mm": 5.208333333333333,
+ "dot_y": 707,
+ "radius_px": 78,
+ "flip_cols": [
+  "t_flip",
+  "t_draw",
+  "block",
+  "bearing_deg",
+  "vel_deg_s",
+  "x_px"
+ ],
+ "label_source": "Mac schedule (theta(t) triangle wave); labels only, never used as run-time input"
+}
