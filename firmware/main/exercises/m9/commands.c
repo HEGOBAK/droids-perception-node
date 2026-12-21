@@ -59,9 +59,9 @@ bool commands_parse(const char *line, command_t *out)
         out->type = CMD_LAT;
         return true;
     }
-    if (strncmp(line, "FILT ", 5) == 0) {                            // M15: FILT <0 shipped | 1 bank | 2 shipped with beta,gamma x0.5>
+    if (strncmp(line, "FILT ", 5) == 0) {                            // M15: FILT <0 shipped | 1 bank | 2 shipped with beta,gamma x0.5 | 3 S retuned classic | 4 L learned MLP>
         char *end = NULL;
-        if (!parse_float(line + 5, 0.0f, 2.0f, &out->arg, &end) || *end != 0) return false;
+        if (!parse_float(line + 5, 0.0f, 4.0f, &out->arg, &end) || *end != 0) return false;
         out->type = CMD_FILT;
         return true;
     }

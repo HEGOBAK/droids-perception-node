@@ -17,6 +17,8 @@ typedef struct {
     // M15 bank (FILT 1): 4 alpha-beta-gamma members mixed by softmax(-lam * EMA innovation^2); cleared by pipred_reset (memset)
     float bW[4], bV[4], bA[4], bEma[4];
     int bN;
+    // AUDIT R6 learned predictor (FILT 4): last 8 frame samples (tc_us, w), oldest first
+    int64_t sT[8]; float sW[8]; int sN;
 } pipred_t;
 
 void pipred_reset(pipred_t *p);                                  // start, ZERO, lost target: clears history and filter
@@ -32,3 +34,7 @@ void pipred_features(const pipred_t *p, int64_t now_us, float pan, float out[3])
 // M15: filter bank (rl/m15_pred.py Bank, lam 4, r 0.1). Call pipred_bank_update at every new valid frame (tc_us, w) and pipred_bank_predict instead of pipred_predict.
 void pipred_bank_update(pipred_t *p, int64_t tc_us, float w);
 float pipred_bank_predict(const pipred_t *p, int64_t now_us, float lead_s);
+
+// AUDIT R6: learned predictor (rl/m15_pred.Learned, weights in mlp_weights.h). Update at every new valid frame, predict instead of pipred_predict.
+void pipred_mlp_update(pipred_t *p, int64_t tc_us, float w);
+float pipred_mlp_predict(const pipred_t *p, int64_t now_us, float lead_s);

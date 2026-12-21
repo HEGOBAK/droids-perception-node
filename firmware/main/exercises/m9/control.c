@@ -195,6 +195,8 @@ void control_task(void *argument)   // priority 6
             pan_rate = imu_packet.rate_dps;
         }
 
+        const pipred_params_t *ap = &ARM_PARAMS[filt_mode];   // AUDIT R6: per-arm PRED parameters (modes 0-2 = PRED_PARAMS)
+        const float cal = ARM_CAL[filt_mode];
         vision_result_t latest = {0};
         bool have_obs = false, observation_fresh = false;
         bool pan_ok = pan_ref != -100000000;
@@ -221,12 +223,13 @@ void control_task(void *argument)   // priority 6
                 fb_sum_ms += w; fb_n++;
                 if (w > fb_max_ms) fb_max_ms = w;
                 if (latest.valid && pan_ok && pan_fresh) {       // P2/P3: world bearing at capture - L0, then the filter
-                    int64_t tc_us = latest.capture_us - (int64_t)lroundf(PRED_PARAMS.L0 * 1e6f);
+                    int64_t tc_us = latest.capture_us - (int64_t)lroundf(ap->L0 * 1e6f);
                     float e_raw = (latest.cx - 79.5f) / 79.5f;
                     dbg_w = pipred_world_bearing(&pp, tc_us, e_raw, HFOV_DEG, boresight);
                     if (filt_mode == 1) pipred_bank_update(&pp, tc_us, dbg_w);       // bank first: needs the previous tw_us
+                    if (filt_mode == 4) pipred_mlp_update(&pp, tc_us, dbg_w);
                     if (filt_mode == 2) { pipred_params_t sm = PRED_PARAMS; sm.beta *= 0.5f; sm.gamma *= 0.5f; pipred_update(&pp, &sm, tc_us, dbg_w); }
-                    else pipred_update(&pp, &PRED_PARAMS, tc_us, dbg_w);
+                    else pipred_update(&pp, ap, tc_us, dbg_w);
                     last_valid_us = now_us;
                 }
             }
@@ -235,7 +238,7 @@ void control_task(void *argument)   // priority 6
         if (pp.have && now_us - last_valid_us > PRED_LOST_US) { pp.have = false; }   // keeps the history, drops the estimate
 
         bool pred_active = !test_active && !centring && mode == 2 && pp.have && pan_ok && pan_fresh;
-        float w_pred = pp.have ? (filt_mode == 1 ? pipred_bank_predict(&pp, now_us, PRED_PARAMS.lead) : pipred_predict(&pp, now_us, PRED_PARAMS.lead)) : 0.0f;
+        float w_pred = pp.have ? (filt_mode == 1 ? pipred_bank_predict(&pp, now_us, ap->lead) : filt_mode == 4 ? pipred_mlp_predict(&pp, now_us, ap->lead) : pipred_predict(&pp, now_us, ap->lead)) : 0.0f;
         float dbg_e_p = 0;
         if (test_active) {
             // tracker off: e is only logged
@@ -243,17 +246,17 @@ void control_task(void *argument)   // priority 6
             // P4: PI on the predicted error (its own gains) + feed-forward + backlash inverse
             float e_p = -(w_pred - pan) / HFOV_DEG;
             dbg_e_p = e_p;
-            if (!pred_was_active) { Ip = (-(theta_track - PRED_PARAMS.ff * w_pred) - PRED_PARAMS.kp * e_p) / PRED_PARAMS.ki; db_hold_p = false; }   // bumpless
+            if (!pred_was_active) { Ip = (-(theta_track - ap->ff * w_pred) - ap->kp * e_p) / ap->ki; db_hold_p = false; }   // bumpless
             float e_p_deg = fabsf(w_pred - pan);
             if (db_deg > 0.0f) { if (!db_hold_p && e_p_deg < db_deg) db_hold_p = true; else if (db_hold_p && e_p_deg > 1.5f * db_deg) db_hold_p = false; }
             else db_hold_p = false;
             if (!db_hold_p) {                                                    // inside the deadband: command and integrator stay as they are
                 float I_try = Ip + e_p * PRED_DT;
-                if (fabsf(PRED_PARAMS.kp * e_p + PRED_PARAMS.ki * I_try) < LIMIT_DEG) Ip = I_try;
-                float cmd = PRED_PARAMS.ff * w_pred + SIGN * (PRED_PARAMS.kp * e_p + PRED_PARAMS.ki * Ip);
+                if (fabsf(ap->kp * e_p + ap->ki * I_try) < LIMIT_DEG) Ip = I_try;
+                float cmd = ap->ff * w_pred + SIGN * (ap->kp * e_p + ap->ki * Ip);
                 if (fabsf(cmd - prev_cmd) > 0.05f) dir = cmd > prev_cmd ? 1.0f : -1.0f;
                 prev_cmd = cmd;
-                theta_track = cmd + dir * PRED_PARAMS.bl / 2.0f;
+                theta_track = cmd + dir * ap->bl / 2.0f;
             }
             last_target_us = now_us;
         } else if (observation_fresh) {
@@ -305,7 +308,7 @@ void control_task(void *argument)   // priority 6
         // 0.5 us servo resolution: a 0.25 deg stair is 3.125 us = 6 or 7 ticks. us/deg is read back from servo.c.
         const float us_per_deg = ((float)servo_angle_to_us(10.0f) - (float)servo_angle_to_us(-10.0f)) / 20.0f;
         const float neutral_us = (float)servo_angle_to_us(0.0f);
-        float pulse_f = neutral_us + theta * us_per_deg + (float)(HORN_OFFSET_US + trim_us);
+        float pulse_f = neutral_us + (theta / cal) * us_per_deg + (float)(HORN_OFFSET_US + trim_us);
         pulse_f = clamp(pulse_f, (float)MIN_PULSE_US, (float)MAX_PULSE_US, &clamped);
         if (!limp && ((pan_ok && pan_fresh && fabsf(pan) > LIMP_PAN_DEG) || stalled)) {
             limp = true;

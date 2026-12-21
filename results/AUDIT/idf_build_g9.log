@@ -1,0 +1,44 @@
+[1/21] Linking C static library esp-idf/esp_hal_mcpwm/libesp_hal_mcpwm.a
+[2/21] Linking C static library esp-idf/espressif__esp_jpeg/libespressif__esp_jpeg.a
+[3/21] Linking C static library esp-idf/esp_hal_twai/libesp_hal_twai.a
+[4/21] Linking C static library esp-idf/esp_hal_ledc/libesp_hal_ledc.a
+[5/21] Linking C static library esp-idf/esp_hal_i2c/libesp_hal_i2c.a
+[6/21] Linking C static library esp-idf/esp_driver_spi/libesp_driver_spi.a
+[7/21] Linking C static library esp-idf/esp_driver_ledc/libesp_driver_ledc.a
+[8/21] Performing build step for 'bootloader'
+[1/1] cd /Users/master/Desktop/Projects/Droids/firmware/build_g9/bootloader && /Users/master/.espressif/tools/python/v6.1/venv/bin/python /Users/master/.espressif/v6.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /Users/master/Desktop/Projects/Droids/firmware/build_g9/bootloader/bootloader.bin
+Bootloader binary size 0x5280 bytes. 0x2d80 bytes (36%) free.
+[9/21] Linking C static library esp-idf/esp_driver_i2c/libesp_driver_i2c.a
+[10/21] Linking C static library esp-idf/driver/libdriver.a
+[11/21] No install step for 'bootloader'
+[12/21] Linking C static library esp-idf/esp_driver_mcpwm/libesp_driver_mcpwm.a
+[13/21] Completed 'bootloader'
+[14/21] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/exercises/m9/pipred.c.obj
+[15/21] Linking C static library esp-idf/espressif__esp32-camera/libespressif__esp32-camera.a
+[16/21] Linking C static library esp-idf/main/libmain.a
+[17/21] Generating esp-idf/esp_system/ld/sections.ld
+Default value for ESP_INT_WDT_TIMEOUT_MS in sdkconfig is 300 but it is 
+800 according to Kconfig.
+Using default value from sdkconfig (300).
+[18/21] Building C object CMakeFiles/hello_world.elf.dir/project_elf_src_esp32s3.c.obj
+[19/21] Linking CXX executable hello_world.elf
+[20/21] Generating binary image from built executable
+esptool v5.3.1
+Creating ESP32-S3 image...
+Merged 3 ELF sections.
+Successfully created ESP32-S3 image.
+Generated /Users/master/Desktop/Projects/Droids/firmware/build_g9/hello_world.bin
+[21/21] cd /Users/master/Desktop/Projects/Droids/firmware/build_g9 && /Users/master/.espressif/tools/python/v6.1/venv/bin/python /Users/master/.espressif/v6.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /Users/master/Desktop/Projects/Droids/firmware/build_g9/partition_table/partition-table.bin /Users/master/Desktop/Projects/Droids/firmware/build_g9/hello_world.bin
+hello_world.bin binary size 0x5a3a0 bytes. Smallest app partition is 0x100000 bytes. 0xa5c60 bytes (65%) free.
+Executing action: all (aliases: build)
+Running ninja in directory /Users/master/Desktop/Projects/Droids/firmware/build_g9
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dio --flash-size 8MB --flash-freq 80m 0x0 build_g9/bootloader/bootloader.bin 0x8000 build_g9/partition_table/partition-table.bin 0x10000 build_g9/hello_world.bin
+or from the "/Users/master/Desktop/Projects/Droids/firmware/build_g9" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"

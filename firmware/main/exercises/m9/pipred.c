@@ -1,6 +1,7 @@
 #include "pipred.h"
 #include <math.h>
 #include <string.h>
+#include "mlp_weights.h"
 
 #define DEG2RAD 0.017453292519943295f
 #define RAD2DEG 57.29577951308232f
@@ -99,4 +100,26 @@ float pipred_bank_predict(const pipred_t *p, int64_t now_us, float lead_s)
     for (int k = 0; k < 4; k++) { z[k] = expf(z[k] - zmax); sum += z[k]; }
     for (int k = 0; k < 4; k++) out += z[k] / sum * (p->bW[k] + p->bV[k] * tau + 0.5f * p->bA[k] * tau * tau);
     return out;
+}
+
+// ---- AUDIT R6 learned predictor. Mirrors rl/m15_pred.py: samples reset after a >0.5 s gap, feats(): last K=8 (w_i - w_last, t_i - t_last) newest-first, then now + lead - t_last.
+void pipred_mlp_update(pipred_t *p, int64_t tc_us, float w)
+{
+    if (p->sN > 0 && (float)(tc_us - p->sT[p->sN - 1]) * 1e-6f > 0.5f) p->sN = 0;
+    if (p->sN == 8) { for (int i = 1; i < 8; i++) { p->sT[i - 1] = p->sT[i]; p->sW[i - 1] = p->sW[i]; } p->sN = 7; }
+    p->sT[p->sN] = tc_us; p->sW[p->sN] = w; p->sN++;
+}
+
+float pipred_mlp_predict(const pipred_t *p, int64_t now_us, float lead_s)
+{
+    if (p->sN == 0) return 0.0f;
+    float x[MLP_IN] = {0}, a[MLP_H], b[MLP_H];
+    int n = p->sN; float wl = p->sW[n - 1]; int64_t tl = p->sT[n - 1];
+    for (int i = 0; i < n - 1; i++) { int j = n - 2 - i; x[2 * i] = p->sW[j] - wl; x[2 * i + 1] = (float)(p->sT[j] - tl) * 1e-6f; }
+    x[MLP_IN - 1] = (float)(now_us - tl) * 1e-6f + lead_s;
+    for (int i = 0; i < MLP_IN; i++) x[i] = (x[i] - MLP_MU[i]) / MLP_SD[i];
+    for (int j = 0; j < MLP_H; j++) { float s = MLP_B0[j]; for (int i = 0; i < MLP_IN; i++) s += x[i] * MLP_W0[i][j]; a[j] = s > 0.0f ? s : 0.0f; }
+    for (int j = 0; j < MLP_H; j++) { float s = MLP_B1[j]; for (int i = 0; i < MLP_H; i++) s += a[i] * MLP_W1[i][j]; b[j] = s > 0.0f ? s : 0.0f; }
+    float o = MLP_B2[0]; for (int i = 0; i < MLP_H; i++) o += b[i] * MLP_W2[i][0];
+    return wl + o * MLP_YSD;
 }
