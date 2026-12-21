@@ -1,0 +1,49 @@
+trials: 36  LIMP: []
+s1 block1 FILT0 rand1    E 1.537 S3 0.593 S1 0.488
+s1 block1 FILT0 rand2    E 1.258 S3 0.625 S1 0.476
+s1 block1 FILT0 sine12   E 1.749 S3 0.620 S1 0.559
+s1 block1 FILT0 still6   E 0.692 S3 0.140 S1 0.038
+s2 block1 FILT1 rand1    E 1.311 S3 0.583 S1 0.466
+s2 block1 FILT1 rand2    E 1.293 S3 0.610 S1 0.475
+s2 block1 FILT1 sine12   E 2.051 S3 0.684 S1 0.590
+s2 block1 FILT1 still6   E 0.831 S3 0.166 S1 0.030
+s3 block1 FILT2 rand1    E 2.379 S3 0.683 S1 0.604
+s3 block1 FILT2 rand2    E 2.040 S3 0.663 S1 0.565
+s3 block1 FILT2 sine12   E 1.508 S3 0.742 S1 0.711
+s3 block1 FILT2 still6   E 0.649 S3 0.196 S1 0.027
+s4 block2 FILT0 rand1    E 1.448 S3 0.604 S1 0.469
+s4 block2 FILT0 rand2    E 1.288 S3 0.583 S1 0.464
+s4 block2 FILT0 sine12   E 1.813 S3 0.705 S1 0.617
+s4 block2 FILT0 still6   E 0.327 S3 0.158 S1 0.034
+s5 block2 FILT2 rand1    E 2.470 S3 0.738 S1 0.630
+s5 block2 FILT2 rand2    E 2.074 S3 0.678 S1 0.564
+s5 block2 FILT2 sine12   E 1.362 S3 0.707 S1 0.673
+s5 block2 FILT2 still6   E 0.876 S3 0.166 S1 0.027
+s6 block2 FILT1 rand1    E 1.520 S3 0.700 S1 0.561
+s6 block2 FILT1 rand2    E 1.303 S3 0.587 S1 0.457
+s6 block2 FILT1 sine12   E 1.532 S3 0.578 S1 0.560
+s6 block2 FILT1 still6   E 0.844 S3 0.206 S1 0.029
+s7 block3 FILT0 rand1    E 1.474 S3 0.575 S1 0.473
+s7 block3 FILT0 rand2    E 1.332 S3 0.662 S1 0.491
+s7 block3 FILT0 sine12   E 2.107 S3 0.647 S1 0.601
+s7 block3 FILT0 still6   E 0.427 S3 0.182 S1 0.033
+s8 block3 FILT1 rand1    E 1.239 S3 0.646 S1 0.509
+s8 block3 FILT1 rand2    E 2.091 S3 0.709 S1 0.516
+s8 block3 FILT1 sine12   E 1.557 S3 0.645 S1 0.549
+s8 block3 FILT1 still6   E 1.660 S3 0.234 S1 0.044
+s9 block3 FILT2 rand1    E 2.394 S3 0.644 S1 0.583
+s9 block3 FILT2 rand2    E 2.163 S3 0.683 S1 0.586
+s9 block3 FILT2 sine12   E 1.499 S3 0.720 S1 0.712
+s9 block3 FILT2 still6   E 0.689 S3 0.174 S1 0.030
+
+== paired vs shipped (FILT 0) within the same block; relative change (arm - shipped)/shipped
+BANK  rand1   per block (E, S3, S1) rel change: -15%,-2%,-5% | +5%,+16%,+20% | -16%,+12%,+8%
+BANK  rand2   per block (E, S3, S1) rel change: +3%,-2%,-0% | +1%,+1%,-1% | +57%,+7%,+5%
+BANK  sine12  per block (E, S3, S1) rel change: +17%,+10%,+5% | -15%,-18%,-9% | -26%,-0%,-9%
+BANK  still6  per block (E, S3, S1) rel change: +20%,+18%,-20% | +158%,+30%,-13% | +288%,+29%,+32%
+BANK: of 9 moving-path pairs lower E in 4, lower S3 in 4, lower S1 in 5; all three in 3; median rel change E +1.1% S3 +0.6% S1 -0.3%
+ABGsm rand1   per block (E, S3, S1) rel change: +55%,+15%,+24% | +71%,+22%,+34% | +62%,+12%,+23%
+ABGsm rand2   per block (E, S3, S1) rel change: +62%,+6%,+19% | +61%,+16%,+22% | +62%,+3%,+19%
+ABGsm sine12  per block (E, S3, S1) rel change: -14%,+20%,+27% | -25%,+0%,+9% | -29%,+11%,+18%
+ABGsm still6  per block (E, S3, S1) rel change: -6%,+40%,-28% | +168%,+5%,-19% | +61%,-4%,-10%
+ABGsm: of 9 moving-path pairs lower E in 3, lower S3 in 0, lower S1 in 0; all three in 0; median rel change E +61.0% S3 +11.9% S1 +21.7%

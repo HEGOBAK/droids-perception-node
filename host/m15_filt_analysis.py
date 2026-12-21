@@ -33,3 +33,18 @@ def get(blk, f, p): return [v for (i, b, ff, pp), v in res.items() if b == blk a
 print("trials:", len(res), " LIMP:", [k for k, v in res.items() if v[3]])
 tab = {}
 for (i, b, f, pp), v in sorted(res.items()): print(f"s{i} block{b} FILT{f} {pp:8s} E {v[0]:.3f} S3 {v[1]:.3f} S1 {v[2]:.3f}")
+
+print("\n== paired vs shipped (FILT 0) within the same block; relative change (arm - shipped)/shipped")
+def key(b, f, p): return [v for (i, bb, ff, pp), v in res.items() if bb == b and ff == f and pp == p][0]
+for arm, name in ((1, "BANK"), (2, "ABGsm")):
+    cnt = {m: 0 for m in "ESJ"}; n = 0; rel = {m: [] for m in "ESJ"}
+    for p in ("rand1", "rand2", "sine12", "still6"):
+        row = []
+        for b in (1, 2, 3):
+            s0, s1_ = key(b, 0, p), key(b, arm, p); d = [(s1_[0] - s0[0]) / s0[0], (s1_[1] - s0[1]) / s0[1], (s1_[2] - s0[2]) / s0[2]]; row.append(d)
+            if p != "still6":
+                n += 1
+                for m, x in zip("ESJ", d): cnt[m] += x < 0; rel[m].append(x)
+        print(f"{name:5s} {p:7s} per block (E, S3, S1) rel change: " + " | ".join(f"{d[0]:+.0%},{d[1]:+.0%},{d[2]:+.0%}" for d in row))
+    allbetter = sum(1 for k in range(n) if rel["E"][k] < 0 and rel["S"][k] < 0 and rel["J"][k] < 0)
+    print(f"{name}: of {n} moving-path pairs lower E in {cnt['E']}, lower S3 in {cnt['S']}, lower S1 in {cnt['J']}; all three in {allbetter}; median rel change E {np.median(rel['E']):+.1%} S3 {np.median(rel['S']):+.1%} S1 {np.median(rel['J']):+.1%}")
