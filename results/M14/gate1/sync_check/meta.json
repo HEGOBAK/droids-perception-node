@@ -1,0 +1,102 @@
+{
+ "args": {
+  "distance_mm": 250.0,
+  "tag": "sync_check",
+  "port": "/dev/cu.usbmodem5B414838131",
+  "baud": 4000000,
+  "speeds": [
+   10.0,
+   20.0,
+   40.0
+  ],
+  "repeats": 2,
+  "block_s": 12.0,
+  "center": -12.0,
+  "span": 14.0,
+  "dot_level": 0.5,
+  "seed": 18,
+  "max_retries": 2,
+  "no_reset": false
+ },
+ "blocks": [
+  {
+   "idx": 0,
+   "speed": 20.0,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797869464.4549491,
+   "t_end": 1797869476.471543,
+   "frames": 46,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 1,
+   "speed": 40.0,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797869480.137992,
+   "t_end": 1797869492.138305,
+   "frames": 46,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 2,
+   "speed": 40.0,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797869496.2255082,
+   "t_end": 1797869508.238372,
+   "frames": 46,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 3,
+   "speed": 20.0,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797869511.57146,
+   "t_end": 1797869523.571828,
+   "frames": 46,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 4,
+   "speed": 10.0,
+   "rep": "A",
+   "attempt": 1,
+   "t_start": 1797869527.138612,
+   "t_end": 1797869539.1389189,
+   "frames": 46,
+   "valid_frac": 1.0
+  },
+  {
+   "idx": 5,
+   "speed": 10.0,
+   "rep": "B",
+   "attempt": 1,
+   "t_start": 1797869542.372227,
+   "t_end": 1797869554.372865,
+   "frames": 46,
+   "valid_frac": 1.0
+  }
+ ],
+ "n_frames": 348,
+ "bad_packets": 0,
+ "git": "86ea7dd",
+ "screen": [
+  1470,
+  956
+ ],
+ "px_per_mm": 5.208333333333333,
+ "dot_y": 707,
+ "radius_px": 78,
+ "flip_cols": [
+  "t_flip",
+  "t_draw",
+  "block",
+  "bearing_deg",
+  "vel_deg_s",
+  "x_px"
+ ],
+ "label_source": "Mac schedule (theta(t) triangle wave); labels only, never used as run-time input"
+}

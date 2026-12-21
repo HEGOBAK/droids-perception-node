@@ -156,9 +156,9 @@ def main():
     pg.quit()
 
     fr = reader.frames
-    hdr = np.array([(f[0], h["seq"], h["t_us"], h["exp20"], h["gain"], h["vts"], h["hts"], h["manual"]) for f in fr for h in [f[1]]], dtype=np.float64)
+    hdr = np.array([(f[0], h["seq"], h["t_us"], h["exp20"], h["gain"], h["vts"], h["hts"], h["manual"], h.get("t_hdr", 0.0)) for f in fr for h in [f[1]]], dtype=np.float64)
     np.savez_compressed(os.path.join(out, "frames.npz"), raw=np.frombuffer(b"".join(f[2] for f in fr), np.uint8).reshape(len(fr), -1),
-                        hdr=hdr, hdr_cols=np.array(["t_mac_recv", "seq", "t_us", "exp20", "gain", "vts", "hts", "manual"]))
+                        hdr=hdr, hdr_cols=np.array(["t_mac_recv", "seq", "t_us", "exp20", "gain", "vts", "hts", "manual", "t_mac_hdr"]))
     np.save(os.path.join(out, "flips.npy"), np.array(flips, dtype=np.float64))
     try:
         git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE).stdout.strip()

@@ -1,0 +1,9 @@
+00:10:59 display 1470x956 vsync=True px_per_mm=5.208 D=250.0 max_bearing=26.6 dot_y=707
+00:11:01 first frame after 1.3 s; queue [(20.0, 'A'), (40.0, 'A'), (40.0, 'B'), (20.0, 'B'), (10.0, 'A'), (10.0, 'B')]
+00:11:16 block 0 v=20.0 rep=A attempt=1 frames=46 valid=1.00
+00:11:32 block 1 v=40.0 rep=A attempt=1 frames=46 valid=1.00
+00:11:48 block 2 v=40.0 rep=B attempt=1 frames=46 valid=1.00
+00:12:03 block 3 v=20.0 rep=B attempt=1 frames=46 valid=1.00
+00:12:19 block 4 v=10.0 rep=A attempt=1 frames=46 valid=1.00
+00:12:34 block 5 v=10.0 rep=B attempt=1 frames=46 valid=1.00
+00:12:36 saved 348 frames, 4300 flips, bad packets 0 -> /Users/master/Desktop/Projects/Droids/host/../results/M14/gate1/sync_check

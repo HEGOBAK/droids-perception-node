@@ -98,6 +98,10 @@ def blob_feats(payload, w=160, h=120):
     return out
 
 
+STAMP = 'fend'
+TAU_SHIFT = 0.0
+
+
 def load(d):
     z = np.load(os.path.join(d, "frames.npz"))
     meta = json.load(open(os.path.join(d, "meta.json")))
@@ -128,7 +132,7 @@ def analyze(d, base, frozen=None):
     n = len(raw)
     F = [blob_feats(raw[i].tobytes()) for i in range(n)]
     valid = np.array([f["valid"] for f in F])
-    t_mac, t_us = hdr[:, 0], hdr[:, 2] / 1e6
+    t_mac, t_us = (hdr[:, 8] if STAMP == 'hdr' else hdr[:, 0]), hdr[:, 2] / 1e6
     b, a0 = np.polyfit(t_us, t_mac, 1)
     res = t_mac - (a0 + b * t_us)
     keep = res <= np.quantile(res, 0.5)
@@ -156,6 +160,7 @@ def analyze(d, base, frozen=None):
         return (r, p, len(X)) if ret_fit else r
     costs = np.array([cost(t) for t in taus])
     j = int(np.nanargmin(costs)); tau = taus[j]
+    tau_fit = tau
     ok = costs <= costs[j] * 1.05
     lo = hi = j
     while lo > 0 and ok[lo - 1]:
@@ -164,6 +169,7 @@ def analyze(d, base, frozen=None):
         hi += 1
     tau_err = max(taus[hi] - tau, tau - taus[lo]) + 1 / 60
     r, p, npts = cost(tau, True)
+    tau = tau + TAU_SHIFT
     px_per_deg = abs(p[0]) if frozen is None else frozen["px_per_deg"]
     print(f"SYNC tau={tau * 1e3:.0f} ms err(5% cost window + 1/60 s)=+-{tau_err * 1e3:.0f} ms  px/deg(measured here)={abs(p[0]):.2f} centroid fit rms={np.sqrt(r):.2f}px n={npts}")
     exp_T = 0.10 if frozen is None else frozen["T_eff_s"]
@@ -267,7 +273,12 @@ def main():
     ap.add_argument("--still", nargs="+", help="still_pos_* dirs for the position-dependent baseline")
     ap.add_argument("--save-frozen", help="write frozen parameters (fit mode)")
     ap.add_argument("--frozen", help="load frozen parameters (confirmatory mode)")
+    ap.add_argument('--stamp', default='fend', choices=['fend', 'hdr'], help='Mac-side frame stamp: end of transfer (default, used in gate 1) or header-line arrival')
+    ap.add_argument('--tau-shift', type=float, default=0.0, help='sensitivity test: add this many seconds to the fitted tau')
     a = ap.parse_args()
+    global STAMP, TAU_SHIFT
+    STAMP = a.stamp
+    TAU_SHIFT = a.tau_shift
     if a.frozen:
         fz = json.load(open(a.frozen)); base = fz["base"]
     else:
