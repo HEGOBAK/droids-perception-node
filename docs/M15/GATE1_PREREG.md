@@ -1,0 +1,27 @@
+# M15 gate 1 - pre-registration (written and committed BEFORE any run of the new code)
+
+Idea under test: the actuator (SG90 + turntable backlash, deadband, reversal gain 1.26, dead time, slew) is the bottleneck of PI+PRED (M14 gate 2a: a perfect velocity sensor gains <= 0.09 deg). Could a better actuator behaviour (e.g. an IMU-based inner loop / learned backlash model) help?
+Gate 1 asks the ceiling question first: **how much would PI+PRED gain if the actuator were perfect?** If a perfect actuator does not help, no inner loop (classic or learned) can.
+
+## Fixed in advance
+* Sim: rl/sim.py, plant parameters rl/measured.json (ranges +-30 % as in M10-M14), controller rl/baselines.py PIPred with rl/pred_params.json (shipped PI+PRED). Unchanged.
+* Variants (rl/m15_gate1.py). After build_rig the plant parameters are overridden:
+  A   shipped PI+PRED, full plant (baseline).
+  O0  PERFECT ACTUATOR, shipped controller gains but bl=0: gain=1, backlash=0, deadband=0, dead=0, tau=0.001 s, vmax=1e4 deg/s. Camera, display latency, IMU lag, the firmware 150 deg/s command slew limit (sim.limit) and path are unchanged.
+  O1  as O0 but PIPred kp, ki, L0, alpha, beta, gamma, lead, ff re-tuned for the perfect plant (coordinate descent, 2 sweeps, train seeds only), bl=0. This stops the oracle being handicapped by gains tuned to the flawed plant.
+  Single-flaw ablations (information only, not part of the decision): X_back (backlash=0, deadband=0, bl=0), X_dead (dead=0), X_gain (gain=1), X_lag (tau=0.001, vmax=1e4).
+* Train seeds (for O1 tuning): 400000-400039. Test seeds: 500000-500199 (fresh: not used by M10-M14). Test is run once after O1 params are frozen and this file plus the code are committed.
+* Paths: random, sine0.25 (decision); still, sine0.5 (reported; sine0.5 saturates the rig so it is not a decision path). 20 s episodes, RMS after 1 s, as baselines.run_episode. Paired by seed.
+* Statistic: mean paired difference RMS(O) - RMS(A) in deg with 95 % bootstrap CI (10000 resamples over seeds).
+
+## Predictions (written first)
+Q1 O0 improves random by 0.1-0.6 deg and sine0.25 by 0.3-1.5 deg (camera delay and the unpredictable path remain).
+Q2 O1 gains more than O0 by 0.0-0.3 deg on random.
+Q3 Backlash+deadband is the single most valuable flaw to remove (X_back gain > each of X_dead, X_gain, X_lag) on random.
+Q4 O0 and O1 do not hurt `still` by more than 0.05 deg.
+
+## Decision rule (fixed now)
+* PROCEED to gate 2 (does the IMU resolve the real backlash/deadband; are sim plant values right) only if O0 or O1 beats A on BOTH random and sine0.25 with CI entirely below 0 and mean improvement >= 0.15 deg RMS (about 10 % of the rig PRED RMS ~1.5 deg) on both.
+* Otherwise KILL the actuator-compensation barrier and move to the next candidate barrier, declared before it is touched.
+* Caveat fixed now: measured.json backlash (2 deg) is "NOT identified: assumed". A PROCEED is provisional until gate 2 identifies the plant from the IMU, and the oracle is then re-run with the identified plant (disclosed as a second run, not a replacement). A KILL stands only if it also holds for plant values at the pessimistic end of the measured range; gate 1 therefore also reports O0 with backlash=4 deg, deadband=2 deg in the baseline plant (sensitivity A4/O0_4), information only.
+* Any later inner loop (classic or learned) must capture >= 50 % of the oracle gain on the rig to count; this is fixed here so it cannot be relaxed after seeing results.
