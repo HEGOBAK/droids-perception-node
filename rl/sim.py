@@ -109,8 +109,11 @@ def sample_params(rng, ranges=None):
     ranges may carry "_mode": "train" (fewer than 2 tail parameters) or "test" (at least 2): the held-out rigs of the generalization gate."""
     ranges = dict(ranges or TRAIN)
     mode = ranges.pop("_mode", None)
+    lowplay = ranges.pop("_lowplay", False)          # M11b: half of the training rigs have little play / deadband (the replay gate failed there)
     while True:
         p = {name: rng.uniform(low, high) for name, (low, high) in ranges.items()}
+        if lowplay and rng.random() < 0.5:
+            p["backlash"], p["deadband"] = rng.uniform(0.5, 2.0), rng.uniform(0.5, 1.6)
         if mode is None or (mode == "train") == (n_tails(p, ranges) < 2):
             return p
 

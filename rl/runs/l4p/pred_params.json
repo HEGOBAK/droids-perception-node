@@ -1,0 +1,14 @@
+{
+ "pipred": {
+  "kp": 3.5,
+  "ki": 10,
+  "L0": 0.0,
+  "alpha": 0.7,
+  "beta": 0.7,
+  "gamma": 0.1,
+  "lead": 0.025,
+  "ff": 0.75,
+  "bl": 2
+ },
+ "note": "T5: kp3.5/ki10 set (tune4) with L0 centred in its stable window (-50..+50 ms in sim, true L0_eff about -10). Faster tune5 set (kp10, L0 -0.005; sine 2.7) is in results/M10/pred_params_tune5_fast.json: window only -20..+10 ms."
+}
