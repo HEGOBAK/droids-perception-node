@@ -13,7 +13,7 @@ import audit_r6_sim_pred as r6
 def path_of(n):
     if n == "still4": return lambda t: ramp(t / 2.0) * -5.0
     if n == "sine30": return lambda t: ramp(t / 2.0) * 14 * math.sin(2 * math.pi * 0.3 * t)
-    if n == "sine07": return lambda t: ramp(t / 2.0) * 18 * math.sin(2 * math.pi * 0.07 * t)
+    if n == "sine07": return lambda t: ramp(t / 2.0) * 10 * math.sin(2 * math.pi * 0.07 * t)
     if n == "tri20": return lambda t: ramp(t / 2.0) * 10 * (2 / math.pi) * math.asin(math.sin(2 * math.pi * 0.2 * t))
     if n in ("hm1", "hm2"): hp = HoldMovePath(10.0, 501 if n == "hm1" else 502); return lambda t: float(hp.bearing(t))
     rp = {"rand3": (15, 301, .5), "rand4": (15, 302, .5)}[n]
