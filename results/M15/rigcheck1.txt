@@ -1,0 +1,8 @@
+plant G PRED random RMS 1.949 (sd 0.98)
+plant G PRED still  RMS 1.581 (sd 1.03)
+plant G PI   random RMS 3.346 (sd 0.86)
+plant G PI   still  RMS 0.612 (sd 0.24)
+plant old2/2 PRED random RMS 2.176 (sd 0.84)
+plant old2/2 PRED still  RMS 0.731 (sd 0.69)
+plant old2/2 PI   random RMS 4.503 (sd 2.90)
+plant old2/2 PI   still  RMS 1.020 (sd 1.79)
