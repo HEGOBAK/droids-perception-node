@@ -1,0 +1,16 @@
+still6  fit        PRED peak   6.2 rms 0.09 travel   7.3 | RL peak   6.2 rms 0.10 travel   7.3
+still6  play-30%   PRED peak   6.3 rms 0.06 travel   7.3 | RL peak   6.3 rms 0.07 travel   7.3
+still6  play+30%   PRED peak   6.2 rms 0.13 travel   7.3 | RL peak   6.2 rms 0.13 travel   7.3
+still6  delay+30%  PRED peak   6.1 rms 0.09 travel   7.3 | RL peak   6.2 rms 0.10 travel   7.2
+sine12  fit        PRED peak  12.4 rms 1.61 travel  17.3 | RL peak  12.7 rms 1.08 travel  26.7
+sine12  play-30%   PRED peak  12.7 rms 1.17 travel  17.1 | RL peak  13.0 rms 1.15 travel  27.1
+sine12  play+30%   PRED peak  12.0 rms 2.03 travel  17.5 | RL peak  12.9 rms 0.88 travel  26.1
+sine12  delay+30%  PRED peak  12.6 rms 2.27 travel  17.5 | RL peak  12.8 rms 1.27 travel  26.8
+rand1   fit        PRED peak  13.9 rms 1.38 travel  20.8 | RL peak  13.4 rms 0.99 travel  30.1
+rand1   play-30%   PRED peak  14.5 rms 1.09 travel  21.6 | RL peak  13.6 rms 1.04 travel  29.1
+rand1   play+30%   PRED peak  13.5 rms 1.63 travel  21.0 | RL peak  13.0 rms 1.07 travel  29.5
+rand1   delay+30%  PRED peak  13.8 rms 1.77 travel  20.1 | RL peak  14.1 rms 1.33 travel  27.6
+rand2   fit        PRED peak  11.8 rms 1.18 travel  17.0 | RL peak  12.1 rms 1.05 travel  26.7
+rand2   play-30%   PRED peak  12.2 rms 0.87 travel  17.0 | RL peak  12.7 rms 1.09 travel  27.1
+rand2   play+30%   PRED peak  11.3 rms 1.48 travel  17.3 | RL peak  11.2 rms 1.03 travel  26.7
+rand2   delay+30%  PRED peak  11.4 rms 1.54 travel  16.6 | RL peak  12.1 rms 1.22 travel  25.5
