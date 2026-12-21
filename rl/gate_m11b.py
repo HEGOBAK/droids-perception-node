@@ -23,7 +23,7 @@ if __name__=='__main__':
     rngs={'ood':OOD,'rig':TRAIN,'held':dict(WIDE,_mode='test'),'seen':dict(WIDE,_mode='train')}[m]
     allD=[]
     for kind in ['still','sine0.25','random']:
-        C=[run(run_dir,kind,300000+i,rngs) for i in range(30)]; B=[base(kind,300000+i,rngs) for i in range(30)]
+        C=[run(run_dir,kind,300000+i,rngs) for i in range(int(os.environ.get("N","30")))]; B=[base(kind,300000+i,rngs) for i in range(int(os.environ.get("N","30")))]
         d=np.array([c[0]-b[0] for c,b in zip(C,B)]); m,lo,hi=boot(d); allD+=list(d)
         print(f"{kind:9s} B rms {np.mean([b[0] for b in B]):.2f} C rms {np.mean([c[0] for c in C]):.2f}  C-B {m:+.3f} [{lo:+.3f},{hi:+.3f}]  travel B {np.mean([b[1] for b in B]):.0f} C {np.mean([c[1] for c in C]):.0f} deg/s")
     m,lo,hi=boot(np.array(allD)); print(f"pooled C-B {m:+.3f} [{lo:+.3f},{hi:+.3f}]")
