@@ -4,7 +4,12 @@
 # M11 build (RL policy): idf.py -B build_m11 -DM11_BUILD=1 build   (park: -DM11_SERVO_OFF=1)
 # M9 build (predictor): idf.py -B build_m9 -DM9_BUILD=1 build
 # M8 test build (does not change the default M7 build): idf.py -B build_m8 -DM8_BUILD=1 build
-if(CAM_SWEEP)
+if(CAM_STREAM)
+idf_component_register(SRCS "exercises/servo_test/cam_stream_main.c" "exercises/m4/vision.c"
+                       PRIV_REQUIRES esp_driver_gpio esp_timer vfs
+                       INCLUDE_DIRS "")
+idf_component_optional_requires(PRIVATE esp_driver_usb_serial_jtag)
+elseif(CAM_SWEEP)
 idf_component_register(SRCS "exercises/servo_test/cam_sweep_main.c" "exercises/m4/vision.c" "exercises/m3/servo.c"
                               "exercises/m2/i2c_bus.c" "exercises/m2/imu.c" "exercises/m2/imu_calibration.c"
                               "exercises/m2/imu_filter.c" "exercises/m2/imu_tilt.c"
