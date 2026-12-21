@@ -99,3 +99,7 @@ Paired RMS change vs base camera (retuned per variant), random / sine0.25 / C:
 * all three: -0.65 / -0.33 / -1.91 (V_all 0.68 on random vs the 4a state oracle 0.61: within 0.07).
 * Reading: camera LATENCY is the dominant physical limit (about 2x the noise effect on smooth paths, 10x on stop-go). Predictions: latency largest hit; noise <= 10 % of the gap MISS (noise 0.23 of 0.68 = 34 % on random); V_all within 0.15 of T0 hit; frame rate untested.
 * Implication: nothing in the controller can remove the latency; only prediction (which the four failed gates tried) or hardware. The measured chain on the rig is hidden ~65 ms + processing ~50-70 ms + screen ~60 ms (M8).
+
+## Rig check #1 (offline, existing rig data; coordinator/LESSON 3 reminder at 17:19Z) - prediction written BEFORE running
+Rig data: results/M10/night (3 repeats, `random` path, PI 8/120 and shipped PI+PRED T5): PRED random RMS 1.62/1.92/1.76 (with IMU-vs-screen bias), 1.03/1.04/1.05 (bias removed, 'rms_nb'); PI 1.98/1.88/1.96 (rms), 1.74/1.79/1.86 (nb); still PRED rms_nb 0.07-0.14.
+Prediction: the shipped controller (rl/pred_params.json, no calibration, bl 2) on the rig-fitted plant G of gates 3a-6 gives random PRED RMS in 0.9-1.7 deg (brackets rig nb 1.04 .. biased 1.9) while the old 2/2 plant gives >= 2.2 (the earlier gap that motivated M10's refit). PI (baselines.PI 8/120) on G: 1.5-2.5. If so the rig-fitted plant is a better simulator of this rig than the assumed one, supporting gates 1c-6 (all on G). If not, the sim claims need a caveat.
