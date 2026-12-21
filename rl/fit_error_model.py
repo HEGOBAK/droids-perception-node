@@ -14,7 +14,7 @@ from baselines import PIPred, load_pred
 from analyze_sysid import Log
 from analyze_tracking import bearing_at
 ROOT = os.path.join(HERE, "..")
-DELTA, S, RES_MAX, HIST = 0.12, 0.6, 3.0, 4
+DELTA, S, RES_MAX, HIST = float(os.environ.get("FEM_DELTA", 0.12)), 0.6, 3.0, 4
 MASK = [4, 6] + [11 + 4 * k + j for k in range(HIST) for j in (1, 2)]            # theta_prev, pan_rate, hist theta, hist residual
 
 def trial(f):
@@ -62,7 +62,7 @@ if __name__ == "__main__":
     ya = torch.tensor(np.clip(S * Ya, -RES_MAX, RES_MAX) / RES_MAX, dtype=torch.float32)
     trials = np.unique(Ga); rng = np.random.default_rng(0); vt = set(rng.choice(trials, max(len(trials) // 6, 1), replace=False)); vm = torch.tensor([g in vt for g in Ga])
     net = torch.nn.Sequential(torch.nn.Linear(A.shape[1], 32), torch.nn.Tanh(), torch.nn.Linear(32, 32), torch.nn.Tanh(), torch.nn.Linear(32, 1))
-    opt = torch.optim.Adam(net.parameters(), 1e-3, weight_decay=1e-3); best = (1e9, None); tr = torch.where(~vm)[0]; va = torch.where(vm)[0]
+    opt = torch.optim.Adam(net.parameters(), 1e-3, weight_decay=float(os.environ.get("FEM_WD", 1e-3))); best = (1e9, None); tr = torch.where(~vm)[0]; va = torch.where(vm)[0]
     for ep in range(400):
         p = tr[torch.randperm(len(tr))]
         for i in range(0, len(p), 256):

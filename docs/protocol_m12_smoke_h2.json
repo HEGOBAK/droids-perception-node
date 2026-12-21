@@ -1,0 +1,73 @@
+{
+ "name": "M12 smoke: supervised error model h2 (horizon 0.06 s, wd 1e-4, speed gate on) (rl/fit_error_model.py, trained on real rig PRED logs, held-out = results/M11b), PRED vs RL (fixed trust) vs RLA (online trust gain, ADAPT ON), 2 blocks x 4 paths, 12/6 deg envelope with ramp. Selection data: excluded from the frozen session. Rule (written before data): RL or RLA beats PRED on >=2 of 3 moving paths by pair-median AND pooled median < 0, kick <= PRED's max kick, travel <= 1.5x, still diff <= +0.10, no LIMP, peak <= 20.",
+ "master_seed": 20261230,
+ "controllers": [
+  "PRED",
+  "RL",
+  "RLA"
+ ],
+ "metric": "rms",
+ "alpha": 0.05,
+ "duration_s": 30,
+ "discard_s": 3,
+ "rehome_s": 2,
+ "countdown_s": 1,
+ "pilot_blocks": 0,
+ "blocks": 2,
+ "paths": [
+  {
+   "name": "still6",
+   "path": "still",
+   "bearing": 6,
+   "ramp": 2
+  },
+  {
+   "name": "sine12",
+   "path": "sine",
+   "amp": 12,
+   "freq": 0.25,
+   "ramp": 2
+  },
+  {
+   "name": "rand1",
+   "path": "random",
+   "amp": 15,
+   "max_rate": 40,
+   "seed": 101
+  },
+  {
+   "name": "rand2",
+   "path": "random",
+   "amp": 15,
+   "max_rate": 40,
+   "seed": 102
+  }
+ ],
+ "send": {
+  "PRED": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "ZERO",
+   "ADAPT OFF"
+  ],
+  "RL": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "ZERO",
+   "ADAPT OFF",
+   "OBS ON"
+  ],
+  "RLA": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "ZERO",
+   "ADAPT ON"
+  ]
+ },
+ "aliases": {
+  "RLA": "RL"
+ }
+}
