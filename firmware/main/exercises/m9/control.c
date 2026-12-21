@@ -117,6 +117,7 @@ void control_task(void *argument)   // priority 6
     float e_ref = tanf(boresight * DEG2RAD_F) / tanf(HFOV_DEG * DEG2RAD_F);   // e where the dot is at bearing = pan
     float Ip = 0, prev_cmd = 0, dir = 0;
     float KP = KP_DEFAULT, KI = KI_DEFAULT;   // M10: plain-PI gains, KP <v> / KI <v> at run time
+    int filt_mode = 0;                     // M15: FILT command: 0 shipped, 1 bank, 2 smoothed
     int64_t lat_us = 0;                    // M15: artificial extra delay of camera results (LAT command), 0 = off
     vision_result_t dl_buf[16]; int64_t dl_seen[16]; int dl_n = 0; int64_t dl_last_frame = -1; vision_result_t dl_eff = {0}; bool dl_have = false;
     float db_deg = DB_DEFAULT_DEG;         // M10: error deadband with hysteresis (resume at 1.5x); command + integrator frozen inside
@@ -140,6 +141,7 @@ void control_task(void *argument)   // priority 6
             else if (cmd.type == CMD_ZERO) { zero_requested = true; stalled = false; stall_count = 0; base_est = 0; }
             else if (cmd.type == CMD_KP) { KP = cmd.arg; }
             else if (cmd.type == CMD_KI) { KI = cmd.arg; I = 0; }
+            else if (cmd.type == CMD_FILT) { filt_mode = (int)lroundf(cmd.arg); pipred_reset(&pp); }
             else if (cmd.type == CMD_LAT) { lat_us = (int64_t)lroundf(cmd.arg * 1000.0f); dl_n = 0; dl_have = false; }
             else if (cmd.type == CMD_DB) { db_deg = cmd.arg; db_hold = db_hold_p = false; }
             else if (cmd.type == CMD_BORE) { boresight = cmd.arg; e_ref = tanf(boresight * DEG2RAD_F) / tanf(HFOV_DEG * DEG2RAD_F); }
@@ -222,7 +224,9 @@ void control_task(void *argument)   // priority 6
                     int64_t tc_us = latest.capture_us - (int64_t)lroundf(PRED_PARAMS.L0 * 1e6f);
                     float e_raw = (latest.cx - 79.5f) / 79.5f;
                     dbg_w = pipred_world_bearing(&pp, tc_us, e_raw, HFOV_DEG, boresight);
-                    pipred_update(&pp, &PRED_PARAMS, tc_us, dbg_w);
+                    if (filt_mode == 1) pipred_bank_update(&pp, tc_us, dbg_w);       // bank first: needs the previous tw_us
+                    if (filt_mode == 2) { pipred_params_t sm = PRED_PARAMS; sm.beta *= 0.5f; sm.gamma *= 0.5f; pipred_update(&pp, &sm, tc_us, dbg_w); }
+                    else pipred_update(&pp, &PRED_PARAMS, tc_us, dbg_w);
                     last_valid_us = now_us;
                 }
             }
@@ -231,7 +235,7 @@ void control_task(void *argument)   // priority 6
         if (pp.have && now_us - last_valid_us > PRED_LOST_US) { pp.have = false; }   // keeps the history, drops the estimate
 
         bool pred_active = !test_active && !centring && mode == 2 && pp.have && pan_ok && pan_fresh;
-        float w_pred = pp.have ? pipred_predict(&pp, now_us, PRED_PARAMS.lead) : 0.0f;
+        float w_pred = pp.have ? (filt_mode == 1 ? pipred_bank_predict(&pp, now_us, PRED_PARAMS.lead) : pipred_predict(&pp, now_us, PRED_PARAMS.lead)) : 0.0f;
         float dbg_e_p = 0;
         if (test_active) {
             // tracker off: e is only logged

@@ -59,6 +59,12 @@ bool commands_parse(const char *line, command_t *out)
         out->type = CMD_LAT;
         return true;
     }
+    if (strncmp(line, "FILT ", 5) == 0) {                            // M15: FILT <0 shipped | 1 bank | 2 shipped with beta,gamma x0.5>
+        char *end = NULL;
+        if (!parse_float(line + 5, 0.0f, 2.0f, &out->arg, &end) || *end != 0) return false;
+        out->type = CMD_FILT;
+        return true;
+    }
     if (strncmp(line, "KP ", 3) == 0) {                              // KP <1..60>: plain-PI proportional gain
         char *end = NULL;
         if (!parse_float(line + 3, 1.0f, 60.0f, &out->arg, &end) || *end != 0) return false;

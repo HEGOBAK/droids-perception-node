@@ -1,0 +1,53 @@
+{
+ "name": "M15 gate 8: filter bank rig test (docs/M15/GATE1_PREREG.md Gate 8)",
+ "master_seed": 20261232,
+ "controllers": [
+  "PRED"
+ ],
+ "metric": "rms",
+ "alpha": 0.05,
+ "duration_s": 30,
+ "discard_s": 3,
+ "rehome_s": 2,
+ "countdown_s": 1,
+ "pilot_blocks": 0,
+ "blocks": 1,
+ "paths": [
+  {
+   "name": "still6",
+   "path": "still",
+   "bearing": 6,
+   "ramp": 2
+  },
+  {
+   "name": "sine12",
+   "path": "sine",
+   "amp": 12,
+   "freq": 0.25,
+   "ramp": 2
+  },
+  {
+   "name": "rand1",
+   "path": "random",
+   "amp": 15,
+   "max_rate": 40,
+   "seed": 101
+  },
+  {
+   "name": "rand2",
+   "path": "random",
+   "amp": 15,
+   "max_rate": 40,
+   "seed": 102
+  }
+ ],
+ "send": {
+  "PRED": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "FILT 2",
+   "ZERO"
+  ]
+ }
+}

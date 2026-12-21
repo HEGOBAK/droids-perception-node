@@ -14,6 +14,9 @@ typedef struct {
     bool have;                       // an estimate exists
     float W, V, A;                   // bearing (deg), speed (deg/s), acceleration (deg/s^2) at tw_us
     int64_t tw_us;
+    // M15 bank (FILT 1): 4 alpha-beta-gamma members mixed by softmax(-lam * EMA innovation^2); cleared by pipred_reset (memset)
+    float bW[4], bV[4], bA[4], bEma[4];
+    int bN;
 } pipred_t;
 
 void pipred_reset(pipred_t *p);                                  // start, ZERO, lost target: clears history and filter
@@ -25,3 +28,7 @@ void pipred_update(pipred_t *p, const pipred_params_t *k, int64_t tc_us, float w
 float pipred_predict(const pipred_t *p, int64_t now_us, float lead_s);               // w_pred
 // The 3 extra RL inputs: [w_pred(now, no lead) - pan, v, min(now - tw, 0.5)]
 void pipred_features(const pipred_t *p, int64_t now_us, float pan, float out[3]);
+
+// M15: filter bank (rl/m15_pred.py Bank, lam 4, r 0.1). Call pipred_bank_update at every new valid frame (tc_us, w) and pipred_bank_predict instead of pipred_predict.
+void pipred_bank_update(pipred_t *p, int64_t tc_us, float w);
+float pipred_bank_predict(const pipred_t *p, int64_t now_us, float lead_s);

@@ -66,3 +66,37 @@ void pipred_features(const pipred_t *p, int64_t now_us, float pan, float out[3])
     out[1] = p->V;
     out[2] = since < 0.5f ? since : 0.5f;
 }
+
+// ---- M15 filter bank. tw_us is shared with the shipped filter (set by pipred_update, which must run on the same frame AFTER this call).
+static const float BANK_M[4][3] = {{0.7f, 0.3f, 0.0f}, {0.7f, 0.5f, 0.1f}, {0.8f, 0.8f, 0.3f}, {0.9f, 1.2f, 0.6f}};   // alpha, beta, gamma
+#define BANK_LAM 4.0f
+#define BANK_R 0.1f
+
+void pipred_bank_update(pipred_t *p, int64_t tc_us, float w)
+{
+    float dt = (float)(tc_us - p->tw_us) * 1e-6f;                // tw_us still holds the PREVIOUS frame time here
+    if (p->bN == 0 || !p->have || dt <= 0.0f || dt > 0.5f) {
+        for (int k = 0; k < 4; k++) { p->bW[k] = w; p->bV[k] = 0.0f; p->bA[k] = 0.0f; }
+        p->bN = p->bN + 1;
+        return;
+    }
+    for (int k = 0; k < 4; k++) {
+        float pred = p->bW[k] + p->bV[k] * dt + 0.5f * p->bA[k] * dt * dt;
+        float r = w - pred;
+        p->bEma[k] = (p->bN > 1) ? (1.0f - BANK_R) * p->bEma[k] + BANK_R * r * r : r * r;
+        p->bW[k] = pred + BANK_M[k][0] * r;
+        p->bV[k] += p->bA[k] * dt + BANK_M[k][1] * r / dt;
+        p->bA[k] += 2.0f * BANK_M[k][2] * r / (dt * dt);
+    }
+    p->bN++;
+}
+
+float pipred_bank_predict(const pipred_t *p, int64_t now_us, float lead_s)
+{
+    float tau = (float)(now_us - p->tw_us) * 1e-6f + lead_s;
+    float z[4], zmax = -1e30f, sum = 0.0f, out = 0.0f;
+    for (int k = 0; k < 4; k++) { z[k] = -BANK_LAM * p->bEma[k]; if (z[k] > zmax) zmax = z[k]; }
+    for (int k = 0; k < 4; k++) { z[k] = expf(z[k] - zmax); sum += z[k]; }
+    for (int k = 0; k < 4; k++) out += z[k] / sum * (p->bW[k] + p->bV[k] * tau + 0.5f * p->bA[k] * tau * tau);
+    return out;
+}
