@@ -1,0 +1,12 @@
+sine0.25  B1: A 3.479  B1 3.498  diff +0.019 [-0.057, +0.095]  better in 54% of seeds
+sine0.25  B2: A 3.479  B2 3.588  diff +0.109 [+0.035, +0.188]  better in 46% of seeds
+sine0.25  O: A 3.479  O 3.360  diff -0.119 [-0.188, -0.045]  better in 81% of seeds
+sine0.5   B1: A 7.842  B1 7.713  diff -0.128 [-0.166, -0.089]  better in 74% of seeds
+sine0.5   B2: A 7.842  B2 7.798  diff -0.043 [-0.101, +0.015]  better in 52% of seeds
+sine0.5   O: A 7.842  O 7.354  diff -0.487 [-0.546, -0.428]  better in 88% of seeds
+random    B1: A 2.405  B1 2.416  diff +0.012 [-0.088, +0.089]  better in 48% of seeds
+random    B2: A 2.405  B2 2.482  diff +0.077 [-0.020, +0.152]  better in 30% of seeds
+random    O: A 2.405  O 2.318  diff -0.087 [-0.190, -0.007]  better in 74% of seeds
+still     B1: A 0.886  B1 0.800  diff -0.086 [-0.207, +0.004]  better in 50% of seeds
+still     B2: A 0.886  B2 0.818  diff -0.068 [-0.205, +0.040]  better in 40% of seeds
+still     O: A 0.886  O 0.772  diff -0.114 [-0.246, -0.015]  better in 67% of seeds
