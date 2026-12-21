@@ -39,7 +39,7 @@ import serial_link as sl
 import target_screen as ts
 
 PATH_KEYS = {"bearing": "--bearing", "amp": "--amp", "freq": "--freq", "period": "--period",
-             "max_rate": "--max-rate", "fmax": "--fmax", "seed": "--seed"}
+             "max_rate": "--max-rate", "fmax": "--fmax", "seed": "--seed", "ramp": "--ramp"}
 
 
 # ================================================================= protocol + plan

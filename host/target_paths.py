@@ -189,14 +189,28 @@ def fit_amplitude(center, amp, limit, name="amp"):
     return room, f"{name} {amp:.1f}° does not fit on the screen, using {room:.1f}° (limit ±{limit:.1f}°)"
 
 
+class RampPath:
+    """M11b: the excursion from `center` grows with a smoothstep over `ramp` s from t = 0 (zero before): no full-speed start for a cold filter, no step for a still dot."""
+
+    def __init__(self, inner, center, ramp):
+        self.inner, self.center, self.ramp = inner, center, ramp
+        self.params = dict(inner.params, ramp=ramp)
+
+    def bearing(self, t):
+        t = np.asarray(t, dtype=float)
+        u = np.clip(t / self.ramp, 0.0, 1.0)
+        return self.center + (self.inner.bearing(t) - self.center) * (u * u * (3 - 2 * u))
+
+
 def make_path(kind, limit_deg, bearing=0.0, amp=15.0, freq=0.2, period=2.0,
-              max_rate=60.0, seed=None, fmax=0.5, jitter=0.0):
+              max_rate=60.0, seed=None, fmax=0.5, jitter=0.0, ramp=0.0):
     """Build the path the CLI asked for, made to fit in ±limit_deg. Returns (path, warnings)."""
     warnings = []
     if kind == "still":
         if abs(bearing) > limit_deg:
             warnings.append(f"bearing {bearing:.1f}° clamped to ±{limit_deg:.1f}°")
-        return ClampedPath(StillPath(bearing), limit_deg), warnings
+        still = ClampedPath(StillPath(bearing), limit_deg)
+        return (ClampedPath(RampPath(still, 0.0, ramp), limit_deg) if ramp > 0 else still), warnings
     amp, warn = fit_amplitude(bearing, amp, limit_deg)
     if warn:
         warnings.append(warn)
@@ -210,4 +224,6 @@ def make_path(kind, limit_deg, bearing=0.0, amp=15.0, freq=0.2, period=2.0,
         path = RandomPath(amp, max_rate, seed, fmax, center=bearing)
     else:
         raise ValueError(f"unknown path {kind!r}")
+    if ramp > 0 and kind == "sine":
+        path = RampPath(path, bearing, ramp)
     return ClampedPath(path, limit_deg), warnings

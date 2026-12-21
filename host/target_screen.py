@@ -38,6 +38,7 @@ def parse_args(argv=None):
     p.add_argument("--bearing", type=float, default=0.0, help="still bearing / centre of the other paths, deg (+ = left)")
     p.add_argument("--amp", type=float, default=15.0, help="sine/step/random amplitude, deg")
     p.add_argument("--freq", type=float, default=0.2, help="sine frequency, Hz")
+    p.add_argument("--ramp", type=float, default=0.0, help="M11b: still/sine excursion grows with a smoothstep over RAMP s from the run start (0 = off)")
     p.add_argument("--period", type=float, default=2.0, help="step: seconds between jumps")
     p.add_argument("--jitter", type=float, default=0.0, help="step: each hold lasts period ± U(0, JITTER) s (M8 latency)")
     p.add_argument("--sync", type=int, default=0, metavar="N",
@@ -270,7 +271,7 @@ class TargetApp:
         self.geom = tp.Geometry(self.w, cal["px_per_mm"], a.distance_mm, cal["center_offset_px"],
                                 a.dot_mm, a.bearing_sign)
         self.path, self.warnings = tp.make_path(a.path, self.geom.max_bearing(), a.bearing, a.amp,
-                                                a.freq, a.period, a.max_rate, a.seed, a.fmax, a.jitter)
+                                                a.freq, a.period, a.max_rate, a.seed, a.fmax, a.jitter, a.ramp)
         if a.path == "random":
             a.seed = self.path.params["seed"]            # keep the same seed when rebuilding
 
