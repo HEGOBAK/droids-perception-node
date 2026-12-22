@@ -10,7 +10,12 @@ mkdir -p results/AUDIT/rig_g10
 i=0
 for f in 3 0 4 0 3 4 0 3 4 0 4 3 0 4 3; do
   i=$((i+1)); [ $i -lt ${G10_START:-1} ] && continue
-  .venv/bin/python host/run_trials.py docs/protocol_audit_g10_filt$f.json -D 250 --out results/AUDIT/rig_g10/s${i}_filt$f --port /dev/cu.usbmodem5B414838131 --boot-wait 16 --dot-level 0.5 --autostart > results/AUDIT/rig_g10/s${i}_filt$f.log 2>&1
+  .venv/bin/python host/run_trials.py docs/protocol_audit_g10_filt$f.json -D 250 --out results/AUDIT/rig_g10/s${i}_filt$f --port /dev/cu.usbmodem5B414838131 --boot-wait 16 --dot-level 0.5 --autostart --max-invalid 1 > results/AUDIT/rig_g10/s${i}_filt$f.log 2>&1
+  if ! grep -q "session complete" results/AUDIT/rig_g10/s${i}_filt$f.log; then
+    echo "SESSION $i DID NOT COMPLETE (LIMP, guard give-up or crash): parking servo-off and stopping"
+    ( . ~/.espressif/tools/activate_idf_v6.1.sh >/dev/null 2>&1; cd firmware && idf.py -B build_m9_off -p /dev/cu.usbmodem5B414838131 flash >/dev/null 2>&1 )
+    exit 4
+  fi
   if [ $i -eq ${G10_STOP_AFTER:-15} ]; then echo "stopped after session $i"; exit 0; fi
 done
 echo ALLDONE > results/AUDIT/rig_g10/done.txt

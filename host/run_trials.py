@@ -270,8 +270,8 @@ class Session:
                 return len(self.todo())
             if status == "invalid":                      # M12 guard: park (the dot sits at 0 deg, the robot is idle), raise the window, wait, retry the same trial
                 self.invalid_streak = getattr(self, "invalid_streak", 0) + 1
-                if self.invalid_streak > 40:
-                    print("GUARD: 40 invalid trials in a row, giving up", flush=True)
+                if self.invalid_streak > self.args.max_invalid:
+                    print(f"GUARD: {self.args.max_invalid + 1} invalid trials in a row, giving up", flush=True)
                     return len(self.todo())
                 for _ in range(30):
                     raise_window()
@@ -328,6 +328,7 @@ def parse_args(argv=None):
     p.add_argument("--port", default="/dev/cu.usbmodem1201")
     p.add_argument("--parser", choices=["auto", "text", "telemetry"], default="auto")
     p.add_argument("--no-serial", action="store_true")
+    p.add_argument("--max-invalid", type=int, default=40, help="give up the session after this many invalid (<90 %% valid frames) trials in a row (default 40, the M12 behaviour; gate 10 uses 1 = one rerun)")
     p.add_argument("--autostart", action="store_true", help="don't wait for SPACE before the first trial")
     p.add_argument("--dry-run", action="store_true", help="headless (tests)")
     p.add_argument("--windowed", action="store_true")
