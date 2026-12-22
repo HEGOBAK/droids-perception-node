@@ -33,7 +33,7 @@ A microcontroller repeatedly responds to physical inputs under timing and memory
 
 ## Working folders
 
-`firmware/` is reserved for your ESP-IDF app; `host/` for Python decoding and plotting; `tests/` for automated checks; `results/` for small measured datasets; `figures/` for labeled plots. They are placeholders, not runnable applications.
+`firmware/` is reserved for your ESP-IDF app; `host/` for Python decoding and plotting; `tests/` for automated checks; `results/` for small measured datasets; `figures/` for labeled plots.
 
 Do not store credentials, order IDs, addresses, or raw private account screenshots. Record only project-relevant part models and evidence. Keep large recordings local unless deliberately selected for the repository.
 
