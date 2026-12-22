@@ -63,7 +63,7 @@
    ]
   }
  },
- "created": "2026-12-22 14:52:07",
+ "created": "2026-12-22 15:29:31",
  "plan": [
   {
    "index": 0,
@@ -116,12 +116,72 @@
  ],
  "trials": {
   "B01-geom12-PRED.csv": {
-   "attempts": 2,
-   "status": "invalid",
-   "finished": "2026-12-22 14:53:37",
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:30:07",
+   "rows": {
+    "frame": 1011,
+    "serial": 951,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 59.92
+  },
+  "B01-geop8-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:30:24",
+   "rows": {
+    "frame": 1023,
+    "serial": 948,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-geom8-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:30:41",
    "rows": {
     "frame": 1022,
-    "serial": 948,
+    "serial": 949,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-geop12-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:30:58",
+   "rows": {
+    "frame": 1021,
+    "serial": 950,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 59.92
+  },
+  "B01-geop4-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:31:15",
+   "rows": {
+    "frame": 1023,
+    "serial": 949,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-geom4-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:31:33",
+   "rows": {
+    "frame": 1023,
+    "serial": 950,
     "sent": 6,
     "event": 2
    },
