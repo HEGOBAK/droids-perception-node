@@ -25,3 +25,6 @@ The sim has no placement effect (it models angles, not distance; the only plausi
 ## Stop rule on block 1 (sessions 1-3)
 LIMP or any peak |pan| > 20 deg; < 90 % valid frames twice in a row (guard); shipped A RMS outside [0.7x, 1.3x] of its gate-10 rig median in 2 or more of the 3 in-family cells (rig_g11_analyze.py --block1); S or L above 1.5x A in 2 or more in-family cells. If it trips, stop and report; nothing is retuned or dropped after looking.
 Fallback: if the run cannot be completed with the same setup, report the completed blocks only as a deviation; no blocks are added later.
+
+## Amendment 1 (2026-12-22, before any placement-2 trial; Chu's suggestion at 06:37Z, agreed by the coordinator)
+The dot keeps the same PHYSICAL size and brightness as in gates 9-10 (dot_mm 30 default of target_screen.py, --dot-level 0.5, no other dot option passed); at the larger distance it therefore looks smaller to the camera, as in real use. Only the path angles are matched, through the -D value set to the estimated distance. If the detection sweep fails (< 95 % valid at any of the four positions) the run stops and reports; the dot is NOT enlarged or brightened to rescue it.
