@@ -1,23 +1,42 @@
-# Droids Perception Node
+# ESP32-S3 visual tracking and stabilization
 
-Build and understand an ESP32-S3 system that sees a colored target, tracks it with a servo, measures distance and orientation, and sends data to a Python 3D viewer.
+I built a camera tracker for Triton Droids onboarding. An ESP32-S3 locates a red target, an SG90 servo pans the camera, and an MPU6050 gyroscope measures rotation of the base. My question was how to keep the target centered when the base moves faster than the camera can update.
 
-**[Start here](START_HERE.md) → M0–M8.** Use [MY_WORKLOG.md](MY_WORKLOG.md) for your explanations and measurements.
+**With gyro compensation, mean RMS tracking error fell from 0.075 to 0.022** in normalized image coordinates across three runs per setting. [Trial results](results/M5/b6-analysis.txt) · [Control loop](firmware/main/exercises/m5/control.c) · [Test procedure](MY_WORKLOG.md)
 
-This is a learning guide and project foundation, not completed firmware. No hardware tests or performance results have been claimed.
+## Why the control loop runs separately
 
-## The path
+The camera delivered about seven frames per second in the tracking test. Waiting for each frame would make the servo response depend on image processing time. The perception task instead overwrites a one-element queue. Every 20 ms, the control task reads the latest observation and uses gyro feedback to compensate for base motion between frames.
 
-**Bring up → measure → control → communicate → integrate → evaluate.**
+A separate [72-second timing test](results/M5/b3-timing.txt) recorded a mean control period of 20.001 ms and zero cycles over 25 ms. This measures scheduling. The tracking experiment below measures how well the system held the target.
 
-| Guide | End product |
+## Hardware comparison
+
+I held the PI gains fixed and rotated the base roughly 20° left and back with the target stationary. The first second of each run was excluded. Error is the horizontal distance from the image center divided by half the frame width.
+
+| Gyro compensation | Runs | Mean RMS error | Mean peak absolute error |
+|---|---:|---:|---:|
+| Off | 3 | 0.075 | 0.230 |
+| On | 3 | 0.022 | 0.068 |
+
+| Without compensation | With compensation |
 |---|---|
-| [M0](Learning/M0.md) | Verified inventory and first ESP-IDF firmware upload |
-| [M1](Learning/M1.md) | Three communicating, timed FreeRTOS tasks |
-| [M2](Learning/M2.md) | Calibrated IMU readings and an orientation estimate |
-| [M3](Learning/M3.md) | Bounded distance measurements and safe servo movement |
-| [M4](Learning/M4.md) | Camera color centroid and confidence measurement |
-| [M5](Learning/M5.md) | Fixed-rate PID tracking and single-axis stabilization |
-| [M6](Learning/M6.md) | Tested binary telemetry and host parser |
-| [M7](Learning/M7.md) | A geometrically defined 3D trajectory viewer |
-| [M8](Learning/M8.md) | Repeatable experiments and a defensible report |
+| ![First uncompensated run](figures/M5/b6-stab-off-1.png) | ![First compensated run](figures/M5/b6-stab-on-1.png) |
+
+The plots show the first run of each condition. The table includes all six. These were hand-driven turns at one setup. In a separate static check, the error stayed inside the target band but one control tick saturated, so the strict no-saturation check failed.
+
+## Reproduce the analysis
+
+From the repository root with Python and Matplotlib installed, run the [analysis script](host/analyze_m5.py) on the [recorded logs](results/M5/).
+
+```sh
+python3 host/analyze_m5.py results/M5/b6-*.txt
+```
+
+## Implementation and lab notes
+
+- [ESP-IDF firmware](firmware/main/exercises/m5/) and [yaw compensation](firmware/main/exercises/m5/base_yaw.c)
+- [Build notes, calibration and debugging](MY_WORKLOG.md)
+- [Onboarding guide](START_HERE.md) and [original exercises](Learning/)
+
+The published measurements above cover the M5 hardware build. The learning guide also describes later exercises.
