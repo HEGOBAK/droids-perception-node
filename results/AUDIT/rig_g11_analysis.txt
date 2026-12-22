@@ -1,0 +1,17 @@
+84 trials, blocks [1, 2, 3, 4]
+PRIMARY H0' S<A on all 7 moving paths: n=24 median -0.189 mean -0.186 [-0.265,-0.104] p=0.0001  (gate 10: mean -0.155 IF, -0.273 OOF)
+SECONDARY L-S random paths (rand3, rand4): n=8 median -0.136 mean -0.122 [-0.215,-0.012] one-sided p(L<S)=0.0547
+SECONDARY L-S sine30: n=4 median +0.235 mean +0.214 [+0.111,+0.302] one-sided p(L<S)=1.0000
+SECONDARY L-S OOF (sine07, tri20, hm1, hm2): n=12 median -0.058 mean -0.036 [-0.093,+0.027] one-sided p(L<S)=0.1697
+H2 act (L-S)/S all moving: median -31.5% CI [-31.8%,-23.7%]
+H2 jerk (L-S)/S all moving: median -6.4% CI [-9.3%,+0.7%]
+H3 still4 S-A: median -0.084 CI [-0.710,+0.076] ok if upper <= +0.10
+H3 still4 L-A: median -0.219 CI [-0.855,+0.182] ok if upper <= +0.10
+per path median RMS A / S / L at placement 2 (gate-10 rig median in brackets)
+  still4  A 0.46 [0.59]  S 0.40 [0.51]  L 0.26 [0.30]
+  sine30  A 1.29 [1.32]  S 1.00 [1.21]  L 1.23 [1.65]
+  rand3   A 1.31 [1.43]  S 1.23 [1.29]  L 1.20 [1.03]
+  rand4   A 1.57 [1.54]  S 1.40 [1.35]  L 1.21 [1.14]
+  sine07  A 1.12 [1.48]  S 0.82 [0.76]  L 0.94 [1.33]
+  hm1     A 1.27 [1.18]  S 0.86 [0.86]  L 0.81 [0.86]
+  hm2     A 0.74 [0.92]  S 0.84 [0.69]  L 0.72 [0.72]

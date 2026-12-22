@@ -14,7 +14,8 @@ def ref_median(T10):
     return {(a, p): float(np.median([t["rms"] for t in T10 if t["arm"] == a and t["path"] == p])) for a in "ASL" for p in g.IF + g.OOF + (g.STILL,)}
 def block1(T, R):
     B = [t for t in T if t["block"] == 1]; bad = []
-    if len(B) < 24: print(f"block 1 incomplete: {len(B)}/24"); return
+    NEXP = 3 * len({t["path"] for t in T}); 
+    if len(B) < NEXP: print(f"block 1 incomplete: {len(B)}/{NEXP}"); return
     for t in B:
         if t["valid"] < 90: bad.append(f"{t['arm']} {t['path']} valid {t['valid']:.0f} %")
     pick = lambda arm, p: [t["rms"] for t in B if t["arm"] == arm and t["path"] == p][0]

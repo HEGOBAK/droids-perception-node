@@ -1,0 +1,139 @@
+{
+ "protocol_file": "docs/protocol_audit_g10_check.json",
+ "protocol_hash": "c565bba9ccefc65a",
+ "protocol": {
+  "name": "AUDIT gate 10 setup check (R7 Amendment 5): still dot at -10/0/+10/+6 deg",
+  "master_seed": 20261251,
+  "controllers": [
+   "PRED"
+  ],
+  "metric": "rms",
+  "alpha": 0.05,
+  "duration_s": 8,
+  "discard_s": 1,
+  "rehome_s": 2,
+  "countdown_s": 1,
+  "pilot_blocks": 0,
+  "blocks": 1,
+  "paths": [
+   {
+    "name": "chk_m10",
+    "path": "still",
+    "bearing": -10,
+    "ramp": 2
+   },
+   {
+    "name": "chk_0",
+    "path": "still",
+    "bearing": 0,
+    "ramp": 2
+   },
+   {
+    "name": "chk_p6",
+    "path": "still",
+    "bearing": 6,
+    "ramp": 2
+   },
+   {
+    "name": "chk_p10",
+    "path": "still",
+    "bearing": 10,
+    "ramp": 2
+   }
+  ],
+  "send": {
+   "PRED": [
+    "KP 8",
+    "KI 120",
+    "DB 0.5",
+    "FILT 0",
+    "ZERO"
+   ]
+  }
+ },
+ "created": "2026-12-22 15:34:29",
+ "plan": [
+  {
+   "index": 0,
+   "block": "B01",
+   "pilot": false,
+   "path": "chk_0",
+   "mode": "PRED",
+   "file": "B01-chk_0-PRED.csv"
+  },
+  {
+   "index": 1,
+   "block": "B01",
+   "pilot": false,
+   "path": "chk_m10",
+   "mode": "PRED",
+   "file": "B01-chk_m10-PRED.csv"
+  },
+  {
+   "index": 2,
+   "block": "B01",
+   "pilot": false,
+   "path": "chk_p10",
+   "mode": "PRED",
+   "file": "B01-chk_p10-PRED.csv"
+  },
+  {
+   "index": 3,
+   "block": "B01",
+   "pilot": false,
+   "path": "chk_p6",
+   "mode": "PRED",
+   "file": "B01-chk_p6-PRED.csv"
+  }
+ ],
+ "trials": {
+  "B01-chk_0-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:35:01",
+   "rows": {
+    "frame": 780,
+    "serial": 728,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-chk_m10-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:35:14",
+   "rows": {
+    "frame": 783,
+    "serial": 728,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-chk_p10-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:35:27",
+   "rows": {
+    "frame": 783,
+    "serial": 728,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-chk_p6-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 15:35:40",
+   "rows": {
+    "frame": 783,
+    "serial": 729,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  }
+ }
+}
