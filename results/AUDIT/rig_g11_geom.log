@@ -1,0 +1,11 @@
+[1/6] B01-geom12-PRED.csv
+GUARD: B01-geom12-PRED.csv had only 28% valid target frames: set aside, waiting for the dot to be visible
+[1/6] B01-geom12-PRED.csv
+[2/6] B01-geop8-PRED.csv
+[3/6] B01-geom8-PRED.csv
+[4/6] B01-geop12-PRED.csv
+GUARD: B01-geop12-PRED.csv had only 50% valid target frames: set aside, waiting for the dot to be visible
+[4/6] B01-geop12-PRED.csv
+[5/6] B01-geop4-PRED.csv
+[6/6] B01-geom4-PRED.csv
+session complete

@@ -7,7 +7,7 @@ import numpy as np
 run = sys.argv[1]; D0 = float(sys.argv[2]) if len(sys.argv) > 2 else 250.0; DUR = float(sys.argv[3]) if len(sys.argv) > 3 else 12.0   # trial duration; the fit window is the last 3 s of the TRIAL (not the rehome tail)
 b, th, val = [], [], []
 for f in sorted(glob.glob(os.path.join(run, "B*-geo*-PRED.csv"))):
-    bb = float(re.search(r"geo([mp])(\d+)", f).group(2)) * (-1 if "geom" in f else 1); pan = []; v = []
+    mm_ = re.search(r"geo([mp])(\d+)-PRED", os.path.basename(f)); bb = float(mm_.group(2)) * (-1 if mm_.group(1) == "m" else 1); pan = []; v = []
     for r in csv.reader(open(f)):
         if len(r) > 6 and r[6].startswith('{"kind": "sample"'):
             try: d = json.loads(r[6])
