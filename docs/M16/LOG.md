@@ -39,3 +39,7 @@ Pre-registration will state: removable stages = readout/JPEG (smaller frame/ROI)
 ceiling = RMS gain (drift-corrected-equivalent, sim) of removing X ms from the age at first use, paired seeds, rig_noise 0.2, fw gate,
 with the sim slope scaled by the measured rig/sim slope ratio (0.5) reported alongside the raw value.
 Candidate gates come after, vs best classic baseline, on E and S3/S1.
+
+## 2026-12-22 interruption note (gate 10 / R7, run on the shared rig)
+The session was paused about 22:25Z, roughly an hour into the restarted gate-10 block 1; block 1 itself had completed (24 trials, 0 LIMP, 3 sessions x 8 files) before the pause, and the next block never started. The resume time of day differs from the original run (setup may have changed overnight: distance, room light, USB, Mac sleep); resumption waits for Chu's setup confirmation. Rig parked servo-off (build_m9_off) at the time of this check.
+Block-1 stop-rule check (rig_g10_analyze.py --block1): shipped-PRED RMS within the sim bands and S/L within 1.5x A on in-family cells (passes), but the prereg's literal "peak |pan| > 20 deg in any trial" is TRIPPED once: S hm1, peak |pan| 20.37 deg at trial_t = -0.47 s (the pre-roll step to the first hold level, not scored; LIMP threshold is 22). Stopped per the rule; no relaxation applied.
