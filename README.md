@@ -30,16 +30,16 @@ A small camera on a hobby servo that keeps a moving target centered. It runs ent
 
 ## How AI was used
 
-I set the goal and the rules of evidence, built and operated the rig, and decided what counted as proof: real hardware over simulation, and no help from the laptop while the rig runs. I wrote the first build's firmware (M0 to M5) myself with Claude's help. From the telemetry milestone (M7) on, Claude wrote most of the firmware, simulator and analysis, and designed the predictor and most of the experiments under that direction. OpenAI Codex prepared the trial viewer.
+I built this project with Claude's help. I set the goal, built and operated the rig, and decided what counted as proof: real hardware over simulation, and no help from the laptop while the rig runs. AI was used to write and check code, design the predictor and experiments, and analyze the results, including most of the later firmware and analysis. OpenAI Codex prepared the trial viewer.
 
 ## Where things are
 
-- **This branch:** the first build (M0 to M5), with a stationary target and a hand-turned base. The rest of this page covers it.
-- **[Experiments branch](https://github.com/HEGOBAK/droids-perception-node/tree/claude/project-thread-fkfjka):** the predictor, learning experiments, raw logs and write-ups (M7 onward). Its README is an early plan; start with [the predictor write-up](https://github.com/HEGOBAK/droids-perception-node/blob/claude/project-thread-fkfjka/Learning/M10.md) or [the audit of the negative results](https://github.com/HEGOBAK/droids-perception-node/blob/claude/project-thread-fkfjka/docs/AUDIT/AUDIT.md).
+- **This branch:** the first build, with a stationary target and a hand-turned base. The rest of this page covers it.
+- **[Experiments branch](https://github.com/HEGOBAK/droids-perception-node/tree/claude/project-thread-fkfjka):** the predictor, learning experiments, raw logs and write-ups. Its README is an early plan; start with [the predictor write-up](https://github.com/HEGOBAK/droids-perception-node/blob/claude/project-thread-fkfjka/Learning/M10.md) or [the audit of the negative results](https://github.com/HEGOBAK/droids-perception-node/blob/claude/project-thread-fkfjka/docs/AUDIT/AUDIT.md).
 
 ---
 
-# The first build: gyro compensation (M5)
+# The first build: gyro compensation
 
 The question was how to keep the target centered when the base moves faster than the camera can update. [Trial results](results/M5/b6-analysis.txt) · [Control loop](firmware/main/exercises/m5/control.c) · [Test procedure](MY_WORKLOG.md)
 
