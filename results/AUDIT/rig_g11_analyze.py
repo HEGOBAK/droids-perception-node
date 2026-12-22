@@ -9,7 +9,7 @@ import rig_g10_analyze as g
 m = g.m; at = g.at
 G11 = os.path.join(HERE, "rig_g11"); G10 = os.path.join(HERE, "rig_g10")
 def load(d): os.environ["G9_DIR"] = d; return m.load()
-ALL_MOVING = g.IF + g.OOF
+ALL_MOVING = g.IF + g.OOF   # narrowed to the paths actually present in the data (tri20 may be dropped, R8 Amendment 2)
 def ref_median(T10):
     return {(a, p): float(np.median([t["rms"] for t in T10 if t["arm"] == a and t["path"] == p])) for a in "ASL" for p in g.IF + g.OOF + (g.STILL,)}
 def block1(T, R):
@@ -26,6 +26,8 @@ def block1(T, R):
     for t in B: print(f"  {t['arm']} {t['path']:7s} rms {t['rms']:.2f} (gate-10 rig median {R[(t['arm'], t['path'])]:.2f}) p95 {t['p95']:.2f} act {t['act']:.3f} jerk {t['jerk']:.3f}")
     print("STOP: " + "; ".join(bad) if bad else "block 1 passes the stop rule; also grep LIMP / check peak |pan| <= 20 in every trial (incl. pre-roll)")
 def full(T, R):
+    global ALL_MOVING
+    have = {t["path"] for t in T}; ALL_MOVING = tuple(p for p in g.IF + g.OOF if p in have); g.OOF = tuple(p for p in g.OOF if p in have)
     print(f"{len(T)} trials, blocks {sorted({t['block'] for t in T})}")
     d = m.paired(T, "S", "A", ALL_MOVING); diff = d[:, 0] - d[:, 1]; w, p, _ = at.wilcoxon_less_exact(diff); lo, hi = m.boot(diff)
     print(f"PRIMARY H0' S<A on all 7 moving paths: n={len(diff)} median {np.median(diff):+.3f} mean {diff.mean():+.3f} [{lo:+.3f},{hi:+.3f}] p={p:.4f}  (gate 10: mean -0.155 IF, -0.273 OOF)")

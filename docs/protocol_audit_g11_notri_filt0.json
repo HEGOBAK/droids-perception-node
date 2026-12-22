@@ -1,0 +1,76 @@
+{
+ "name": "AUDIT gate 11 (docs/AUDIT/R8_PREREG.md): FILT 0 (tri20 dropped, R8 Amendment 2 fallback)",
+ "master_seed": 20261301,
+ "controllers": [
+  "PRED"
+ ],
+ "metric": "rms",
+ "alpha": 0.05,
+ "duration_s": 30,
+ "discard_s": 3,
+ "rehome_s": 2,
+ "countdown_s": 1,
+ "pilot_blocks": 0,
+ "blocks": 1,
+ "paths": [
+  {
+   "name": "still4",
+   "path": "still",
+   "bearing": -5,
+   "ramp": 2
+  },
+  {
+   "name": "sine30",
+   "path": "sine",
+   "amp": 9,
+   "freq": 0.3,
+   "ramp": 2
+  },
+  {
+   "name": "rand3",
+   "path": "random",
+   "amp": 15,
+   "max_rate": 40,
+   "seed": 301,
+   "ramp": 2
+  },
+  {
+   "name": "rand4",
+   "path": "random",
+   "amp": 12,
+   "max_rate": 40,
+   "seed": 302,
+   "ramp": 2
+  },
+  {
+   "name": "sine07",
+   "path": "sine",
+   "amp": 10,
+   "freq": 0.07,
+   "ramp": 2
+  },
+  {
+   "name": "hm1",
+   "path": "holdmove",
+   "amp": 8,
+   "seed": 501,
+   "ramp": 2
+  },
+  {
+   "name": "hm2",
+   "path": "holdmove",
+   "amp": 8,
+   "seed": 502,
+   "ramp": 2
+  }
+ ],
+ "send": {
+  "PRED": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "FILT 0",
+   "ZERO"
+  ]
+ }
+}
