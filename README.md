@@ -4,6 +4,8 @@ I built a camera tracker for Triton Droids onboarding. An ESP32-S3 locates a red
 
 **With gyro compensation, mean RMS tracking error fell from 0.075 to 0.022** in normalized image coordinates across three runs per setting. [Trial results](results/M5/b6-analysis.txt) · [Control loop](firmware/main/exercises/m5/control.c) · [Test procedure](MY_WORKLOG.md)
 
+**[Download the interactive trial viewer](https://raw.githubusercontent.com/HEGOBAK/droids-perception-node/main/demo/Bench_Review.html)** · Save the HTML file and open it in a browser. It works offline. Select a run or move the startup cutoff to see which parts of the trace drive the result. The recorded analysis excludes the first second.
+
 ## Why the control loop runs separately
 
 The camera delivered about seven frames per second in the tracking test. Waiting for each frame would make the servo response depend on image processing time. The perception task instead overwrites a one-element queue. Every 20 ms, the control task reads the latest observation and uses gyro feedback to compensate for base motion between frames.
@@ -32,6 +34,10 @@ From the repository root with Python and Matplotlib installed, run the [analysis
 ```sh
 python3 host/analyze_m5.py results/M5/b6-*.txt
 ```
+
+The [offline viewer](demo/Bench_Review.html) embeds the six rotating-base logs. To refresh its data, run `python3 demo/refresh.py` from the repository root. The viewer averages per-run RMS values before rounding. The different runs share a time origin, but their hand-driven turns are not synchronized.
+
+The viewer and data refresh utility were prepared with OpenAI Codex from the recorded trials.
 
 ## Implementation and lab notes
 
