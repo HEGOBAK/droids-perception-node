@@ -1,0 +1,14 @@
+[1/2] D01-still4-JIG_OFF.csv
+  D01-still4-JIG_OFF.csv: peak |pan| 6.7 deg
+[2/2] D01-still4-JIG_ON.csv
+  D01-still4-JIG_ON.csv: peak |pan| 4.6 deg
+[1/2] D01-still4-JIG_OFF.csv
+  D01-still4-JIG_OFF.csv: peak |pan| 5.8 deg
+[2/2] D01-still4-JIG_ON.csv
+  D01-still4-JIG_ON.csv: peak |pan| 6.5 deg
+[1/2] D01-still4-JIG_OFF.csv
+  D01-still4-JIG_OFF.csv: peak |pan| 7.5 deg
+[2/2] D01-still4-JIG_ON.csv
+  D01-still4-JIG_ON.csv: peak |pan| 6.3 deg
+serial error: SerialException('device reports readiness to read but returned no data (device disconnected or multiple access on port?)')
+demo run stopped by key

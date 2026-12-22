@@ -1,0 +1,324 @@
+{
+ "protocol_file": "docs/protocol_demo.json",
+ "protocol_hash": "cb6202ebf7ec7713",
+ "protocol": {
+  "name": "DEMO video arms (docs/M16/LOG.md demo entry): four controller stages x still / sine30 / rand4, gate-11 path definitions verbatim",
+  "master_seed": 20261222,
+  "controllers": [
+   "PI_NODB",
+   "PI_DB",
+   "PRED_S",
+   "PRED_L"
+  ],
+  "aliases": {
+   "PI_NODB": "PID",
+   "PI_DB": "PID",
+   "PRED_S": "PRED",
+   "PRED_L": "PRED"
+  },
+  "metric": "rms",
+  "alpha": 0.05,
+  "duration_s": 15,
+  "discard_s": 3,
+  "rehome_s": 2,
+  "countdown_s": 1,
+  "pilot_blocks": 0,
+  "blocks": 1,
+  "paths": [
+   {
+    "name": "still4",
+    "path": "still",
+    "bearing": -5,
+    "ramp": 2
+   },
+   {
+    "name": "sine30",
+    "path": "sine",
+    "amp": 9,
+    "freq": 0.3,
+    "ramp": 2
+   },
+   {
+    "name": "rand4",
+    "path": "random",
+    "amp": 12,
+    "max_rate": 40,
+    "seed": 302,
+    "ramp": 2
+   }
+  ],
+  "send": {
+   "PI_NODB": [
+    "KP 8",
+    "KI 120",
+    "DB 0",
+    "ZERO"
+   ],
+   "PI_DB": [
+    "KP 8",
+    "KI 120",
+    "DB 0.5",
+    "ZERO"
+   ],
+   "PRED_S": [
+    "KP 8",
+    "KI 120",
+    "DB 0.5",
+    "FILT 3",
+    "ZERO"
+   ],
+   "PRED_L": [
+    "KP 8",
+    "KI 120",
+    "DB 0.5",
+    "FILT 4",
+    "ZERO"
+   ]
+  }
+ },
+ "created": "2026-12-22 16:56:43",
+ "plan": [
+  {
+   "index": 0,
+   "block": "D01",
+   "pilot": false,
+   "path": "still4",
+   "mode": "PI_NODB",
+   "file": "D01-still4-PI_NODB.csv"
+  },
+  {
+   "index": 1,
+   "block": "D01",
+   "pilot": false,
+   "path": "sine30",
+   "mode": "PI_NODB",
+   "file": "D01-sine30-PI_NODB.csv"
+  },
+  {
+   "index": 2,
+   "block": "D01",
+   "pilot": false,
+   "path": "rand4",
+   "mode": "PI_NODB",
+   "file": "D01-rand4-PI_NODB.csv"
+  },
+  {
+   "index": 3,
+   "block": "D01",
+   "pilot": false,
+   "path": "still4",
+   "mode": "PI_DB",
+   "file": "D01-still4-PI_DB.csv"
+  },
+  {
+   "index": 4,
+   "block": "D01",
+   "pilot": false,
+   "path": "sine30",
+   "mode": "PI_DB",
+   "file": "D01-sine30-PI_DB.csv"
+  },
+  {
+   "index": 5,
+   "block": "D01",
+   "pilot": false,
+   "path": "rand4",
+   "mode": "PI_DB",
+   "file": "D01-rand4-PI_DB.csv"
+  },
+  {
+   "index": 6,
+   "block": "D01",
+   "pilot": false,
+   "path": "still4",
+   "mode": "PRED_S",
+   "file": "D01-still4-PRED_S.csv"
+  },
+  {
+   "index": 7,
+   "block": "D01",
+   "pilot": false,
+   "path": "sine30",
+   "mode": "PRED_S",
+   "file": "D01-sine30-PRED_S.csv"
+  },
+  {
+   "index": 8,
+   "block": "D01",
+   "pilot": false,
+   "path": "rand4",
+   "mode": "PRED_S",
+   "file": "D01-rand4-PRED_S.csv"
+  },
+  {
+   "index": 9,
+   "block": "D01",
+   "pilot": false,
+   "path": "still4",
+   "mode": "PRED_L",
+   "file": "D01-still4-PRED_L.csv"
+  },
+  {
+   "index": 10,
+   "block": "D01",
+   "pilot": false,
+   "path": "sine30",
+   "mode": "PRED_L",
+   "file": "D01-sine30-PRED_L.csv"
+  },
+  {
+   "index": 11,
+   "block": "D01",
+   "pilot": false,
+   "path": "rand4",
+   "mode": "PRED_L",
+   "file": "D01-rand4-PRED_L.csv"
+  }
+ ],
+ "trials": {
+  "D01-still4-PI_NODB.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 16:57:27",
+   "rows": {
+    "frame": 1203,
+    "serial": 1115,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-sine30-PI_NODB.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 16:57:47",
+   "rows": {
+    "frame": 1202,
+    "serial": 1115,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-rand4-PI_NODB.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 16:58:07",
+   "rows": {
+    "frame": 1202,
+    "serial": 1114,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-still4-PI_DB.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 16:58:27",
+   "rows": {
+    "frame": 1203,
+    "serial": 1115,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-sine30-PI_DB.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 16:58:47",
+   "rows": {
+    "frame": 1203,
+    "serial": 1114,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-rand4-PI_DB.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 16:59:07",
+   "rows": {
+    "frame": 1199,
+    "serial": 1114,
+    "sent": 5,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-still4-PRED_S.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 16:59:27",
+   "rows": {
+    "frame": 1203,
+    "serial": 1116,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-sine30-PRED_S.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 16:59:47",
+   "rows": {
+    "frame": 1203,
+    "serial": 1115,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-rand4-PRED_S.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 17:00:07",
+   "rows": {
+    "frame": 1198,
+    "serial": 1115,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 59.73
+  },
+  "D01-still4-PRED_L.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 17:00:27",
+   "rows": {
+    "frame": 1203,
+    "serial": 1115,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-sine30-PRED_L.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 17:00:47",
+   "rows": {
+    "frame": 1203,
+    "serial": 1116,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "D01-rand4-PRED_L.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 17:01:07",
+   "rows": {
+    "frame": 1202,
+    "serial": 1115,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  }
+ }
+}

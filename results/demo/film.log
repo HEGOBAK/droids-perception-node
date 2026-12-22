@@ -1,0 +1,25 @@
+[1/3] D01-still4-PI_NODB.csv
+  D01-still4-PI_NODB.csv: peak |pan| 8.9 deg
+[2/3] D01-sine30-PI_NODB.csv
+  D01-sine30-PI_NODB.csv: peak |pan| 10.2 deg
+[3/3] D01-rand4-PI_NODB.csv
+  D01-rand4-PI_NODB.csv: peak |pan| 9.4 deg
+[1/3] D01-still4-PI_DB.csv
+  D01-still4-PI_DB.csv: peak |pan| 6.0 deg
+[2/3] D01-sine30-PI_DB.csv
+  D01-sine30-PI_DB.csv: peak |pan| 10.0 deg
+[3/3] D01-rand4-PI_DB.csv
+  D01-rand4-PI_DB.csv: peak |pan| 9.3 deg
+[1/3] D01-still4-PRED_S.csv
+  D01-still4-PRED_S.csv: peak |pan| 8.8 deg
+[2/3] D01-sine30-PRED_S.csv
+  D01-sine30-PRED_S.csv: peak |pan| 10.6 deg
+[3/3] D01-rand4-PRED_S.csv
+  D01-rand4-PRED_S.csv: peak |pan| 13.1 deg
+[1/3] D01-still4-PRED_L.csv
+  D01-still4-PRED_L.csv: peak |pan| 7.6 deg
+[2/3] D01-sine30-PRED_L.csv
+  D01-sine30-PRED_L.csv: peak |pan| 11.4 deg
+[3/3] D01-rand4-PRED_L.csv
+  D01-rand4-PRED_L.csv: peak |pan| 11.8 deg
+demo run complete

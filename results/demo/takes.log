@@ -1,0 +1,21 @@
+2026-12-22 17:19:52 part 1 take 1 START PI_NODB -> results/demo/film/part1_take1
+2026-12-22 17:20:53 part 1 take 1 END left=0
+2026-12-22 17:21:06 part 1 take 1 accepted
+2026-12-22 17:21:51 part 2 take 1 START PI_DB -> results/demo/film/part2_take1
+2026-12-22 17:22:51 part 2 take 1 END left=0
+2026-12-22 17:22:53 part 2 take 1 accepted
+2026-12-22 17:23:06 part 3 take 1 START PRED_S -> results/demo/film/part3_take1
+2026-12-22 17:24:06 part 3 take 1 END left=0
+2026-12-22 17:24:12 part 3 take 1 accepted
+2026-12-22 17:24:23 part 4 take 1 START PRED_L -> results/demo/film/part4_take1
+2026-12-22 17:25:23 part 4 take 1 END left=0
+2026-12-22 17:25:27 part 4 take 1 accepted
+2026-12-22 17:41:57 part 1 take 1 START JIG_OFF -> results/demo/closeup/part1_take1
+2026-12-22 17:42:31 part 1 take 1 END left=0
+2026-12-22 17:42:34 part 1 take 1 redo (Chu pressed R)
+2026-12-22 17:42:47 part 1 take 2 START JIG_OFF -> results/demo/closeup/part1_take2
+2026-12-22 17:43:21 part 1 take 2 END left=0
+2026-12-22 17:43:24 part 1 take 2 redo (Chu pressed R)
+2026-12-22 17:43:35 part 1 take 3 START JIG_OFF -> results/demo/closeup/part1_take3
+2026-12-22 17:44:09 part 1 take 3 END left=0
+2026-12-22 17:50:08 closeup run process stopped by Claude after rig parked (build_m9_off flashed); last complete take = part1_take3

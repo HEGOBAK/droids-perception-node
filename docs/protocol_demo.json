@@ -1,0 +1,75 @@
+{
+ "name": "DEMO video arms (docs/M16/LOG.md demo entry): four controller stages x still / sine30 / rand4, gate-11 path definitions verbatim",
+ "master_seed": 20261222,
+ "controllers": [
+  "PI_NODB",
+  "PI_DB",
+  "PRED_S",
+  "PRED_L"
+ ],
+ "aliases": {
+  "PI_NODB": "PID",
+  "PI_DB": "PID",
+  "PRED_S": "PRED",
+  "PRED_L": "PRED"
+ },
+ "metric": "rms",
+ "alpha": 0.05,
+ "duration_s": 15,
+ "discard_s": 3,
+ "rehome_s": 2,
+ "countdown_s": 1,
+ "pilot_blocks": 0,
+ "blocks": 1,
+ "paths": [
+  {
+   "name": "still4",
+   "path": "still",
+   "bearing": -5,
+   "ramp": 2
+  },
+  {
+   "name": "sine30",
+   "path": "sine",
+   "amp": 9,
+   "freq": 0.3,
+   "ramp": 2
+  },
+  {
+   "name": "rand4",
+   "path": "random",
+   "amp": 12,
+   "max_rate": 40,
+   "seed": 302,
+   "ramp": 2
+  }
+ ],
+ "send": {
+  "PI_NODB": [
+   "KP 8",
+   "KI 120",
+   "DB 0",
+   "ZERO"
+  ],
+  "PI_DB": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "ZERO"
+  ],
+  "PRED_S": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "FILT 3",
+   "ZERO"
+  ],
+  "PRED_L": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "FILT 4",
+   "ZERO"
+  ]
+ }
+}

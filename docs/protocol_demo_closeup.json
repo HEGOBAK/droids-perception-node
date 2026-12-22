@@ -1,0 +1,42 @@
+{
+ "name": "DEMO close-up: still dot, same PI, deadband off then on",
+ "master_seed": 20261222,
+ "controllers": [
+  "JIG_OFF",
+  "JIG_ON"
+ ],
+ "aliases": {
+  "JIG_OFF": "PID",
+  "JIG_ON": "PID"
+ },
+ "metric": "rms",
+ "alpha": 0.05,
+ "duration_s": 12,
+ "discard_s": 3,
+ "rehome_s": 2,
+ "countdown_s": 1,
+ "pilot_blocks": 0,
+ "blocks": 1,
+ "paths": [
+  {
+   "name": "still4",
+   "path": "still",
+   "bearing": -5,
+   "ramp": 2
+  }
+ ],
+ "send": {
+  "JIG_OFF": [
+   "KP 8",
+   "KI 120",
+   "DB 0",
+   "ZERO"
+  ],
+  "JIG_ON": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "ZERO"
+  ]
+ }
+}
