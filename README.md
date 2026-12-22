@@ -30,7 +30,7 @@ A small camera on a hobby servo that keeps a moving target centered. It runs ent
 
 ## How AI was used
 
-I set the goal and the rules of evidence, built and operated the rig, and decided what counted as proof: real hardware over simulation, and no help from the laptop while the rig runs. From the telemetry milestone (M7) on, Claude wrote most of the firmware, simulator and analysis, and designed the predictor and most of the experiments under that direction. Claude was also used during the earlier milestones, and OpenAI Codex prepared the trial viewer.
+I set the goal and the rules of evidence, built and operated the rig, and decided what counted as proof: real hardware over simulation, and no help from the laptop while the rig runs. I wrote the first build's firmware (M0 to M5) myself with Claude's help. From the telemetry milestone (M7) on, Claude wrote most of the firmware, simulator and analysis, and designed the predictor and most of the experiments under that direction. OpenAI Codex prepared the trial viewer.
 
 ## Where things are
 
