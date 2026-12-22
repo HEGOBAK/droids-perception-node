@@ -1,0 +1,62 @@
+{
+ "name": "AUDIT gate 11 geometry estimate (R8 prereg): still dot at assumed D0=250 mm",
+ "master_seed": 20261251,
+ "controllers": [
+  "PRED"
+ ],
+ "metric": "rms",
+ "alpha": 0.05,
+ "duration_s": 12,
+ "discard_s": 5,
+ "rehome_s": 2,
+ "countdown_s": 1,
+ "pilot_blocks": 0,
+ "blocks": 1,
+ "paths": [
+  {
+   "name": "geom12",
+   "path": "still",
+   "bearing": -12,
+   "ramp": 2
+  },
+  {
+   "name": "geom8",
+   "path": "still",
+   "bearing": -8,
+   "ramp": 2
+  },
+  {
+   "name": "geom4",
+   "path": "still",
+   "bearing": -4,
+   "ramp": 2
+  },
+  {
+   "name": "geop4",
+   "path": "still",
+   "bearing": 4,
+   "ramp": 2
+  },
+  {
+   "name": "geop8",
+   "path": "still",
+   "bearing": 8,
+   "ramp": 2
+  },
+  {
+   "name": "geop12",
+   "path": "still",
+   "bearing": 12,
+   "ramp": 2
+  }
+ ],
+ "send": {
+  "PRED": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "FILT 0",
+   "ZERO"
+  ]
+ }
+}

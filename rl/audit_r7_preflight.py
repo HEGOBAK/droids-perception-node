@@ -15,7 +15,7 @@ def ep(x):
     arm, name, seed = x; kind, cfg = r6.ARMS[arm]; cfg = dict(cfg); cal = cfg.pop("cal", 1.0)
     pr = m.ABG(**cfg) if kind == "abg" else m.Learned(os.path.join(r6.OUT, "mlp.npz"))
     kw = {k: cfg[k] for k in ("kp", "ki", "L0", "lead", "ff", "bl")}
-    rig = r7.a.g.make("G", "random", seed); PRE = 1.0; rig.path = r7.path_of(name, PRE)   # first 1 s = pre-trial countdown (t<0), as on the rig
+    rig = r7.a.g.make("G", "random", seed); PRE = 1.0; _p = r7.path_of(name, PRE); SC = float(os.environ.get('SCALE', '1.0')); rig.path = (lambda t: SC * _p(t))   # SCALE = worst-case true/nominal bearing scale (gate 11: distance uncertainty)   # first 1 s = pre-trial countdown (t<0), as on the rig
     c = m.PredCtl(pr, **kw); c.reset(); th, ths, pans = 0.0, [], []
     for _ in range(1500 + 50):
         sd = rig.read(); th = limit(c.track(sd), th); rig.step(th / cal); ths.append(th); pans.append(sd['pan_meas'])
