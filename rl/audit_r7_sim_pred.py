@@ -11,15 +11,18 @@ from sim import limit
 from target_paths import RandomPath, HoldMovePath
 import audit_r6_sim_pred as r6
 PROTO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "protocol_audit_g10_filt0.json")))["paths"]
-def path_of(n):
-    """Single source of truth: the protocol JSON's own path entry (so sim and rig cannot drift apart)."""
-    q = next(q for q in PROTO if q["name"] == n); k = q["path"]
-    if k == "still": return lambda t: ramp(t / 2.0) * q["bearing"]
-    if k == "sine": return lambda t: ramp(t / 2.0) * q["amp"] * math.sin(2 * math.pi * q["freq"] * t)
-    if k == "triangle": return lambda t: ramp(t / 2.0) * q["amp"] * (2 / math.pi) * math.asin(math.sin(2 * math.pi * q["freq"] * t))
-    if k == "holdmove": hp = HoldMovePath(q["amp"], q["seed"]); return lambda t: float(hp.bearing(t))
-    if k == "random": rp = RandomPath(q["amp"], q["max_rate"], q["seed"], q.get("fmax", 0.5)); return lambda t: float(rp.bearing(t))
-    raise ValueError(k)
+def path_of(n, pre=0.0):
+    """Single source of truth: the protocol JSON's own path entry. Mirrors host make_path: RampPath (smoothstep of the excursion over `ramp` s) when the entry has ramp > 0.
+    pre > 0 shifts time so that the first `pre` seconds are the pre-trial countdown (t < 0), for the pre-flight."""
+    q = next(q for q in PROTO if q["name"] == n); k = q["path"]; rm = q.get("ramp", 0)
+    if k == "still": f = lambda t: q["bearing"]
+    elif k == "sine": f = lambda t: q["amp"] * math.sin(2 * math.pi * q["freq"] * t)
+    elif k == "triangle": f = lambda t: q["amp"] * (2 / math.pi) * math.asin(math.sin(2 * math.pi * q["freq"] * t))
+    elif k == "holdmove": hp = HoldMovePath(q["amp"], q["seed"]); f = lambda t: float(hp.bearing(t))
+    elif k == "random": rp = RandomPath(q["amp"], q["max_rate"], q["seed"], q.get("fmax", 0.5)); f = lambda t: float(rp.bearing(t))
+    else: raise ValueError(k)
+    g = (lambda t: ramp(t / rm) * f(t)) if rm > 0 else f
+    return lambda t: g(t - pre)
 def ep(x):
     arm, name, seed = x; kind, cfg = r6.ARMS[arm]; cfg = dict(cfg); cal = cfg.pop("cal", 1.0)
     pr = m.ABG(**cfg) if kind == "abg" else m.Learned(os.path.join(r6.OUT, "mlp.npz"))

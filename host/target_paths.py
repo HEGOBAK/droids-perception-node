@@ -262,6 +262,6 @@ def make_path(kind, limit_deg, bearing=0.0, amp=15.0, freq=0.2, period=2.0,
         path = RandomPath(amp, max_rate, seed, fmax, center=bearing)
     else:
         raise ValueError(f"unknown path {kind!r}")
-    if ramp > 0 and kind in ("sine", "triangle"):
+    if ramp > 0 and kind in ("sine", "triangle", "holdmove", "random"):
         path = RampPath(path, bearing, ramp)
     return ClampedPath(path, limit_deg), warnings

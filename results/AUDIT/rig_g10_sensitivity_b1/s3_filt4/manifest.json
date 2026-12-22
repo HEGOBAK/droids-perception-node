@@ -1,0 +1,248 @@
+{
+ "protocol_file": "docs/protocol_audit_g10_filt4.json",
+ "protocol_hash": "752803a30f14a70a",
+ "protocol": {
+  "name": "AUDIT gate 10 (docs/AUDIT/R7_PREREG.md): FILT 4",
+  "master_seed": 20261251,
+  "controllers": [
+   "PRED"
+  ],
+  "metric": "rms",
+  "alpha": 0.05,
+  "duration_s": 30,
+  "discard_s": 3,
+  "rehome_s": 2,
+  "countdown_s": 1,
+  "pilot_blocks": 0,
+  "blocks": 1,
+  "paths": [
+   {
+    "name": "still4",
+    "path": "still",
+    "bearing": -5,
+    "ramp": 2
+   },
+   {
+    "name": "sine30",
+    "path": "sine",
+    "amp": 9,
+    "freq": 0.3,
+    "ramp": 2
+   },
+   {
+    "name": "rand3",
+    "path": "random",
+    "amp": 15,
+    "max_rate": 40,
+    "seed": 301
+   },
+   {
+    "name": "rand4",
+    "path": "random",
+    "amp": 12,
+    "max_rate": 40,
+    "seed": 302
+   },
+   {
+    "name": "sine07",
+    "path": "sine",
+    "amp": 10,
+    "freq": 0.07,
+    "ramp": 2
+   },
+   {
+    "name": "tri20",
+    "path": "triangle",
+    "amp": 10,
+    "freq": 0.2,
+    "ramp": 2
+   },
+   {
+    "name": "hm1",
+    "path": "holdmove",
+    "amp": 8,
+    "seed": 501
+   },
+   {
+    "name": "hm2",
+    "path": "holdmove",
+    "amp": 8,
+    "seed": 502
+   }
+  ],
+  "send": {
+   "PRED": [
+    "KP 8",
+    "KI 120",
+    "DB 0.5",
+    "FILT 4",
+    "ZERO"
+   ]
+  }
+ },
+ "created": "2026-12-22 05:33:06",
+ "plan": [
+  {
+   "index": 0,
+   "block": "B01",
+   "pilot": false,
+   "path": "still4",
+   "mode": "PRED",
+   "file": "B01-still4-PRED.csv"
+  },
+  {
+   "index": 1,
+   "block": "B01",
+   "pilot": false,
+   "path": "hm2",
+   "mode": "PRED",
+   "file": "B01-hm2-PRED.csv"
+  },
+  {
+   "index": 2,
+   "block": "B01",
+   "pilot": false,
+   "path": "tri20",
+   "mode": "PRED",
+   "file": "B01-tri20-PRED.csv"
+  },
+  {
+   "index": 3,
+   "block": "B01",
+   "pilot": false,
+   "path": "sine07",
+   "mode": "PRED",
+   "file": "B01-sine07-PRED.csv"
+  },
+  {
+   "index": 4,
+   "block": "B01",
+   "pilot": false,
+   "path": "sine30",
+   "mode": "PRED",
+   "file": "B01-sine30-PRED.csv"
+  },
+  {
+   "index": 5,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand4",
+   "mode": "PRED",
+   "file": "B01-rand4-PRED.csv"
+  },
+  {
+   "index": 6,
+   "block": "B01",
+   "pilot": false,
+   "path": "hm1",
+   "mode": "PRED",
+   "file": "B01-hm1-PRED.csv"
+  },
+  {
+   "index": 7,
+   "block": "B01",
+   "pilot": false,
+   "path": "rand3",
+   "mode": "PRED",
+   "file": "B01-rand3-PRED.csv"
+  }
+ ],
+ "trials": {
+  "B01-still4-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 05:34:01",
+   "rows": {
+    "frame": 2095,
+    "serial": 1947,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-hm2-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 05:34:36",
+   "rows": {
+    "frame": 2103,
+    "serial": 1947,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-tri20-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 05:35:11",
+   "rows": {
+    "frame": 2103,
+    "serial": 1948,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-sine07-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 05:35:46",
+   "rows": {
+    "frame": 2102,
+    "serial": 1946,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-sine30-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 05:36:21",
+   "rows": {
+    "frame": 2102,
+    "serial": 1946,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-rand4-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 05:36:56",
+   "rows": {
+    "frame": 2092,
+    "serial": 1946,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 59.63
+  },
+  "B01-hm1-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 05:37:31",
+   "rows": {
+    "frame": 2103,
+    "serial": 1947,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  },
+  "B01-rand3-PRED.csv": {
+   "attempts": 1,
+   "status": "done",
+   "finished": "2026-12-22 05:38:06",
+   "rows": {
+    "frame": 2102,
+    "serial": 1946,
+    "sent": 6,
+    "event": 2
+   },
+   "fps": 60.0
+  }
+ }
+}

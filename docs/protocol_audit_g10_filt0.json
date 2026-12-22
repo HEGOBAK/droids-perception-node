@@ -31,14 +31,16 @@
    "path": "random",
    "amp": 15,
    "max_rate": 40,
-   "seed": 301
+   "seed": 301,
+   "ramp": 2
   },
   {
    "name": "rand4",
    "path": "random",
    "amp": 12,
    "max_rate": 40,
-   "seed": 302
+   "seed": 302,
+   "ramp": 2
   },
   {
    "name": "sine07",
@@ -58,13 +60,15 @@
    "name": "hm1",
    "path": "holdmove",
    "amp": 8,
-   "seed": 501
+   "seed": 501,
+   "ramp": 2
   },
   {
    "name": "hm2",
    "path": "holdmove",
    "amp": 8,
-   "seed": 502
+   "seed": 502,
+   "ramp": 2
   }
  ],
  "send": {
