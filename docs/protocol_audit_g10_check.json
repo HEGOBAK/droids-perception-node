@@ -1,0 +1,50 @@
+{
+ "name": "AUDIT gate 10 setup check (R7 Amendment 5): still dot at -10/0/+10/+6 deg",
+ "master_seed": 20261251,
+ "controllers": [
+  "PRED"
+ ],
+ "metric": "rms",
+ "alpha": 0.05,
+ "duration_s": 8,
+ "discard_s": 1,
+ "rehome_s": 2,
+ "countdown_s": 1,
+ "pilot_blocks": 0,
+ "blocks": 1,
+ "paths": [
+  {
+   "name": "chk_m10",
+   "path": "still",
+   "bearing": -10,
+   "ramp": 2
+  },
+  {
+   "name": "chk_0",
+   "path": "still",
+   "bearing": 0,
+   "ramp": 2
+  },
+  {
+   "name": "chk_p6",
+   "path": "still",
+   "bearing": 6,
+   "ramp": 2
+  },
+  {
+   "name": "chk_p10",
+   "path": "still",
+   "bearing": 10,
+   "ramp": 2
+  }
+ ],
+ "send": {
+  "PRED": [
+   "KP 8",
+   "KI 120",
+   "DB 0.5",
+   "FILT 0",
+   "ZERO"
+  ]
+ }
+}
