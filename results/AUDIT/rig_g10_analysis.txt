@@ -1,0 +1,23 @@
+120 trials, blocks [1, 2, 3, 4, 5]
+--- IN-FAMILY replication (sine30, rand3, rand4)
+H0 S<A: n=15 median -0.121 mean -0.155 [-0.206,-0.105] p=0.0001
+H1 L<S: n=15 median -0.158 mean +0.063 [-0.129,+0.284] p=0.5765
+Holm(2): H0 S<A p_holm=0.0001, H1 L<S p_holm=0.5765
+H2 act (L-S)/S: median -29.6% CI [-31.4%,-20.8%] (no-rougher if upper <= +5 %)
+H2 jerk (L-S)/S: median -9.4% CI [-9.4%,+6.4%] (no-rougher if upper <= +5 %)
+  sine30  L-S median +0.419 (n=5); medians A 1.32 [1.50]  S 1.21 [0.74]  L 1.65 [0.64]
+  rand3   L-S median -0.179 (n=5); medians A 1.43 [1.48]  S 1.29 [0.87]  L 1.03 [0.71]
+  rand4   L-S median -0.211 (n=5); medians A 1.54 [1.61]  S 1.35 [1.01]  L 1.14 [0.82]
+--- OUT-OF-FAMILY (sine07, tri20, hm1, hm2)
+H0 S<A: n=20 median -0.252 mean -0.273 [-0.443,-0.094] p=0.0036
+H1 L<S: n=20 median +0.120 mean +0.157 [+0.002,+0.322] p=0.9681
+Holm(2): H0 S<A p_holm=0.0073, H1 L<S p_holm=0.9681
+H2 act (L-S)/S: median -18.8% CI [-24.7%,-13.3%] (no-rougher if upper <= +5 %)
+H2 jerk (L-S)/S: median +7.8% CI [-5.2%,+11.6%] (no-rougher if upper <= +5 %)
+  sine07  L-S median +0.575 (n=5); medians A 1.48 [1.20]  S 0.76 [0.60]  L 1.33 [0.67]
+  tri20   L-S median -0.127 (n=5); medians A 1.70 [1.68]  S 2.03 [1.64]  L 1.77 [1.59]
+  hm1     L-S median +0.112 (n=5); medians A 1.18 [1.28]  S 0.86 [0.59]  L 0.86 [0.63]
+  hm2     L-S median +0.099 (n=5); medians A 0.92 [1.30]  S 0.69 [0.54]  L 0.72 [0.57]
+H3 still4 S-A: median -0.015 CI [-0.413,+0.168] ok if upper <= +0.10
+H3 still4 L-A: median -0.395 CI [-0.645,-0.070] ok if upper <= +0.10
+shipped (A) rig / sim ratio per moving path: sine30 0.88, rand3 0.96, rand4 0.96, sine07 1.23, tri20 1.01, hm1 0.92, hm2 0.71
