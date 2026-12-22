@@ -1,0 +1,25 @@
+still4  shipped  preroll clamped ticks med 0  p95 peak cmd  11.5 (<= 18.0)  p95 peak pan  14.1 (<= 20.0)  ok
+still4  S        preroll clamped ticks med 0  p95 peak cmd   7.8 (<= 18.0)  p95 peak pan   7.5 (<= 20.0)  ok
+still4  L_mlp    preroll clamped ticks med 0  p95 peak cmd  12.2 (<= 18.0)  p95 peak pan  11.6 (<= 20.0)  ok
+sine30  shipped  preroll clamped ticks med 0  p95 peak cmd  16.0 (<= 18.0)  p95 peak pan  19.7 (<= 20.0)  ok
+sine30  S        preroll clamped ticks med 0  p95 peak cmd  14.5 (<= 18.0)  p95 peak pan  13.9 (<= 20.0)  ok
+sine30  L_mlp    preroll clamped ticks med 0  p95 peak cmd  13.9 (<= 18.0)  p95 peak pan  13.5 (<= 20.0)  ok
+rand3   shipped  preroll clamped ticks med 0  p95 peak cmd  14.8 (<= 18.0)  p95 peak pan  18.0 (<= 20.0)  ok
+rand3   S        preroll clamped ticks med 0  p95 peak cmd  14.3 (<= 18.0)  p95 peak pan  13.7 (<= 20.0)  ok
+rand3   L_mlp    preroll clamped ticks med 0  p95 peak cmd  13.6 (<= 18.0)  p95 peak pan  13.0 (<= 20.0)  ok
+rand4   shipped  preroll clamped ticks med 0  p95 peak cmd  15.0 (<= 18.0)  p95 peak pan  18.2 (<= 20.0)  ok
+rand4   S        preroll clamped ticks med 0  p95 peak cmd  14.3 (<= 18.0)  p95 peak pan  13.6 (<= 20.0)  ok
+rand4   L_mlp    preroll clamped ticks med 0  p95 peak cmd  13.9 (<= 18.0)  p95 peak pan  13.4 (<= 20.0)  ok
+sine07  shipped  preroll clamped ticks med 0  p95 peak cmd  15.3 (<= 18.0)  p95 peak pan  18.8 (<= 20.0)  ok
+sine07  S        preroll clamped ticks med 0  p95 peak cmd  13.0 (<= 18.0)  p95 peak pan  12.8 (<= 20.0)  ok
+sine07  L_mlp    preroll clamped ticks med 0  p95 peak cmd  12.9 (<= 18.0)  p95 peak pan  12.7 (<= 20.0)  ok
+tri20   shipped  preroll clamped ticks med 0  p95 peak cmd  16.7 (<= 18.0)  p95 peak pan  20.2 (<= 20.0)  FAIL
+tri20   S        preroll clamped ticks med 0  p95 peak cmd  15.1 (<= 18.0)  p95 peak pan  15.3 (<= 20.0)  ok
+tri20   L_mlp    preroll clamped ticks med 0  p95 peak cmd  16.1 (<= 18.0)  p95 peak pan  16.1 (<= 20.0)  ok
+hm1     shipped  preroll clamped ticks med 0  p95 peak cmd  13.7 (<= 18.0)  p95 peak pan  16.8 (<= 20.0)  ok
+hm1     S        preroll clamped ticks med 0  p95 peak cmd  10.5 (<= 18.0)  p95 peak pan  10.1 (<= 20.0)  ok
+hm1     L_mlp    preroll clamped ticks med 0  p95 peak cmd  12.2 (<= 18.0)  p95 peak pan  11.6 (<= 20.0)  ok
+hm2     shipped  preroll clamped ticks med 0  p95 peak cmd  12.2 (<= 18.0)  p95 peak pan  14.8 (<= 20.0)  ok
+hm2     S        preroll clamped ticks med 0  p95 peak cmd   9.0 (<= 18.0)  p95 peak pan   8.3 (<= 20.0)  ok
+hm2     L_mlp    preroll clamped ticks med 0  p95 peak cmd  12.2 (<= 18.0)  p95 peak pan  11.6 (<= 20.0)  ok
+PREFLIGHT FAIL [('tri20', 'shipped')]
