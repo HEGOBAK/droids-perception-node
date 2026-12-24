@@ -15,12 +15,12 @@
    "note": "15 deg step (1.003); 5 deg step 0.87, rev test 1.28: ambiguous"
   },
   "deadband": {
-   "value": 2.0,
-   "note": "coordinator/M8: 1.0"
+   "value": 0.46,
+   "note": "AUDIT 2026-12-24: 0.46, see backlash. Before: 2.0"
   },
   "backlash": {
-   "value": 2.0,
-   "note": "NOT identified (rev hysteresis 1.0 = deadband+backlash; poke upper bound 4.5): assumed"
+   "value": 0.92,
+   "note": "AUDIT 2026-12-24: split NOT identified (reversal tests fix only W_rev = 1.07-1.11 deg); 1:2 deadband:backlash kept from R1's plant G, total scaled so the sim's W_rev matches the rig mean 1.095 (results/AUDIT/plant_slack.json). Before: 2.0 (W_rev 3.35 in the sim)"
   },
   "dead": {
    "value": 0.046,
@@ -45,6 +45,14 @@
   "proc": {
    "value": 0.095,
    "note": "frame age at arrival 94-113 ms on the rig (l0_fit.py)"
+  },
+  "rig_noise": {
+   "value": 0.1,
+   "note": "AUDIT 2026-12-24: 0.1, chosen on rand1 + still6 cells (all latencies) with the firmware gate, checked on held-out rand2 + sine12 (results/AUDIT/fw_imu*_noise*.json). R3 had validated 0.2 under the legacy gate. Before: sim default range 0.4-1.0"
+  },
+  "imu_noise": {
+   "value": 0.003,
+   "note": "AUDIT 2026-12-24: rig IMU sample-to-sample noise measured 0.000 deg, quantum 0.01 (results/M15/gate2_replay.txt 2a): 0.003 = quantum/sqrt(12). Before: 0.05 hard-coded"
   },
   "period": {
    "value": 0.13500000000000512,

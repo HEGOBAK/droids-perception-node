@@ -20,7 +20,9 @@ A simulator check (Dec 4, before you build anything) gave this:
 | B: PI + latency predictor (classical) | 0.65° | 2.2° | 1.5° |
 | C: PI + RL residual that sees the predictor's numbers | 0.97° | 1.6° | 1.3° |
 
-So the big win comes from the **predictor**, which is signal processing you write in M9. RL adds another ~25 % in sim on moving targets (C − B = −0.63° [95 % CI −0.79, −0.47] over five paths), but only *if* it gets the predictor's estimates as inputs: RL with raw inputs only lost to the predictor by ~2°. On a still target RL is slightly worse. Two more things the sim showed:
+**Status of this table (corrected 2026-12-24, audit):** it is a Dec 4 *simulator forecast*, kept for the record, and the simulator it came from was later found to be wrong (sim servo slack ~3x the rig's, see `docs/AUDIT/`). The "RL adds ~25 %" idea that used to follow it is **withdrawn**: later RL policies looked 30-40 % better in sim but were not better on the rig (M11b: 0.158° worse; M12 null; see `Learning/M11.md`). What the hardware supports: **the classical predictor gives the big win, and I tested RL policies on hardware, and they did not beat the predictor.**
+
+So the big win comes from the **predictor**, which is signal processing you write in M9. The Dec 4 sim also suggested that RL helps only *if* it gets the predictor's estimates as inputs (RL with raw inputs lost to the predictor by ~2° in that sim). Two more things the sim showed:
 - If the latency you measure is wrong, the predictor falls apart, and RL with raw inputs degrades most gracefully. **Measuring latency (M8) is the most important step of the project.**
 - Training takes minutes on a laptop. Your time goes into understanding, debugging and running trials, not compute.
 

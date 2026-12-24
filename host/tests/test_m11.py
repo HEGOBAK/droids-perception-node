@@ -8,7 +8,7 @@ SRC = os.path.join(ROOT, "firmware", "main", "exercises", "m11")
 sys.path.insert(0, os.path.join(ROOT, "host"))
 import export_policy as ep  # noqa: E402
 
-RUN = os.path.join(ROOT, "rl", "runs", os.environ.get("M11_RUN", "l4q"))
+RUN = os.path.join(ROOT, "rl", "runs", os.environ.get("M11_RUN", "h1"))
 NPZ = os.path.join(RUN, "policy.npz")
 
 

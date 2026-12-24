@@ -14,6 +14,8 @@ ap = argparse.ArgumentParser(); ap.add_argument("--steps", type=int, default=2_0
 ap.add_argument("--gamma", type=float, default=0.98); ap.add_argument("--out", default=OUT); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--base", default="pi"); ap.add_argument("--hist", type=int, default=0); ap.add_argument("--lowplay", action="store_true"); ap.add_argument("--guard", action="store_true"); ap.add_argument("--err-gate", type=float, nargs=2); ap.add_argument("--still-gate", type=float); ap.add_argument("--res-penalty", type=float, default=0.0); ap.add_argument("--wide", action="store_true"); ap.add_argument("--res-max", type=float, default=20.0); ap.add_argument("--rate-max", type=float); ap.add_argument("--rate-penalty", type=float); ap.add_argument("--reward", default="l1"); ap.add_argument("--fit", action="store_true")
 a = ap.parse_args()
+if a.reward == "l1":
+    print("WARNING (AUDIT 2026-12-24, F8): reward l1 = -|err| but the rig score is RMS. Use --reward sq for new experiments (train_seeds.py does).", file=sys.stderr)
 CFG.update(base=a.base, res_max=a.res_max)
 if a.hist: CFG["hist"] = a.hist
 if a.res_penalty: CFG["res_penalty"] = a.res_penalty
