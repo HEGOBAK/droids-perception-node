@@ -15,12 +15,12 @@
    "note": "15 deg step (1.003); 5 deg step 0.87, rev test 1.28: ambiguous"
   },
   "deadband": {
-   "value": 2.0,
-   "note": "coordinator/M8: 1.0"
+   "value": 0.46,
+   "note": "AUDIT 2026-12-24: 0.46, see backlash. Before: 2.0"
   },
   "backlash": {
-   "value": 2.0,
-   "note": "NOT identified (rev hysteresis 1.0 = deadband+backlash; poke upper bound 4.5): assumed"
+   "value": 0.92,
+   "note": "AUDIT 2026-12-24: split NOT identified (reversal tests fix only W_rev = 1.07-1.11 deg); 1:2 deadband:backlash kept from R1's plant G, total scaled so the sim's W_rev matches the rig mean 1.095 (results/AUDIT/plant_slack.json). Before: 2.0 (W_rev 3.35 in the sim)"
   },
   "dead": {
    "value": 0.046,
@@ -45,6 +45,10 @@
   "proc": {
    "value": 0.095,
    "note": "frame age at arrival 94-113 ms on the rig (l0_fit.py)"
+  },
+  "rig_noise": {
+   "value": 0.2,
+   "note": "AUDIT 2026-12-24: 0.2 = the value R3 validated; jerk/still validation only holds at 0.1-0.2 (results/AUDIT/plant_validate_*.json). Before: sim default range 0.4-1.0"
   },
   "period": {
    "value": 0.13500000000000512,

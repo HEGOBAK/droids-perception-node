@@ -1,0 +1,77 @@
+{
+ "schema": "droids-measured/1",
+ "source": "rl/measured_m8.json via rl/make_measured.py",
+ "params": {
+  "tau": {
+   "value": 0.008,
+   "note": "M8 flat value (5 deg step); 15 deg step gave 33 ms"
+  },
+  "vmax": {
+   "value": 473.4921280401784,
+   "note": "M8"
+  },
+  "gain": {
+   "value": 1.26,
+   "note": "15 deg step (1.003); 5 deg step 0.87, rev test 1.28: ambiguous"
+  },
+  "deadband": {
+   "value": 2.0,
+   "note": "coordinator/M8: 1.0"
+  },
+  "backlash": {
+   "value": 2.0,
+   "note": "NOT identified (rev hysteresis 1.0 = deadband+backlash; poke upper bound 4.5): assumed"
+  },
+  "dead": {
+   "value": 0.046,
+   "note": "servo dead time = step-test 66 ms (measured through the IMU) - imu_lag 20 ms"
+  },
+  "imu_lag": {
+   "value": 0.02,
+   "note": "IMU pan is old: DLPF 4 (8.5 ms) + 10 ms sampling hold + integration, one 20 ms tick in the sim; rig fit L0_eff = hidden+J/2-imu_lag = -10 ms (-5..-20) matches"
+  },
+  "disp": {
+   "value": 0.06,
+   "note": "screen/compositor latency: M8 hidden 65 ms (stamp vs host flip log) = camera ~5 + screen ~60; proc 95 ms = measured frame age at arrival; PI fit sine 6.55 / random 2.44"
+  },
+  "hidden_jitter": {
+   "value": 0.01,
+   "note": "assumed 10 ms"
+  },
+  "hidden": {
+   "value": 0.0,
+   "note": "M8"
+  },
+  "proc": {
+   "value": 0.095,
+   "note": "frame age at arrival 94-113 ms on the rig (l0_fit.py)"
+  },
+  "period": {
+   "value": 0.13500000000000512,
+   "note": "M8"
+  },
+  "hfov": {
+   "value": 22.282108018434744,
+   "note": "M8"
+  },
+  "boresight": {
+   "value": 0.0,
+   "note": "0: M9 firmware subtracts the measured -1.39 (BORE), sim controllers cannot"
+  },
+  "noise_e": {
+   "value": 0.0005729563168875835,
+   "note": "M8"
+  },
+  "drop": {
+   "value": 0.0,
+   "note": "M8"
+  },
+  "gyro_bias": {
+   "value": 0.015076732253074107,
+   "note": "M8"
+  }
+ },
+ "extra": {
+  "L0_recommended": -0.015
+ }
+}
