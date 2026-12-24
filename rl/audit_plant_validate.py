@@ -13,16 +13,19 @@ from baselines import PIPred, TUNED, rms
 import audit_r1 as r1
 
 NOISE = float(os.environ["RIG_NOISE"]) if "RIG_NOISE" in os.environ else None   # None = whatever the sim samples (TRAIN range 0.4-1.0); R3 validated 0.2
+IMU = float(os.environ["IMU_NOISE"]) if "IMU_NOISE" in os.environ else None   # None = sim default (legacy 0.05 until measured.json says otherwise)
 PLANTS = {"OLD": dict(deadband=2.0, backlash=2.0, gain=1.26), "G": dict(deadband=0.425, backlash=0.85, gain=1.26),
-          "FIT": dict(deadband=0.46, backlash=0.92, gain=1.26), "NEWDEFAULT": dict()}   # NEWDEFAULT = no override: whatever measured.json (+-30 %) now gives
+          "FIT": dict(deadband=0.46, backlash=0.92, gain=1.26), "DB_HEAVY": dict(deadband=0.92, backlash=0.46, gain=1.26), "EQUAL": dict(deadband=0.69, backlash=0.69, gain=1.26), "NEWDEFAULT": dict()}
+if os.environ.get("ONLY"): PLANTS = {k: v for k, v in PLANTS.items() if k in os.environ["ONLY"].split(",")}   # NEWDEFAULT = no override: whatever measured.json (+-30 %) now gives
 for k, v in PLANTS.items(): g.PLANTS[k] = v
 
 
 def ep(a):
     plant, name, extra, seed = a
-    sim.GATE["pred"] = "old"
+    if "PRED_GATE" in os.environ: sim.GATE["pred"] = os.environ["PRED_GATE"]   # default: the sim default (now "fw")
     rig = g.make(plant, "random", seed); rig.path = r1.path_of(name); rig.p["proc"] += extra
     if NOISE is not None: rig.p["rig_noise"] = NOISE
+    if IMU is not None: rig.p["imu_noise"] = IMU
     c = PIPred(**TUNED); c.reset(); th, er, ths, pans = 0.0, [], [], []
     for _ in range(1500):
         th = limit(c.track(rig.read()), th); rig.step(th); er.append(rig.err()); ths.append(th); pans.append(rig.pan)
@@ -59,8 +62,8 @@ if __name__ == "__main__":
         print(plant, "done", flush=True)
     print(f"\n{'cell':12s} {'rig':>5s} | " + " | ".join(f"{p:>13s}" for p in PLANTS))
     ok = {p: 0 for p in PLANTS}
-    for cell in res["OLD"]:
-        ref = res["OLD"][cell]["rig"]; row = []
+    for cell in res[next(iter(PLANTS))]:
+        ref = res[next(iter(PLANTS))][cell]["rig"]; row = []
         for p in PLANTS:
             x = res[p][cell]["rms"]; ok[p] += abs(x / ref - 1) <= 0.25; row.append(f"{x:5.2f} ({x / ref - 1:+4.0%})")
         print(f"{cell:12s} {ref:5.2f} | " + " | ".join(f"{r:>13s}" for r in row))

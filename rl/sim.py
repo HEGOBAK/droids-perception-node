@@ -51,6 +51,7 @@ DEFAULTS = {
     "rig_noise": (0.4, 1.0),      # -     M11b: scale of the recorded rig measurement-error sequences (0 = off)
     "hfov": (21.0, 24.0),         # deg   half field of view
     "boresight": (-1.0, 1.0),     # deg   camera axis vs IMU zero
+    "imu_noise": (0.05, 0.05),    # deg   white noise on the IMU pan the controller reads (legacy 0.05; measured rig 0.0, see measured.json)
     "gyro_bias": (-0.1, 0.1),     # deg/s gyro bias left after the boot calibration
 }
 SPREAD = 0.30                     # measured value +-30 %
@@ -190,7 +191,7 @@ class Rig:
         p = self.p
         self.pan_hist.append(self.pan)
         pan_old = self.pan_hist.pop(0)                    # IMU lag (whole ticks): what the IMU says is the pan of imu_lag ago
-        pan_meas = pan_old + p["gyro_bias"] * self.t + self.rng.normal(0, 0.05)
+        pan_meas = pan_old + p["gyro_bias"] * self.t + self.rng.normal(0, p.get("imu_noise", 0.05))   # AUDIT: imu_noise default 0.05 = legacy; rig IMU sample noise measured 0.000 deg (results/M15/gate2_replay.txt 2a), quantum 0.01
         pan_rate = (self.pan - self.pan_prev) / DT + self.rng.normal(0, 0.5)
         return {"now": self.t, "frame": self.frame, "pan_meas": pan_meas, "pan_rate": pan_rate}
 
@@ -251,7 +252,7 @@ def is_fresh(s):
     return capture_s >= 0 and valid and s["now"] - capture_s < 0.2
 
 
-GATE = {"pred": os.environ.get("SIM_PRED_GATE", "old")}   # AUDIT F1: "old" = PRED needs frame age < 0.2 s (legacy sim); "fw" = as control.c:237 (PRED runs while a valid frame arrived < 0.5 s ago)
+GATE = {"pred": os.environ.get("SIM_PRED_GATE", "fw")}   # AUDIT F1: "old" = PRED needs frame age < 0.2 s (legacy sim); "fw" = as control.c:237 (PRED runs while a valid frame arrived < 0.5 s ago)
 
 
 def pred_active(c, s):

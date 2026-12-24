@@ -47,8 +47,12 @@
    "note": "frame age at arrival 94-113 ms on the rig (l0_fit.py)"
   },
   "rig_noise": {
-   "value": 0.2,
-   "note": "AUDIT 2026-12-24: 0.2 = the value R3 validated; jerk/still validation only holds at 0.1-0.2 (results/AUDIT/plant_validate_*.json). Before: sim default range 0.4-1.0"
+   "value": 0.1,
+   "note": "AUDIT 2026-12-24: 0.1, chosen on rand1 + still6 cells (all latencies) with the firmware gate, checked on held-out rand2 + sine12 (results/AUDIT/fw_imu*_noise*.json). R3 had validated 0.2 under the legacy gate. Before: sim default range 0.4-1.0"
+  },
+  "imu_noise": {
+   "value": 0.003,
+   "note": "AUDIT 2026-12-24: rig IMU sample-to-sample noise measured 0.000 deg, quantum 0.01 (results/M15/gate2_replay.txt 2a): 0.003 = quantum/sqrt(12). Before: 0.05 hard-coded"
   },
   "period": {
    "value": 0.13500000000000512,
