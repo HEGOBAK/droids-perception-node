@@ -1,0 +1,64 @@
+comparator per plant (stronger of S, BAR): {'P1_FIT': 'S', 'P2_DB_HEAVY': 'S', 'P3_BL_HEAVY': 'S', 'P4_NOISE03': 'S', 'P5_LAT60': 'S', 'P6_LAT120': 'S'}
+n paired draws per cell 200; seeds 300000..; RL runs ['r10_s0', 'r10_s1', 'r10_s2', 'r10_s3', 'r10_s4']
+MEAN RMS (deg) per plant, pooled over rand1/rand2/sine12 | still6 | OOF pooled:
+P1_FIT       PI: 4.915|0.264|5.046  A: 1.830|0.806|4.960  S: 0.924|0.273|4.764  BAR: 0.959|0.293|6.252  r10_s0: 0.969|0.292|6.145  r10_s1: 0.986|0.294|6.312  r10_s2: 0.942|0.293|6.128  r10_s3: 1.003|0.293|6.260  r10_s4: 0.926|0.293|6.176
+P2_DB_HEAVY  PI: 4.915|0.264|5.046  A: 1.806|0.823|4.973  S: 0.923|0.272|4.760  BAR: 0.964|0.293|6.250  r10_s0: 0.974|0.293|6.149  r10_s1: 0.990|0.293|6.312  r10_s2: 0.946|0.293|6.125  r10_s3: 1.002|0.294|6.259  r10_s4: 0.932|0.293|6.178
+P3_BL_HEAVY  PI: 4.981|0.265|5.095  A: 1.717|0.617|4.864  S: 0.945|0.278|4.772  BAR: 0.969|0.294|6.247  r10_s0: 0.956|0.293|6.132  r10_s1: 0.980|0.295|6.292  r10_s2: 0.947|0.292|6.118  r10_s3: 0.991|0.295|6.240  r10_s4: 0.928|0.295|6.165
+P4_NOISE03   PI: 4.915|0.281|5.044  A: 1.878|1.277|5.028  S: 0.980|0.470|4.792  BAR: 1.006|0.399|6.267  r10_s0: 1.021|0.400|6.166  r10_s1: 1.036|0.399|6.330  r10_s2: 0.997|0.400|6.146  r10_s3: 1.048|0.399|6.280  r10_s4: 0.983|0.400|6.199
+P5_LAT60     PI: 5.416|0.486|6.180  A: 3.838|2.891|7.638  S: 1.206|0.313|5.600  BAR: 1.278|0.287|7.125  r10_s0: 1.408|0.284|7.158  r10_s1: 1.417|0.289|7.232  r10_s2: 1.317|0.288|7.109  r10_s3: 1.442|0.284|7.220  r10_s4: 1.309|0.286|7.142
+P6_LAT120    PI: 5.698|5.195|7.510  A: 4.060|3.116|8.876  S: 1.627|0.380|6.395  BAR: 1.737|0.334|7.916  r10_s0: 1.807|0.347|8.010  r10_s1: 1.862|0.351|8.000  r10_s2: 1.739|0.341|7.985  r10_s3: 1.779|0.339|7.983  r10_s4: 1.701|0.350|7.932
+
+PAIRED RL - BAR (deg; mean [95% CI]) pooled moving, still6, per-seed and per plant:
+r10_s0 P1_FIT       moving +0.044 [+0.024,+0.068]  still6 +0.019 [-0.004,+0.042]  travel x1.08  cond1 False
+r10_s0 P2_DB_HEAVY  moving +0.051 [+0.026,+0.081]  still6 +0.021 [-0.001,+0.044]  travel x1.09  cond1 False
+r10_s0 P3_BL_HEAVY  moving +0.011 [-0.002,+0.025]  still6 +0.015 [-0.007,+0.039]  travel x1.05  cond1 False
+r10_s0 P4_NOISE03   moving +0.041 [+0.021,+0.064]  still6 -0.070 [-0.081,-0.059]  travel x1.10  cond1 False
+r10_s0 P5_LAT60     moving +0.201 [+0.126,+0.287]  still6 -0.029 [-0.053,-0.005]  travel x1.30  cond1 False
+r10_s0 P6_LAT120    moving +0.180 [+0.097,+0.278]  still6 -0.032 [-0.075,+0.015]  travel x1.26  cond1 False
+r10_s1 P1_FIT       moving +0.062 [+0.040,+0.086]  still6 +0.021 [-0.002,+0.043]  travel x1.02  cond1 False
+r10_s1 P2_DB_HEAVY  moving +0.067 [+0.042,+0.093]  still6 +0.021 [-0.002,+0.044]  travel x1.02  cond1 False
+r10_s1 P3_BL_HEAVY  moving +0.034 [+0.019,+0.051]  still6 +0.017 [-0.005,+0.040]  travel x0.99  cond1 False
+r10_s1 P4_NOISE03   moving +0.056 [+0.036,+0.080]  still6 -0.072 [-0.082,-0.061]  travel x1.03  cond1 False
+r10_s1 P5_LAT60     moving +0.211 [+0.145,+0.282]  still6 -0.024 [-0.047,-0.001]  travel x1.14  cond1 False
+r10_s1 P6_LAT120    moving +0.235 [+0.134,+0.341]  still6 -0.028 [-0.072,+0.022]  travel x1.19  cond1 False
+r10_s2 P1_FIT       moving +0.017 [+0.005,+0.030]  still6 +0.020 [-0.002,+0.043]  travel x1.00  cond1 False
+r10_s2 P2_DB_HEAVY  moving +0.024 [+0.009,+0.040]  still6 +0.021 [-0.001,+0.043]  travel x1.01  cond1 False
+r10_s2 P3_BL_HEAVY  moving +0.002 [-0.008,+0.012]  still6 +0.015 [-0.008,+0.038]  travel x0.99  cond1 False
+r10_s2 P4_NOISE03   moving +0.017 [+0.002,+0.033]  still6 -0.070 [-0.081,-0.058]  travel x1.02  cond1 False
+r10_s2 P5_LAT60     moving +0.110 [+0.059,+0.173]  still6 -0.025 [-0.049,-0.001]  travel x1.12  cond1 False
+r10_s2 P6_LAT120    moving +0.112 [+0.022,+0.215]  still6 -0.039 [-0.071,-0.009]  travel x1.16  cond1 False
+r10_s3 P1_FIT       moving +0.079 [+0.047,+0.115]  still6 +0.020 [-0.002,+0.042]  travel x1.09  cond1 False
+r10_s3 P2_DB_HEAVY  moving +0.080 [+0.047,+0.116]  still6 +0.022 [-0.000,+0.044]  travel x1.10  cond1 False
+r10_s3 P3_BL_HEAVY  moving +0.045 [+0.020,+0.078]  still6 +0.017 [-0.007,+0.040]  travel x1.06  cond1 False
+r10_s3 P4_NOISE03   moving +0.068 [+0.040,+0.100]  still6 -0.071 [-0.082,-0.061]  travel x1.10  cond1 False
+r10_s3 P5_LAT60     moving +0.236 [+0.156,+0.328]  still6 -0.028 [-0.052,-0.005]  travel x1.26  cond1 False
+r10_s3 P6_LAT120    moving +0.152 [+0.052,+0.260]  still6 -0.040 [-0.076,-0.005]  travel x1.25  cond1 False
+r10_s4 P1_FIT       moving +0.002 [-0.013,+0.018]  still6 +0.020 [-0.003,+0.042]  travel x0.99  cond1 False
+r10_s4 P2_DB_HEAVY  moving +0.009 [-0.009,+0.029]  still6 +0.021 [-0.001,+0.043]  travel x0.99  cond1 False
+r10_s4 P3_BL_HEAVY  moving -0.017 [-0.028,-0.006]  still6 +0.018 [-0.005,+0.041]  travel x0.97  cond1 False
+r10_s4 P4_NOISE03   moving +0.003 [-0.015,+0.023]  still6 -0.070 [-0.081,-0.060]  travel x1.00  cond1 False
+r10_s4 P5_LAT60     moving +0.103 [+0.045,+0.172]  still6 -0.027 [-0.052,-0.002]  travel x1.11  cond1 False
+r10_s4 P6_LAT120    moving +0.074 [-0.009,+0.166]  still6 -0.030 [-0.072,+0.022]  travel x1.12  cond1 False
+
+SEED-MEAN model (mean of per-draw RL diff over seeds) per plant:
+P1_FIT       moving +0.041 [+0.022,+0.062] still6 +0.020 [-0.003,+0.043] per-path {'rand1': -0.0052247318977078905, 'rand2': -0.03858430977993395, 'sine12': 0.16628237463973786}
+P2_DB_HEAVY  moving +0.046 [+0.024,+0.070] still6 +0.021 [-0.002,+0.043] per-path {'rand1': 0.004521874338666532, 'rand2': -0.035944516421851966, 'sine12': 0.16989570554807867}
+P3_BL_HEAVY  moving +0.015 [+0.002,+0.030] still6 +0.016 [-0.007,+0.039] per-path {'rand1': -0.026437281930137235, 'rand2': -0.06605041146210966, 'sine12': 0.1375958244356944}
+P4_NOISE03   moving +0.037 [+0.018,+0.058] still6 -0.071 [-0.082,-0.060] per-path {'rand1': 0.00378160615683929, 'rand2': -0.04366634117477808, 'sine12': 0.1517743154712681}
+P5_LAT60     moving +0.172 [+0.110,+0.248] still6 -0.027 [-0.051,-0.003] per-path {'rand1': 0.21254982154355825, 'rand2': 0.10764796804322181, 'sine12': 0.19663631351074679}
+P6_LAT120    moving +0.151 [+0.062,+0.248] still6 -0.034 [-0.072,+0.005] per-path {'rand1': 0.21280937905600616, 'rand2': 0.16854777666918563, 'sine12': 0.07084140453055818}
+
+PASS RULE: cond1+2 (every seed, every plant, <=-0.10 and CI<0) False | cond3 (seed-mean sign on each path, each plant) False | cond4 still veto True | cond5 travel True
+OVERALL: NO
+
+UNVALIDATED secondary metrics (sim jerk +40 %, activity +25 % vs rig) mean over plants P1-P6, moving paths: arm  S3 jerk  S1 activity
+PI       0.107  0.095
+A        0.929  0.716
+S        0.275  0.407
+BAR      0.242  0.384
+r10_s0   0.354  0.469
+r10_s1   0.312  0.433
+r10_s2   0.297  0.427
+r10_s3   0.351  0.467
+r10_s4   0.294  0.418
+../.venv/bin/python retest_eval.py 200  6660.08s user 38.79s system 539% cpu 20:41.80 total

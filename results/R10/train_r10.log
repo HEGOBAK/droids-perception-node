@@ -1,0 +1,67 @@
+/Users/master/Desktop/Projects/Droids-rl-retest/.venv/bin/python train.py --fit --reward sq --steps 1200000 --seed 0 --out runs/r10_s0 --base pipred --pred bar_params.json --cal 1.26 --res-max 3 --rate-max 0.5 --err-gate 0.5 1.5
+steps 200000  val RMS 3.221  (0.2 min)
+  new best at 200000
+steps 400000  val RMS 3.185  (0.5 min)
+  new best at 400000
+steps 600000  val RMS 3.152  (0.8 min)
+  new best at 600000
+steps 800000  val RMS 3.126  (1.1 min)
+  new best at 800000
+steps 1000000  val RMS 3.127  (1.4 min)
+steps 1200000  val RMS 3.117  (1.7 min)
+  new best at 1200000
+T4: 1200000 steps, 1.7 min, best val RMS 3.117
+/Users/master/Desktop/Projects/Droids-rl-retest/.venv/bin/python train.py --fit --reward sq --steps 1200000 --seed 1 --out runs/r10_s1 --base pipred --pred bar_params.json --cal 1.26 --res-max 3 --rate-max 0.5 --err-gate 0.5 1.5
+steps 200000  val RMS 3.236  (0.3 min)
+  new best at 200000
+steps 400000  val RMS 3.214  (0.6 min)
+  new best at 400000
+steps 600000  val RMS 3.206  (0.9 min)
+  new best at 600000
+steps 800000  val RMS 3.168  (1.2 min)
+  new best at 800000
+steps 1000000  val RMS 3.131  (1.4 min)
+  new best at 1000000
+steps 1200000  val RMS 3.126  (1.7 min)
+  new best at 1200000
+T4: 1200000 steps, 1.7 min, best val RMS 3.126
+/Users/master/Desktop/Projects/Droids-rl-retest/.venv/bin/python train.py --fit --reward sq --steps 1200000 --seed 2 --out runs/r10_s2 --base pipred --pred bar_params.json --cal 1.26 --res-max 3 --rate-max 0.5 --err-gate 0.5 1.5
+steps 200000  val RMS 3.220  (0.3 min)
+  new best at 200000
+steps 400000  val RMS 3.199  (0.5 min)
+  new best at 400000
+steps 600000  val RMS 3.205  (0.8 min)
+steps 800000  val RMS 3.196  (1.1 min)
+  new best at 800000
+steps 1000000  val RMS 3.167  (1.4 min)
+  new best at 1000000
+steps 1200000  val RMS 3.163  (1.7 min)
+  new best at 1200000
+T4: 1200000 steps, 1.7 min, best val RMS 3.163
+/Users/master/Desktop/Projects/Droids-rl-retest/.venv/bin/python train.py --fit --reward sq --steps 1200000 --seed 3 --out runs/r10_s3 --base pipred --pred bar_params.json --cal 1.26 --res-max 3 --rate-max 0.5 --err-gate 0.5 1.5
+steps 200000  val RMS 3.253  (0.3 min)
+  new best at 200000
+steps 400000  val RMS 3.172  (0.5 min)
+  new best at 400000
+steps 600000  val RMS 3.158  (0.8 min)
+  new best at 600000
+steps 800000  val RMS 3.147  (1.1 min)
+  new best at 800000
+steps 1000000  val RMS 3.150  (1.3 min)
+steps 1200000  val RMS 3.140  (1.6 min)
+  new best at 1200000
+T4: 1200000 steps, 1.6 min, best val RMS 3.140
+/Users/master/Desktop/Projects/Droids-rl-retest/.venv/bin/python train.py --fit --reward sq --steps 1200000 --seed 4 --out runs/r10_s4 --base pipred --pred bar_params.json --cal 1.26 --res-max 3 --rate-max 0.5 --err-gate 0.5 1.5
+steps 200000  val RMS 3.265  (0.3 min)
+  new best at 200000
+steps 400000  val RMS 3.226  (0.5 min)
+  new best at 400000
+steps 600000  val RMS 3.221  (0.8 min)
+  new best at 600000
+steps 800000  val RMS 3.172  (1.1 min)
+  new best at 800000
+steps 1000000  val RMS 3.172  (1.3 min)
+  new best at 1000000
+steps 1200000  val RMS 3.141  (1.6 min)
+  new best at 1200000
+T4: 1200000 steps, 1.6 min, best val RMS 3.141
