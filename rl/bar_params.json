@@ -1,0 +1,15 @@
+{
+ "pipred": {
+  "kp": 5,
+  "ki": 40,
+  "L0": -0.005,
+  "alpha": 0.8,
+  "beta": 0.45,
+  "gamma": 0.15,
+  "lead": 0.125,
+  "ff": 0.6,
+  "bl": 0.5
+ },
+ "cal": 1.26,
+ "note": "R10 bar: from start T_R; val RMS 2.6407 vs S(start) 2.8675 vs A 3.3166; used tuned"
+}

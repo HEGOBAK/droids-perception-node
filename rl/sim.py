@@ -285,7 +285,7 @@ class ResidualEnv(gym.Env):
     RATE_PENALTY = 0.05           # reward cost per degree of change of the residual
 
     def __init__(self, base="pi", res_max=20.0, extra=True, pred="pred_params.json", ranges=None, path_kind="train",
-                 rate_max=None, rate_penalty=None, hist=0, res_penalty=0.0, still_gate=None, guard=False, err_gate=None, reward="l1"):
+                 rate_max=None, rate_penalty=None, hist=0, res_penalty=0.0, still_gate=None, guard=False, err_gate=None, reward="l1", cal=1.0):
         from baselines import PI, PIPred, load_pred
         params = load_pred(pred)                             # predictor parameters (B and the extra inputs)
         self.base = PI() if base == "pi" else PIPred(**params)
@@ -297,6 +297,7 @@ class ResidualEnv(gym.Env):
         self.still_gate = still_gate          # M11b: residual is scaled by clip((|target speed est| - g) / 2g, 0, 1): no push on a still target
         self.err_gate = tuple(err_gate) if err_gate else None   # M11b gated assist: residual x clip((|pred_err| - lo) / (hi - lo), 0, 1): RL only acts when the PI+PRED error is already large
         self.guard = guard                    # M11b: residual that pushes OUTWARD is faded to 0 between |pan| 17 and 19 deg (firmware does the same)
+        self.cal = cal                        # R10: command / cal at the servo stage (rig gain compensation, as gate-9..11 firmware FILT 3); 1.0 = legacy
         self.reward_mode = reward             # AUDIT F8: "l1" = -|err| (legacy), "sq" = -err^2 (matches the RMS metric)
         self.hist = hist                      # M11b: past ticks of [pan, theta_prev, residual_prev, pred_err] in the observation (implicit system ID)
         n_obs = (11 if extra else 8) + 4 * hist
@@ -348,7 +349,7 @@ class ResidualEnv(gym.Env):
             residual = float(np.clip(residual, self.residual - self.rate_max, self.residual + self.rate_max))
         track = self.base.track(self.s)                      # base controller (updates its integral)
         self.theta = limit(track + residual, self.theta)
-        self.rig.step(self.theta)
+        self.rig.step(self.theta / self.cal)
         err = self.rig.err()
         reward = (-err * err if self.reward_mode == "sq" else -abs(err)) - self.rate_penalty * abs(residual - self.residual) - self.res_penalty * abs(residual)
         self.residual, self.k = residual, self.k + 1
